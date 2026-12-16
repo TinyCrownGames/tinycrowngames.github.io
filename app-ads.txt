@@ -1,0 +1,14 @@
+# app-ads.txt for Tiny Crown
+# This file must stay at the root of the website listed on your Google Play store page,
+# e.g. https://tinycrowngames.github.io/app-ads.txt (or your own domain later)
+#
+# PLACEHOLDER: no live lines yet. Replace the commented example below once your ad accounts exist.
+#
+# If you use AdMob (directly or as mediation): AdMob > Apps > View all apps > app-ads.txt shows your exact line.
+# It looks like this, with your own publisher ID (pub-...) from AdMob > Settings > Account information:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+#
+# If you use Unity LevelPlay: copy the full list from the LevelPlay dashboard (its app-ads.txt section)
+# and paste it below. It includes lines for each mediated network (AppLovin, Mintegral, etc.).
+#
+# One line per network. Lines starting with # are comments and are ignored.
