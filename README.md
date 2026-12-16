@@ -1,6 +1,8 @@
 # Tiny Crown website
 
-Static one-page site: home page, studio privacy policy, a per-game privacy policy for Ball Drop, and an app-ads.txt placeholder. No build step, no trackers, no external fonts.
+Static one-page site: home page, studio privacy policy, a per-game privacy policy for Ball Drop, and an app-ads.txt placeholder. No build step, no trackers, nothing loaded from other sites.
+
+Version 2 (Dec 2026): arcade flyer look (tomato red, cream, ink, yellow). Fonts Bungee and Archivo are stored in `assets/fonts` under the SIL Open Font License (license files sit next to them). Same file names and links as version 1, so the Play Console privacy link keeps working.
 
 ## Files
 - `index.html` home page
@@ -8,6 +10,10 @@ Static one-page site: home page, studio privacy policy, a per-game privacy polic
 - `games/ball-drop/privacy.html` Ball Drop privacy policy (use this link in Play Console and inside the game)
 - `app-ads.txt` placeholder; fill in once AdMob or LevelPlay is set up
 - `assets/style.css` styles
+- `assets/fonts/` Bungee and Archivo font files with their licenses
+
+## Updating the live site with version 2
+Copy everything in this folder over your local repo (C:\Users\Chuck\Desktop\WorkFiles\Website\TinyCrownGames.github.io), keeping its `.git` folder, then commit and push. GitHub Pages updates in a minute or two.
 - `.nojekyll` tells GitHub Pages to serve files as they are
 
 ## Before publishing: fill in 3 placeholders

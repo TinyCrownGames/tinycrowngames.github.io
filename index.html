@@ -7,66 +7,111 @@
 <meta name="description" content="Tiny Crown makes quick, satisfying mobile games for Android. Easy to pick up, hard to put down.">
 <meta property="og:title" content="Tiny Crown">
 <meta property="og:description" content="Small games, big fun. Mobile games for Android.">
-<meta name="theme-color" content="#07070f">
+<meta name="theme-color" content="#CC3519">
+<link rel="preload" href="assets/fonts/bungee-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%91%91</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23CC3519'/%3E%3Cpath d='M14 50 L11 24 L25 34 L32 16 L39 34 L53 24 L50 50 Z' fill='%23FFD23F' stroke='%231A1420' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='15' r='5' fill='%23FFF1D6' stroke='%231A1420' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="./">TINY <span>CROWN</span></a>
-    <nav><a href="#games">Games</a><a href="#contact">Contact</a><a href="privacy.html">Privacy</a></nav>
-  </header>
-</div>
-
-<div class="hero">
-  <div class="ball b1"></div><div class="ball b2"></div><div class="ball b3"></div>
+<div class="red band">
   <div class="wrap">
-    <h1>Small games.<br><span class="glow">Big fun.</span></h1>
-    <p class="tag">We make quick, satisfying mobile games you can play in a minute and keep coming back to. Built by players, tested by real people, never lazy.</p>
-    <a class="btn" href="#games">See our games</a><a class="btn ghost" href="#contact">Become a tester</a>
+    <header class="top">
+      <a class="brand" href="./"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M8 44 L5 16 L21 28 L32 10 L43 28 L59 16 L56 44 Z" fill="#FFD23F" stroke="#1A1420" stroke-width="3" stroke-linejoin="round"/><circle cx="5" cy="13" r="5" fill="#FFF1D6" stroke="#1A1420" stroke-width="3"/><circle cx="59" cy="13" r="5" fill="#FFF1D6" stroke="#1A1420" stroke-width="3"/><circle cx="32" cy="9" r="7" fill="#FFF1D6" stroke="#1A1420" stroke-width="3"/></svg> Tiny Crown</a>
+      <nav><a href="#games">Games</a><a href="#contact">Contact</a><a href="privacy.html">Privacy</a></nav>
+    </header>
+    <div class="hero">
+      <div class="art">
+        <svg viewBox="0 0 400 400" role="img" aria-label="A big shiny pinball wearing a golden crown, in front of sunburst rays">
+          <defs>
+            <radialGradient id="sh" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9B3C7"/></radialGradient>
+            <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.2" fill="#1A1420" opacity=".22"/></pattern>
+          </defs>
+          <g fill="#FFD23F" opacity=".9">
+            <path d="M200 220 L170 0 L230 0Z"/><path d="M200 220 L400 120 L400 180Z"/><path d="M200 220 L330 400 L270 400Z"/><path d="M200 220 L0 120 L0 180Z"/><path d="M200 220 L70 400 L130 400Z"/><path d="M200 220 L380 10 L400 50Z"/><path d="M200 220 L20 10 L0 50Z"/>
+          </g>
+          <ellipse cx="206" cy="372" rx="110" ry="16" fill="#1A1420" opacity=".35"/>
+          <circle cx="200" cy="240" r="120" fill="#1A1420"/>
+          <circle cx="194" cy="232" r="120" fill="url(#sh)"/>
+          <path d="M194 112 A120 120 0 0 1 194 352 A160 160 0 0 0 194 112Z" fill="url(#dots)"/>
+          <ellipse cx="150" cy="180" rx="34" ry="22" fill="#FFFFFF" transform="rotate(-30 150 180)"/>
+          <g transform="rotate(-10 200 110)">
+            <path d="M120 140 L108 58 L160 96 L200 34 L240 96 L292 58 L280 140 Z" fill="#FFD23F" stroke="#1A1420" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M200 34 L240 96 L292 58 L280 140 L200 140 Z" fill="#F0A800"/>
+            <path d="M120 140 L108 58 L160 96 L200 34 L240 96 L292 58 L280 140 Z" fill="none" stroke="#1A1420" stroke-width="7" stroke-linejoin="round"/>
+            <circle cx="108" cy="52" r="12" fill="#CC3519" stroke="#1A1420" stroke-width="6"/>
+            <circle cx="292" cy="52" r="12" fill="#CC3519" stroke="#1A1420" stroke-width="6"/>
+            <circle cx="200" cy="28" r="15" fill="#FFF1D6" stroke="#1A1420" stroke-width="6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="copy">
+        <h1>Small games.<br>Big fun.</h1>
+        <p>We make quick, satisfying mobile games you can play in a minute and keep coming back to. Built by players, tested by real people, never lazy.</p>
+        <div class="btns"><a class="btn" href="#games">See our games</a><a class="btn alt" href="#contact">Become a tester</a></div>
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="wrap">
-  <section id="games">
+<div class="ticker"><span>Ball Drop</span><span>Coming to Google Play</span><span>60 levels at launch</span></div>
+
+<section id="games" class="band">
+  <div class="wrap">
     <h2>Games</h2>
     <p class="sub">Coming to Google Play.</p>
     <div class="grid">
-      <div class="card">
-        <div class="art">&#9679;</div>
-        <span class="pill soon">Coming soon</span>
-        <h3>Ball Drop</h3>
-        <p>Drop, bounce and chain your way down. One thumb, endless runs.</p>
-        <a href="games/ball-drop/privacy.html">Privacy policy</a>
-      </div>
-      <div class="card ghost">
-        <div class="art">?</div>
-        <span class="pill">In the lab</span>
-        <h3>Next game</h3>
-        <p>Something new is being playtested. Join the tester list to try it first.</p>
-      </div>
+      <article class="card">
+        <div class="pic">
+          <svg viewBox="0 0 300 150" role="img" aria-label="Ball Drop artwork: a ball between two flippers under bumpers">
+            <circle cx="70" cy="48" r="22" fill="#CC3519"/><circle cx="70" cy="48" r="10" fill="#FFF1D6"/>
+            <circle cx="230" cy="44" r="20" fill="#FFD23F"/><circle cx="230" cy="44" r="9" fill="#FFF1D6"/>
+            <g transform="rotate(16 90 126)"><rect x="50" y="116" width="84" height="20" rx="10" fill="#FFF1D6"/></g>
+            <g transform="rotate(-16 210 126)"><rect x="166" y="116" width="84" height="20" rx="10" fill="#FFF1D6"/></g>
+            <circle cx="160" cy="84" r="15" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="pill">Coming soon</span>
+          <h3>Ball Drop</h3>
+          <p>Tap left, tap right, keep the ball alive. Pinball you play with two thumbs, 60 levels at launch.</p>
+          <a href="games/ball-drop/privacy.html">Privacy policy</a>
+        </div>
+      </article>
+      <article class="card lab">
+        <div class="pic" aria-hidden="true">?</div>
+        <div class="body">
+          <span class="pill">In the lab</span>
+          <h3>Next game</h3>
+          <p>Something new is being playtested. Join the tester list to try it first.</p>
+        </div>
+      </article>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section>
+<section class="band dark">
+  <div class="wrap">
     <h2>How we make games</h2>
     <p class="sub">No filler, no copy-paste games.</p>
     <div class="values">
-      <div><b>Fun in 30 seconds</b>If the first half minute isn't great, we keep working on it.</div>
-      <div><b>Played by real people</b>Every build is played by testers before it ships.</div>
-      <div><b>Fair ads</b>Rewarded ads are your choice, and you can remove ads with one purchase.</div>
+      <div><h3>Fun in 30 seconds</h3><p>If the first half minute isn't great, we keep working on it.</p></div>
+      <div><h3>Played by real people</h3><p>Every build is played by testers before it ships.</p></div>
+      <div><h3>Fair ads</h3><p>Rewarded ads are your choice, and you can remove ads with one purchase.</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="contact">
-    <h2>Say hi</h2>
-    <p class="sub">Bug reports, ideas, business, or you want to test our next game early.</p>
-    <a class="btn" href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a>
-  </section>
-</div>
+<section id="contact" class="band contact">
+  <div class="wrap">
+    <div>
+      <h2>Say hi</h2>
+      <p class="sub">Bug reports, ideas, business, or you want to test our next game early.</p>
+    </div>
+    <a class="btn dark" href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a>
+  </div>
+</section>
 
-<footer>
+<footer class="red band">
   <div class="wrap">
     <a href="privacy.html">Privacy policy</a><a href="mailto:tinycrownsupport@gmail.com">Contact</a>
     <p>&copy; 2026 Tiny Crown. Google Play and the Google Play logo are trademarks of Google LLC.</p>
