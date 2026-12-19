@@ -3,119 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tiny Crown | Small games, big fun</title>
-<meta name="description" content="Tiny Crown makes quick, satisfying mobile games for Android. Easy to pick up, hard to put down.">
+<title>Tiny Crown | Small mobile games</title>
+<meta name="description" content="Tiny Crown is a small studio making quick, satisfying mobile games for Android. Ball Drop is our first game.">
 <meta property="og:title" content="Tiny Crown">
-<meta property="og:description" content="Small games, big fun. Mobile games for Android.">
-<meta name="theme-color" content="#CC3519">
-<link rel="preload" href="assets/fonts/bungee-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:description" content="Small mobile games for Android. Ball Drop is our first game.">
+<meta name="theme-color" content="#F6F4EE">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23CC3519'/%3E%3Cpath d='M14 50 L11 24 L25 34 L32 16 L39 34 L53 24 L50 50 Z' fill='%23FFD23F' stroke='%231A1420' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='15' r='5' fill='%23FFF1D6' stroke='%231A1420' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F6F4EE'/%3E%3Cpath d='M4 25 L3 9 L11 15 L16 5 L21 15 L29 9 L28 25 Z' fill='%23111'/%3E%3C/svg%3E">
+<script>
+/* ============================================================
+   OWNER: paste the two links between the quotes, nothing else to edit.
+   While a value is empty the matching button shows "Opening soon" / "Coming soon" and is not a link.
+   ============================================================ */
+var DISCORD_INVITE_URL = "";   // e.g. "https://discord.gg/yourcode"  (tester signup button)
+var BALL_DROP_PLAY_URL = "";   // e.g. "https://play.google.com/store/apps/details?id=..."  (Ball Drop button)
+</script>
 </head>
 <body>
-<div class="red band">
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="./"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M8 44 L5 16 L21 28 L32 10 L43 28 L59 16 L56 44 Z" fill="#FFD23F" stroke="#1A1420" stroke-width="3" stroke-linejoin="round"/><circle cx="5" cy="13" r="5" fill="#FFF1D6" stroke="#1A1420" stroke-width="3"/><circle cx="59" cy="13" r="5" fill="#FFF1D6" stroke="#1A1420" stroke-width="3"/><circle cx="32" cy="9" r="7" fill="#FFF1D6" stroke="#1A1420" stroke-width="3"/></svg> Tiny Crown</a>
-      <nav><a href="#games">Games</a><a href="#contact">Contact</a><a href="privacy.html">Privacy</a></nav>
-    </header>
-    <div class="hero">
-      <div class="art">
-        <svg viewBox="0 0 400 400" role="img" aria-label="A big shiny pinball wearing a golden crown, in front of sunburst rays">
-          <defs>
-            <radialGradient id="sh" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9B3C7"/></radialGradient>
-            <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.2" fill="#1A1420" opacity=".22"/></pattern>
-          </defs>
-          <g fill="#FFD23F" opacity=".9">
-            <path d="M200 220 L170 0 L230 0Z"/><path d="M200 220 L400 120 L400 180Z"/><path d="M200 220 L330 400 L270 400Z"/><path d="M200 220 L0 120 L0 180Z"/><path d="M200 220 L70 400 L130 400Z"/><path d="M200 220 L380 10 L400 50Z"/><path d="M200 220 L20 10 L0 50Z"/>
-          </g>
-          <ellipse cx="206" cy="372" rx="110" ry="16" fill="#1A1420" opacity=".35"/>
-          <circle cx="200" cy="240" r="120" fill="#1A1420"/>
-          <circle cx="194" cy="232" r="120" fill="url(#sh)"/>
-          <path d="M194 112 A120 120 0 0 1 194 352 A160 160 0 0 0 194 112Z" fill="url(#dots)"/>
-          <ellipse cx="150" cy="180" rx="34" ry="22" fill="#FFFFFF" transform="rotate(-30 150 180)"/>
-          <g transform="rotate(-10 200 110)">
-            <path d="M120 140 L108 58 L160 96 L200 34 L240 96 L292 58 L280 140 Z" fill="#FFD23F" stroke="#1A1420" stroke-width="7" stroke-linejoin="round"/>
-            <path d="M200 34 L240 96 L292 58 L280 140 L200 140 Z" fill="#F0A800"/>
-            <path d="M120 140 L108 58 L160 96 L200 34 L240 96 L292 58 L280 140 Z" fill="none" stroke="#1A1420" stroke-width="7" stroke-linejoin="round"/>
-            <circle cx="108" cy="52" r="12" fill="#CC3519" stroke="#1A1420" stroke-width="6"/>
-            <circle cx="292" cy="52" r="12" fill="#CC3519" stroke="#1A1420" stroke-width="6"/>
-            <circle cx="200" cy="28" r="15" fill="#FFF1D6" stroke="#1A1420" stroke-width="6"/>
-          </g>
-        </svg>
-      </div>
-      <div class="copy">
-        <h1>Small games.<br>Big fun.</h1>
-        <p>We make quick, satisfying mobile games you can play in a minute and keep coming back to. Built by players, tested by real people, never lazy.</p>
-        <div class="btns"><a class="btn" href="#games">See our games</a><a class="btn alt" href="#contact">Become a tester</a></div>
-      </div>
-    </div>
-  </div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M2 20 L1 6 L9 12 L15 2 L21 12 L29 6 L28 20 Z" fill="currentColor"/></svg> Tiny Crown</a>
+  <nav aria-label="Main"><a href="#games">Games</a><a href="#testers">Test</a><a href="#about">About</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap hero">
+  <h1>Tiny Crown</h1>
+  <p><strong>Small mobile games for Android,</strong> made with care. Quick to start, easy to love.</p>
 </div>
 
-<div class="ticker"><span>Ball Drop</span><span>Coming to Google Play</span><span>60 levels at launch</span></div>
+<section id="games" class="wrap" aria-labelledby="games-h">
+  <div class="sec-head"><h2 id="games-h">Games</h2><span>Catalogue 01</span></div>
 
-<section id="games" class="band">
-  <div class="wrap">
-    <h2>Games</h2>
-    <p class="sub">Coming to Google Play.</p>
-    <div class="grid">
-      <article class="card">
-        <div class="pic">
-          <svg viewBox="0 0 300 150" role="img" aria-label="Ball Drop artwork: a ball between two flippers under bumpers">
-            <circle cx="70" cy="48" r="22" fill="#CC3519"/><circle cx="70" cy="48" r="10" fill="#FFF1D6"/>
-            <circle cx="230" cy="44" r="20" fill="#FFD23F"/><circle cx="230" cy="44" r="9" fill="#FFF1D6"/>
-            <g transform="rotate(16 90 126)"><rect x="50" y="116" width="84" height="20" rx="10" fill="#FFF1D6"/></g>
-            <g transform="rotate(-16 210 126)"><rect x="166" y="116" width="84" height="20" rx="10" fill="#FFF1D6"/></g>
-            <circle cx="160" cy="84" r="15" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <div class="body">
-          <span class="pill">Coming soon</span>
-          <h3>Ball Drop</h3>
-          <p>Tap left, tap right, keep the ball alive. Pinball you play with two thumbs, 60 levels at launch.</p>
-          <a href="games/ball-drop/privacy.html">Privacy policy</a>
-        </div>
-      </article>
-      <article class="card lab">
-        <div class="pic" aria-hidden="true">?</div>
-        <div class="body">
-          <span class="pill">In the lab</span>
-          <h3>Next game</h3>
-          <p>Something new is being playtested. Join the tester list to try it first.</p>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="band dark">
-  <div class="wrap">
-    <h2>How we make games</h2>
-    <p class="sub">No filler, no copy-paste games.</p>
-    <div class="values">
-      <div><h3>Fun in 30 seconds</h3><p>If the first half minute isn't great, we keep working on it.</p></div>
-      <div><h3>Played by real people</h3><p>Every build is played by testers before it ships.</p></div>
-      <div><h3>Fair ads</h3><p>Rewarded ads are your choice, and you can remove ads with one purchase.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="contact" class="band contact">
-  <div class="wrap">
+  <!-- GAME ENTRY: copy this whole <article> for the next game. Screenshots live in assets/shots/ (swap the files, keep the names). -->
+  <article class="game" id="ball-drop">
     <div>
-      <h2>Say hi</h2>
-      <p class="sub">Bug reports, ideas, business, or you want to test our next game early.</p>
+      <div class="meta"><span class="tag">Android</span><span class="tag">Pinball puzzle</span><span class="label">No. 01</span></div>
+      <h3>Ball Drop</h3>
+      <p>Tap left, tap right, keep the ball alive. Pinball you play with two thumbs, with 60 levels at launch. Aged 13+.</p>
+      <ul class="facts"><li>Free to play, with optional ads</li><li>60 levels at launch</li><li>Play with one hand or two</li></ul>
+      <div class="btns">
+        <span class="btn soon" id="play-btn">Coming soon</span>
+        <a class="btn line" href="games/ball-drop/privacy.html">Privacy policy</a>
+      </div>
     </div>
-    <a class="btn dark" href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a>
+    <ul class="shots" aria-label="Ball Drop screenshots" tabindex="0">
+      <li><img src="assets/shots/play-1.webp" width="720" height="1267" alt="Ball Drop, level 1: the ball sits by the left flipper under the words Shoot the exit"></li>
+      <li><img src="assets/shots/play-2.webp" width="720" height="1267" alt="Ball Drop boss level: a round arena with stars and a locked exit, text says Break the boss"></li>
+      <li><img src="assets/shots/play-3.webp" width="720" height="1267" alt="Ball Drop timed level in a purple and teal theme, text says Beat the clock" loading="lazy"></li>
+      <li><img src="assets/shots/play-4.webp" width="720" height="1267" alt="Ball Drop level in a light blue theme, text says Floaty drum" loading="lazy"></li>
+    </ul>
+  </article>
+
+  <div class="next"><span><b>Next game</b> is in the works.</span><span class="label">Catalogue 02</span></div>
+</section>
+
+<section id="testers" class="dark testers" aria-labelledby="test-h">
+  <div class="wrap">
+    <span class="label">Closed test</span>
+    <h2 id="test-h">Help us test Ball Drop</h2>
+    <p>Google Play needs 12 people to try a game before it can launch. Join the test group and you get to play it first, and tell us what to fix.</p>
+    <div class="btns">
+      <span class="btn big soon" id="tester-btn">Opening soon</span>
+    </div>
+    <noscript><p class="small">Want in? Email <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a> and we will send the invite.</p></noscript>
+    <p class="small" id="tester-note">The test group opens soon. Come back to this page. Players aged 13 and over only. We do not ask for your details here.</p>
   </div>
 </section>
 
-<footer class="red band">
-  <div class="wrap">
-    <a href="privacy.html">Privacy policy</a><a href="mailto:tinycrownsupport@gmail.com">Contact</a>
-    <p>&copy; 2026 Tiny Crown. Google Play and the Google Play logo are trademarks of Google LLC.</p>
+<section id="about" class="wrap about" aria-label="About and contact">
+  <div class="cols">
+    <div>
+      <h2>About</h2>
+      <p>Tiny Crown is a small independent studio. We make mobile games you can pick up in a minute, and we try to make the first thirty seconds the best part.</p>
+      <p>Every build is played by real testers before it ships. Ads are never forced: rewarded ads are your choice, and one purchase removes them.</p>
+    </div>
+    <div>
+      <h2>Contact</h2>
+      <p>Bug reports, ideas, business, or you want to test our next game early.</p>
+      <p><a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a></p>
+    </div>
   </div>
-</footer>
+</section>
+</main>
+<footer><div class="wrap">
+  <a href="./privacy.html">Privacy policy</a><a href="mailto:tinycrownsupport@gmail.com">Contact</a>
+  <p>&copy; 2026 Tiny Crown. Google Play and the Google Play logo are trademarks of Google LLC.</p>
+</div></footer>
+<script>
+/* Turns the placeholder buttons into links once the URLs at the top of this file are filled in. Without JavaScript the page still reads fine. */
+(function(){
+  function link(id,url,text,cls){
+    if(!url||url.indexOf("https://")!==0)return;
+    var el=document.getElementById(id);if(!el)return;
+    var a=document.createElement("a");a.href=url;a.rel="noopener";a.textContent=text;a.className=cls;el.replaceWith(a);
+  }
+  link("tester-btn",DISCORD_INVITE_URL,"Join the test on Discord","btn big");
+  link("play-btn",BALL_DROP_PLAY_URL,"Get it on Google Play","btn");
+  if(DISCORD_INVITE_URL.indexOf("https://")===0){var n=document.getElementById("tester-note");if(n)n.textContent="Tap once and you land in our Discord. Players aged 13 and over only. We do not collect your details on this site.";}
+})();
+</script>
 </body>
 </html>

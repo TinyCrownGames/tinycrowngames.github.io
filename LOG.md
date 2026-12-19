@@ -1,0 +1,36 @@
+# Site log
+
+## 2026-12-19: "Catalogue" redesign (branch feature/site-redesign, not merged)
+
+### What changed
+- New look: off-white paper, black text, 1px lines, no shadows, no hand-cut shapes. Colour comes only from the Ball Drop screenshots. Type: Archivo (self-hosted, OFL) plus the system monospace for small labels.
+- Home: compact hero (studio name + one line), games first, then the tester section, then About and Contact. Phone first screen shows the name, the line, and the Ball Drop card.
+- Game entry is a copyable `<article class="game">` block in `index.html`; a "Next game" row sits under it. Screenshots are in `assets/shots/` (play-1..4.webp, 720 px wide, cropped from real 1080x2392 captures to 1080x1900). Replace the files, keep the names.
+- Ball Drop buttons: "Coming soon" (not a link) and "Privacy policy".
+- Tester section: one big button, "Opening soon" until a link is set.
+- Privacy pages restyled only. The text inside `<main>` was copied verbatim. `/`, `/privacy.html`, `/games/ball-drop/privacy.html`, `/app-ads.txt` keep their paths.
+- Removed Bungee font files (no longer used). Archivo + its OFL licence stay.
+- No cookies, trackers, third-party scripts or font CDN. One small inline script only swaps placeholder buttons for links.
+
+### Placeholders (owner fills in)
+- `index.html`, script at the top of `<head>`: `DISCORD_INVITE_URL` (tester button becomes "Join the test on Discord") and `BALL_DROP_PLAY_URL` (Ball Drop button becomes "Get it on Google Play"). Must start with https://.
+- Without JavaScript the buttons stay as "Opening soon"/"Coming soon" even after the links are filled; a noscript line offers the support email.
+- Screenshots will be replaced after the UI restyle.
+- Safe defaults chosen: tester copy says 12 testers, 13+ only, no data collected on the site; the email shown is the one already on the live site.
+
+### Research (pages loaded 2026-12-19; I only saw text structure, not rendered styling)
+- Supercell https://supercell.com : one short studio line, plain text-link calls to action. Borrowed: very short studio line, text-first CTAs.
+- Vlambeer https://www.vlambeer.com : no hero, one-sentence intro then plain game lists. Borrowed: restraint, small hero.
+- Sokpop https://sokpop.co : almost only a logo and "video game collective". Borrowed: minimal black-and-white identity.
+- ustwo games https://www.ustwo.com/games : one game per section, heading, short text, big screenshots; accessibility statement in footer. Borrowed: screenshot-led gallery rhythm.
+- Noodlecake https://www.noodlecake.com : vertical stack of games, bold title, one-line tagline, buttons on each. Borrowed: stack-of-entries so more games slot in, and the numbered "Catalogue" idea.
+- Halfbrick https://www.halfbrick.com : uppercase genre tag above the title, compact cards. Borrowed: small uppercase tags (Android, Pinball puzzle).
+- Mediocre https://www.mediocre.se : cover imagery, minimal chrome. Borrowed: let the images carry the page.
+- Devolver returned HTTP 429; Dream Games, Voodoo, Kwalee, Rovio not loaded. Not used.
+- Nothing was copied (no art, text or code).
+
+### Not checked
+- Real phones and browsers other than headless Edge. Phone shots use a 390 px iframe inside a wider window because headless Edge will not lay out below about 500 px.
+- No contrast tool run (colours chosen for AA by calculation). No screen reader test.
+- Safari/iOS rendering; WebP on very old browsers.
+- The Discord and Play links do not exist yet.
