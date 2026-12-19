@@ -45,3 +45,44 @@
 Privacy text corrected to match the game (from docs/store/privacy-policy-review.md in the game repo). Not legal advice: the owner must read and approve it before this branch goes live.
 - Changed in `games/ball-drop/privacy.html`: effective date (19 Dec 2026), sections 2, 3, 4, 5 table, 7, the second bullet of 8; new sections 4a Reminders and 4b Daily reward and the date (lettered so the other section numbers do not move).
 - Left as is: sections 1, 6, 9-13, the intro, first and third bullets of 8. Open points: section 8 bullet 1 still says to change ad consent in settings (review A8: the button shows only where consent is required, and the Settings privacy-policy button needs `GameRoot.PrivacyUrl` set in the game); the intro and section 6 say "service providers above" (fine, not reviewed); the TODO comment under the table was left; the root `/privacy.html` still carries the OLD text (review covered only the Ball Drop page); the owner's full name in the page header and contact block is the owner's choice (review note).
+
+## QA pass 2026-12-19
+Checked in headless Edge at 360, 390, 768, 1280, 1920 px (360/390 in an iframe, as before), all three pages (`/`, `/privacy.html`, `/games/ball-drop/privacy.html`). No 404.html exists (GitHub Pages default is used). Local crawl: every internal link and asset resolves, no http:// (mixed) content, no external scripts or fonts.
+
+| Page | Fault | Status |
+|---|---|---|
+| all | No horizontal overflow at any width; all buttons/nav/footer links at least 44 px high; images keep ratio, width/height set, shots 3-4 lazy | ok, nothing to fix |
+| index | Header at 360 px: brand wrapped to two lines, nav touched it | fixed (nowrap + smaller type under 400 px) |
+| index | Missing canonical, Open Graph image/type/url, Twitter card | fixed (image: assets/shots/play-1.webp, absolute URLs on https://tinycrowngames.github.io/) |
+| both privacy pages | Missing meta description, canonical, OG, Twitter | fixed |
+| index | Card link "Privacy policy" and footer link had the same text | fixed (card now "Ball Drop privacy policy") |
+| index | Placeholder buttons | ok: both are plain text (not links) until the URLs start with https:// |
+| index | Heading order h1, h2, h3; landmarks, skip link, lang, focus ring, alt text, no animation | ok |
+| privacy pages | Table links on a phone break mid-URL (overflow-wrap) | left: cosmetic, readable |
+| index | Hairlines (#CFCABD on paper) are 1.49:1 | left: decorative separators only, text and outlines pass |
+| index | Section labels (Games, About, Contact) are 15 px mono, smaller than the h3 "Ball Drop" | left: taste |
+| all | OG image is WebP (some scrapers may not show it); a 1200x630 PNG/JPEG is safer | left: needs new art |
+| site | No 404.html | left: owner's choice |
+| root /privacy.html | Old text (see below) | left, not rewritten |
+
+### Contrast (WCAG 2.x)
+| Pair | Ratio | Need | Result |
+|---|---|---|---|
+| ink #111 on paper #F6F4EE | 17.17 | 4.5 | pass |
+| mute #55524B on paper (labels, hero line, facts, meta, footer) | 7.09 | 4.5 | pass |
+| paper on ink (buttons, skip link, dark section) | 17.17 | 4.5 | pass |
+| white on ink | 18.88 | 4.5 | pass |
+| #D6D2C8 on ink (dark labels, small text) | 12.51 | 4.5 | pass |
+| mute dashed outline on paper | 7.09 | 3 | pass |
+| #D6D2C8 dashed outline on ink | 12.51 | 3 | pass |
+| hairline #CFCABD on paper | 1.49 | 3 | decorative only |
+
+### Root /privacy.html versus /games/ball-drop/privacy.html
+The root page (effective 17 Dec 2026) still has the OLD text: it says the games collect gameplay/usage analytics, use Firebase Analytics and Crashlytics, Unity Analytics and LevelPlay mediation with AppLovin and Mintegral, and keep analytics data 14 months. The corrected Ball Drop page (19 Dec 2026) says the game runs no analytics of its own, uses AdMob/UMP, Google Play Billing and Unity IAP, keeps the save on the phone, and adds reminders and the date check. The two contradict each other. Links to the root page: the footer "Privacy policy" on `/` and on the Ball Drop privacy page. Not changed.
+
+### Open questions for the owner
+- Replace the root /privacy.html with the Ball Drop text (or a short index pointing to it), and point the footer links at the game page meanwhile?
+- A real 1200x630 share image instead of a screenshot?
+- A custom 404 page?
+- Is https://tinycrowngames.github.io/ the final address (canonical/OG use it; it is the one named in app-ads.txt)?
+- Not tested: real phones, Safari, a screen reader (markup audited only).
