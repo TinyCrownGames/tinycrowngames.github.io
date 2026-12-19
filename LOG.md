@@ -24,7 +24,7 @@
 - Sokpop https://sokpop.co : almost only a logo and "video game collective". Borrowed: minimal black-and-white identity.
 - ustwo games https://www.ustwo.com/games : one game per section, heading, short text, big screenshots; accessibility statement in footer. Borrowed: screenshot-led gallery rhythm.
 - Noodlecake https://www.noodlecake.com : vertical stack of games, bold title, one-line tagline, buttons on each. Borrowed: stack-of-entries so more games slot in, and the numbered "Catalogue" idea.
-- Halfbrick https://www.halfbrick.com : uppercase genre tag above the title, compact cards. Borrowed: small uppercase tags (Android, Pinball puzzle).
+- Halfbrick https://www.halfbrick.com : uppercase genre tag above the title, compact cards. Borrowed: small uppercase tags (Android, Pinball arcade).
 - Mediocre https://www.mediocre.se : cover imagery, minimal chrome. Borrowed: let the images carry the page.
 - Devolver returned HTTP 429; Dream Games, Voodoo, Kwalee, Rovio not loaded. Not used.
 - Nothing was copied (no art, text or code).
@@ -34,3 +34,10 @@
 - No contrast tool run (colours chosen for AA by calculation). No screen reader test.
 - Safari/iOS rendering; WebP on very old browsers.
 - The Discord and Play links do not exist yet.
+
+## 2026-12-19 second pass (same branch)
+- Hero: primary "Become a tester" button (anchor to the tester block, no JavaScript needed) plus a "See the game" link; visible on a 390x844 phone. Hero stays small.
+- First-impression move: one large, precisely drawn line-art crown (1.5 px stroke, no fill) beside a bigger headline on desktop (hidden on phone to keep the hero small).
+- Facts corrected: tag is "Pinball arcade" (not puzzle); "Play with one hand or two" removed; facts now read: free to play with ads and optional purchases, 60 levels in 3 worlds, two flippers tap left/tap right. About text now says ads are short, the ones between levels can be skipped, rewarded ads are optional, and a purchase removes ads (the last point is from the existing privacy text).
+- Ball Drop card: "Coming soon to Google Play" is now a plain status label (turns into a "Get it on Google Play" button when `BALL_DROP_PLAY_URL` is set); "Privacy policy" is a text link.
+- Not changed: the dark tester block still shows a dashed "Opening soon" box until the Discord link is set.

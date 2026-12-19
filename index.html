@@ -27,8 +27,19 @@ var BALL_DROP_PLAY_URL = "";   // e.g. "https://play.google.com/store/apps/detai
 </div></header>
 <main id="main">
 <div class="wrap hero">
-  <h1>Tiny Crown</h1>
-  <p><strong>Small mobile games for Android,</strong> made with care. Quick to start, easy to love.</p>
+  <div class="hero-copy">
+    <h1>Tiny Crown</h1>
+    <p><strong>Small mobile games for Android,</strong> made with care. Quick to start, easy to love.</p>
+    <p class="hero-cta"><a class="btn" href="#testers">Become a tester</a><a class="hero-link" href="#games">See the game</a></p>
+  </div>
+  <svg class="hero-crown" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter" vector-effect="non-scaling-stroke">
+      <path d="M20 168 L8 52 L72 104 L120 24 L168 104 L232 52 L220 168 Z"/>
+      <path d="M20 168 V188 H220 V168"/>
+      <path d="M120 24 V168 M72 104 L56 168 M168 104 L184 168"/>
+      <circle cx="8" cy="44" r="8"/><circle cx="120" cy="14" r="10"/><circle cx="232" cy="44" r="8"/>
+    </g>
+  </svg>
 </div>
 
 <section id="games" class="wrap" aria-labelledby="games-h">
@@ -37,13 +48,13 @@ var BALL_DROP_PLAY_URL = "";   // e.g. "https://play.google.com/store/apps/detai
   <!-- GAME ENTRY: copy this whole <article> for the next game. Screenshots live in assets/shots/ (swap the files, keep the names). -->
   <article class="game" id="ball-drop">
     <div>
-      <div class="meta"><span class="tag">Android</span><span class="tag">Pinball puzzle</span><span class="label">No. 01</span></div>
+      <div class="meta"><span class="tag">Android</span><span class="tag">Pinball arcade</span><span class="label">No. 01</span></div>
       <h3>Ball Drop</h3>
-      <p>Tap left, tap right, keep the ball alive. Pinball you play with two thumbs, with 60 levels at launch. Aged 13+.</p>
-      <ul class="facts"><li>Free to play, with optional ads</li><li>60 levels at launch</li><li>Play with one hand or two</li></ul>
+      <p>A pinball arcade game with two flippers. Tap left, tap right, keep the ball alive across 60 levels in 3 worlds. Aged 13+.</p>
+      <ul class="facts"><li>Free to play, with ads and optional purchases</li><li>60 levels in 3 worlds</li><li>Two flippers: tap left, tap right</li></ul>
       <div class="btns">
-        <span class="btn soon" id="play-btn">Coming soon</span>
-        <a class="btn line" href="games/ball-drop/privacy.html">Privacy policy</a>
+        <span class="status" id="play-btn">Coming soon to Google Play</span>
+        <a class="plain" href="games/ball-drop/privacy.html">Privacy policy</a>
       </div>
     </div>
     <ul class="shots" aria-label="Ball Drop screenshots" tabindex="0">
@@ -75,7 +86,7 @@ var BALL_DROP_PLAY_URL = "";   // e.g. "https://play.google.com/store/apps/detai
     <div>
       <h2>About</h2>
       <p>Tiny Crown is a small independent studio. We make mobile games you can pick up in a minute, and we try to make the first thirty seconds the best part.</p>
-      <p>Every build is played by real testers before it ships. Ads are never forced: rewarded ads are your choice, and one purchase removes them.</p>
+      <p>Every build is played by real testers before it ships. Ads are kept short: you can skip the ones between levels, rewarded ads are your choice, and a purchase removes ads.</p>
     </div>
     <div>
       <h2>Contact</h2>
