@@ -1,5 +1,14 @@
 # Site log
 
+## 2026-12-23: studio redesign (branch feature/site-redesign, not merged)
+
+Full notes, verification numbers, owner decisions and the privacy CHECK list: `NOTES.md`.
+- Navy and gold look from the crown mark and Ball Drop's art; one family (Archivo). Home is a studio page with Ball Drop as one game entry; new page `/games/ball-drop/` with the store icon and feature graphic. Old-look screenshots removed.
+- Root `/privacy.html` (old text naming Firebase, Unity Analytics, LevelPlay, AppLovin, Mintegral) replaced by a studio page that points to each game's policy. Ball Drop policy matches the game as of 2026-12-23 (banner on menu screens, optional ads, nothing between levels, consent tool, purchases, local save); address unchanged.
+- Added 404 page, favicon set, 1200x630 share images, robots.txt, sitemap.xml. Removed the sample-only app-ads.txt.
+- Discord and Google Play are "Coming soon" text until the addresses go into `assets/links.js`.
+- Checked in headless Edge at 360 to 1920 px: no overflow, no target under 44 px, lowest text contrast 6.34:1, no console errors, 0 broken of 103 internal references, no requests to other hosts, home 80 kB. Not checked: real phones, Safari, screen readers.
+
 ## 2026-12-19: "Catalogue" redesign (branch feature/site-redesign, not merged)
 
 ### What changed
