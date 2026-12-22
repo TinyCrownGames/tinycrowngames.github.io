@@ -1,0 +1,26 @@
+/* ============================================================
+   OWNER: the two outside links for the whole site live here and nowhere else.
+   Paste the full address between the quotes. While a value is empty, every page
+   shows a plain "coming soon" text in its place, never a link.
+   ============================================================ */
+var TINY_CROWN_LINKS = {
+  discord: "",          // e.g. "https://discord.gg/yourcode"
+  ballDropPlay: ""      // e.g. "https://play.google.com/store/apps/details?id=com.tinycrown.balldrop"
+};
+
+/* Turns each <span data-link="name" data-label="..." data-class="..."> into a link once its address is set.
+   Without JavaScript the "coming soon" text simply stays. */
+(function () {
+  var nodes = document.querySelectorAll("[data-link]");
+  for (var i = 0; i < nodes.length; i++) {
+    var el = nodes[i];
+    var url = TINY_CROWN_LINKS[el.getAttribute("data-link")];
+    if (!url || url.indexOf("https://") !== 0) continue;
+    var a = document.createElement("a");
+    a.href = url;
+    a.rel = "noopener";
+    a.textContent = el.getAttribute("data-label") || url;
+    a.className = el.getAttribute("data-class") || "";
+    el.parentNode.replaceChild(a, el);
+  }
+})();
