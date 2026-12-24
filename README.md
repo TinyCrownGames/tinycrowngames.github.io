@@ -2,11 +2,11 @@
 
 Static studio site on GitHub Pages: a home page, one page per game, privacy pages and a 404 page. No build step, no cookies, no trackers, nothing loaded from other sites.
 
-Current state, decisions and the release CHECK list: `NOTES.md`. History: `LOG.md`.
+Current state, decisions and the release CHECK list: `NOTES.md`. Done log: `LOG.md`. What is left: `TODO.md`.
 
 ## Files
 - `index.html` home: the studio in one line, the games, follow and contact
-- `games/ball-drop/index.html` the Ball Drop page; its art is in `games/ball-drop/img/`
+- `games/ball-drop/index.html` the Ball Drop page; its art is in `games/ball-drop/img/`. The page has a commented-out screenshot slot under the feature graphic, with instructions beside it
 - `games/ball-drop/privacy.html` Ball Drop privacy policy. **Keep this address**: Play Console and the game link to it.
 - `privacy.html` studio privacy page: what the website does, and a link to each game's policy
 - `404.html` served by GitHub Pages for any missing address (paths start with `/`)

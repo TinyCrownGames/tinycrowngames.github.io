@@ -100,6 +100,10 @@ p{margin:0 0 1em}
 .game-head .actions{grid-column:1/-1;margin-top:0}
 .hero-art{margin:36px 0 var(--gap);border-radius:var(--radius);overflow:hidden;background:#4E8BE8}
 .hero-art img{width:100%}
+/* screenshot row under the feature graphic (see the slot in games/ball-drop/index.html):
+   swipeable row on phones, one row of 3 or 4 from tablet width up. The negative top margin pulls it up under the art. */
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:62%;gap:16px;align-items:start;overflow-x:auto;scroll-snap-type:x mandatory;margin:calc(16px - var(--gap)) 0 var(--gap);padding:4px}
+.shots img{width:100%;border-radius:var(--radius);border:1px solid var(--line);scroll-snap-align:start}
 .two{display:grid;gap:48px}
 .prose{max-width:36em}
 .prose h2,.side h2{font-size:var(--t-2xl);margin-bottom:16px}
@@ -149,12 +153,13 @@ footer p{margin:0;flex:1 1 100%}
 
 @media (min-width:760px){
   body{font-size:1.125rem}
-  .entry{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px}
   .game-head{column-gap:28px}
   .game-head .icon{width:112px;height:112px}
   footer p{flex:1 1 auto;text-align:right}
+  .shots{grid-auto-columns:minmax(0,1fr)}
 }
 @media (min-width:960px){
+  .entry{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px}
   .two{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px}
   .cost{grid-template-columns:repeat(3,minmax(0,1fr))}
 }

@@ -1,5 +1,13 @@
 # Site log
 
+## 2026-12-24: content update to match the game (branch claude/keen-sagan-l9eh1d, off feature/site-redesign f85673d, not merged)
+- `index.html`: game entry now says 75 levels in 3 worlds (The Keep, The Crossing, Dawnpeak); the lead says phones and tablets. The game changed; studio copy stays game-agnostic.
+- `games/ball-drop/index.html`: 60 levels to 75 (25 per world, world names) in body, meta, OG and Twitter descriptions; ads card says no forced ads, none during play, banners only on menus, pause, win and lose pages, rewarded ads optional; Support the Devs is $2.99 one time, removes banners, 1,500 coins plus 15 every 3rd win; platform is phones and tablets; new "Art style: Blazon by default" row. Owner's facts of 2026-12-24.
+- `games/ball-drop/index.html`, `assets/style.css`: screenshot slot (commented out, with fill instructions) and finished `.shots` CSS. No new art until the owner's art verdict.
+- `assets/style.css`, `index.html`: the home game entry goes two-column from 960 px instead of 760 px, because at 768 px (tablet) the art was small and the text column wrapped. Image `sizes` matched.
+- `README.md`, `sitemap.xml`: point to `TODO.md` and the slot; lastmod 2026-12-24.
+- QA scripts (`shoot.mjs`, `linkcheck.mjs`, `contact.mjs`) are being built by a separate agent outside the repo. Privacy pages and `NOTES.md` are handled by a separate agent: Ball Drop privacy draft and CHECK list committed in eb4d38d. (QA results to be filled in by the orchestrator.)
+
 ## 2026-12-23: studio redesign (branch feature/site-redesign, not merged)
 
 Full notes, verification numbers, owner decisions and the privacy CHECK list: `NOTES.md`.
