@@ -6,7 +6,19 @@
 - `games/ball-drop/index.html`, `assets/style.css`: screenshot slot (commented out, with fill instructions) and finished `.shots` CSS. No new art until the owner's art verdict.
 - `assets/style.css`, `index.html`: the home game entry goes two-column from 960 px instead of 760 px, because at 768 px (tablet) the art was small and the text column wrapped. Image `sizes` matched.
 - `README.md`, `sitemap.xml`: point to `TODO.md` and the slot; lastmod 2026-12-24.
-- QA scripts (`shoot.mjs`, `linkcheck.mjs`, `contact.mjs`) are being built by a separate agent outside the repo. Privacy pages and `NOTES.md` are handled by a separate agent: Ball Drop privacy draft and CHECK list committed in eb4d38d. (QA results to be filled in by the orchestrator.)
+- Ball Drop privacy draft and CHECK list (separate agent): eb4d38d.
+
+### QA, 2026-12-24
+Tools, outside the repo in the session scratchpad `/tmp/claude-0/s/903004795113/scratchpad/qa/` (not durable): `shoot.mjs` (Playwright Chromium; full-page shots at 360, 390, 768, 1280 px, overflow, targets under 44 px, image attributes, console, outside requests), `linkcheck.mjs` (references, dashes, outside hosts, app-ads.txt), `contact.mjs` (before/after sheets). Shots: `../shots/before`, `../shots/after`, `../shots/contact`.
+
+Final results: 5 pages x 4 widths, 0 faults (no overflow, clipping, small targets, image faults, console messages or outside requests). 108 local references, 0 broken, 0 flags, 4 external addresses (not fetched). All 5 pages: `lang`, one h1, no skipped heading level, every img with alt, width and height, tags balanced. Tab through home, game page and Ball Drop privacy: 3 px outline on every stop (navy, gold in the footer), skip link first. Screenshot slot tried with 4 placeholders in a throwaway copy: swipe row on phones, one row of 4 at 768 and 1280, no page overflow.
+
+Fixed during QA:
+- Ball Drop privacy table: links under 44 px. Each link is now its own 44 px line (the "and" between the two Firebase row links is gone). Under 560 px each row stacks, because three columns broke addresses mid-word; ARIA table roles added so the structure survives the CSS.
+- Footer: the copyright is right-aligned only from 1100 px (at 768 it wrapped to its own line, pushed right).
+- Home: non-breaking spaces so "75 short" and "3 worlds" do not split.
+
+NOT verified: real phones or tablets, Safari or iOS, Firefox, screen readers; external links were not fetched; statements about Firebase analytics in the privacy draft come from general knowledge, Google's pages were not read.
 
 ## 2026-12-23: studio redesign (branch feature/site-redesign, not merged)
 

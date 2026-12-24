@@ -142,6 +142,9 @@ footer p{margin:0;flex:1 1 100%}
 .legal table{width:100%;border-collapse:collapse;margin:12px 0;font-size:var(--t-s)}
 .legal th,.legal td{border-bottom:1px solid var(--line);padding:10px 12px 10px 0;text-align:left;vertical-align:top}
 .legal th{border-bottom:2px solid var(--ink)}
+/* table links: one per line, each a 44 px target */
+.legal td{vertical-align:middle}
+.legal td a{display:flex;align-items:center;min-height:44px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;margin:24px 0}
 .box h2{margin-top:0}
 .box ul{margin:0}
@@ -155,8 +158,10 @@ footer p{margin:0;flex:1 1 100%}
   body{font-size:1.125rem}
   .game-head{column-gap:28px}
   .game-head .icon{width:112px;height:112px}
-  footer p{flex:1 1 auto;text-align:right}
   .shots{grid-auto-columns:minmax(0,1fr)}
+}
+@media (min-width:1100px){
+  footer p{flex:1 1 auto;text-align:right}
 }
 @media (min-width:960px){
   .entry{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px}
@@ -169,5 +174,14 @@ footer p{margin:0;flex:1 1 100%}
   .top nav a{padding:0 7px;font-size:.9375rem}
   .facts div{grid-template-columns:1fr;gap:2px}
 }
-@media (max-width:560px){.rows li{grid-template-columns:1fr;gap:0}}
+@media (max-width:560px){
+  .rows li{grid-template-columns:1fr;gap:0}
+  /* legal tables: stack each row so names and addresses are not squeezed into three columns */
+  .legal table,.legal tbody,.legal tr,.legal td{display:block}
+  .legal tr:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .legal table{border-top:2px solid var(--ink)}
+  .legal tr{border-bottom:1px solid var(--line);padding:12px 0 2px}
+  .legal td{border:0;padding:0}
+  .legal td:first-child{font-weight:700}
+}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
