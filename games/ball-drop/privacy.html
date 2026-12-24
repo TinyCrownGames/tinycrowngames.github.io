@@ -35,50 +35,60 @@
 </div></header>
 <main id="main" class="wrap page"><div class="legal">
 <h1>Ball Drop Privacy Policy</h1>
-<p class="meta">Effective date: December 23, 2026</p>
+<!-- CHECK 1: What day does this page go live? Set the date to that day. -->
+<p class="meta">Effective date: December 24, 2026</p>
 
 <p>This policy explains what information the game Ball Drop collects, why, and who it is shared with. The game Ball Drop is made by Tiny Crown, operated by Charles Wenzel N. Orlanda ("we", "us"). If you have any question, email us at <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a>.</p>
 
 <h2>1. Information we do not collect</h2>
-<p>We do not ask for your name, email, phone number, contacts, photos, files or precise location. You do not need an account to play, and the game has no login. We do not run analytics or crash reporting services of our own. We never see or store your payment card details: purchases are handled by Google Play.</p>
+<p>We do not ask for your name, email, phone number, contacts, photos, files or precise location. You do not need an account to play, and the game has no login. <!-- CHECK F1: Is analytics in the release build, or in tester builds only? -->The game does use an analytics service from Google, which is described in sections 2 and 4d. We never see or store your payment card details: purchases are handled by Google Play.</p>
 
 <h2>2. Information collected automatically</h2>
 <p>When you play, the services built into the game may collect:</p>
 <ul>
-<li><b>Device identifiers:</b> the Android advertising ID and app set ID. These are collected by Google's advertising service (AdMob) and by the purchase service.</li>
-<li><b>Device and network info:</b> device model, Android version, language, and your IP address. Your IP address can show your approximate location (country or city level). The ad service and the purchase service receive this.</li>
+<li><b>Device identifiers:</b> the Android advertising ID and app set ID. These are collected by Google's advertising service (AdMob) and by the purchase service. <!-- CHECK F3: Is advertising ID collection turned on or off for Firebase analytics? -->The analytics service may receive the advertising ID too.</li>
+<li><b>App-instance ID:</b> a random number that Google Analytics for Firebase gives to each installed copy of the game. It lets analytics count players and visits. It is not your name or your email address.</li>
+<li><b>Device and network info:</b> device model, Android version, language, and your IP address. Your IP address can show your approximate location (country or city level). The ad service, the purchase service and the analytics service may receive this. <!-- CHECK F4: Is location data collection in Google Analytics left on (approximate, from the IP address)? -->Google may use your IP address to give us an approximate location in analytics reports.</li>
 <li><b>Ad and app activity:</b> taps, ad views and app launches, collected by Google's advertising service to show and measure ads.</li>
-<li><b>Purchase records:</b> which items you bought and when (not your payment details).</li>
-<li><b>Diagnostics:</b> crash logs and performance data from the advertising and purchase services.</li>
+<li><b>How the game is used:</b> events collected by Google Analytics for Firebase, such as when the game is opened, how long a session lasts and which version of the game you have. <!-- CHECK F2: Which events does the game send (automatic events only, or also custom ones such as levels, coins and ad rewards)? -->Events may also include what happens in the game, such as which levels are played, coins and optional ads watched.</li>
+<li><b>Purchase records:</b> which items you bought and when (not your payment details). <!-- CHECK F2: Which events does the game send (automatic events only, or also custom ones such as levels, coins and ad rewards)? -->The analytics service may also record that a purchase was made.</li>
+<li><b>Diagnostics:</b> crash logs and performance data from the advertising and purchase services. <!-- CHECK F5: Is Firebase Crashlytics (or any other crash reporting) also on? -->Google's Firebase services may also collect crash logs and performance data.</li>
 </ul>
-<p><b>What stays on your phone.</b> Your progress, coins, hearts, settings and purchase list are saved in a file on your phone. The game does not send them to us. The game does not use Android's app backup for this file, so uninstalling the game deletes it.</p>
+<p><b>What stays on your device.</b> Your progress, coins, hearts, settings and purchase list are saved in a file on your device. The game does not send this file to us. <!-- CHECK F2: Which events does the game send (automatic events only, or also custom ones such as levels, coins and ad rewards)? -->The analytics events listed above may still mention some of the same things, such as a level you finished. The game does not use Android's app backup for this file, so uninstalling the game deletes it.</p>
 
 <h2>3. How we use it</h2>
 <ul>
-<li>To run the game, save your progress on your phone and restore purchases.</li>
+<li>To run the game, save your progress on your device and restore purchases.</li>
+<li>To understand how the game is played, so we can improve it.</li>
 <li>To show ads, including personalised ads where you have allowed them, and to measure them.</li>
-<li>To find and fix problems, using the diagnostic data that the ad and purchase services collect.</li>
+<li>To find and fix problems, using the diagnostic data that the services in the game collect.</li>
 <li>To prevent fraud and abuse.</li>
 </ul>
 
 <h2>4. Advertising</h2>
 <p>The game is free and shows ads from Google AdMob. There are two kinds:</p>
 <ul>
-<li><b>A banner ad</b> at the bottom of menu screens and the pause menu. It never shows while a ball is in play.</li>
+<li><b>A banner ad</b> on menu screens, the pause screen, and the win and lose pages. It never shows while a ball is in play.</li>
 <li><b>Optional ads</b> that you choose to watch, for example to get a booster, a heart or double coins.</li>
 </ul>
-<p>No ad is shown by itself between levels.</p>
+<p>There are no forced ads. No full-screen ad starts by itself, during play or between levels.</p>
 <p><b>Your consent.</b> Before any ad is requested, the game uses Google's consent tool (the User Messaging Platform). Where the law requires consent, for example in the European Economic Area, the UK and Switzerland, it shows Google's consent message first. You can change your choice later in the game's Settings with the "Privacy options" button, which is shown where the consent message is required. Google may use your advertising ID and device information to show and measure ads. On any Android device you can reset or delete your advertising ID in Settings, Privacy, Ads (or Google, Ads).</p>
-<p><b>Support the Devs</b>, an in-app purchase, removes the banner ad. Optional ads stay available, because you choose when to watch them.</p>
+<p><b>Support the Devs</b>, a one-time in-app purchase, removes the banner ads and gives you coins. Optional ads stay available, because you choose when to watch them.</p>
 
 <h2>4a. Reminders</h2>
-<p>If you say yes, the game can send you reminders on your phone, for example when your hearts are full or your daily reward is ready. They are planned on your phone. They are not sent from a server, and the game does not send us anything to make them. Android asks for your permission first. You can turn reminders off in the game's Settings or in your phone's notification settings. To restore reminders after you restart your phone, the game uses the permission to start after a restart.</p>
+<p>If you say yes, the game can send you reminders on your device, for example when your hearts are full or your daily reward is ready. They are planned on your device. They are not sent from a server, and the game does not send us anything to make them. Android asks for your permission first. You can turn reminders off in the game's Settings or in your device's notification settings. To restore reminders after you restart your device, the game uses the permission to start after a restart.</p>
 
 <h2>4b. Daily reward and the date</h2>
-<p>To stop the phone's clock from being used to claim daily rewards early, the game checks the date. It makes one secure (HTTPS) request to a Google address (www.google.com) and reads the date from the reply. The game sends no personal information in it. Google can see your IP address, like any website you visit. Without a connection you can still play. Only claiming the daily reward needs it.</p>
+<p>To stop your device's clock from being used to claim daily rewards early, the game checks the date. It makes one secure (HTTPS) request to a Google address (www.google.com) and reads the date from the reply. The game sends no personal information in it. Google can see your IP address, like any website you visit. Without a connection you can still play. Only claiming the daily reward needs it.</p>
 
 <h2>4c. Purchases</h2>
-<p>Purchases are optional. They are made through Google Play Billing, using Unity In-App Purchasing inside the game. Google Play handles the payment. The game keeps a list of what you bought (the product and its order number) in its save file on your phone, so it can give you the item. After you reinstall, use "Restore Purchases" in the game's Settings.</p>
+<p>Purchases are optional. They are made through Google Play Billing, using Unity In-App Purchasing inside the game. Google Play handles the payment. The game keeps a list of what you bought (the product and its order number) in its save file on your device, so it can give you the item. After you reinstall, use "Restore Purchases" in the game's Settings.</p>
+
+<h2>4d. Analytics</h2>
+<p><!-- CHECK F1: Is analytics in the release build, or in tester builds only? -->The game uses Google Analytics for Firebase, a service from Google, to help us see how the game is played. It collects the app-instance ID, the device information and the events listed in section 2, and sends them to Google. We see them in reports. <!-- CHECK F10: Does the game set a user ID or any other personal label in analytics, and can you delete one player's analytics data on request? -->We do not use them to find out who you are.</p>
+<p><!-- CHECK F6: Are Google signals, ads personalization, or a link to AdMob or Google Ads turned on for analytics? -->Depending on your choices and on our analytics settings, Google may also use analytics data to show, personalise or measure ads.</p>
+<p><!-- CHECK F7: Does analytics wait for the consent message, and does that message cover analytics? -->The consent message in section 4 is about ads. Analytics may start when you open the game, before you have answered that message.</p>
+<p>Your choices for analytics are in section 8. Google explains how Firebase handles data at <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a>.</p>
 
 <h2>5. Third-party services</h2>
 <p>These services may receive the data above and handle it under their own privacy policies:</p>
@@ -86,21 +96,25 @@
 <tr><th>Service</th><th>What it does</th><th>Privacy policy</th></tr>
 <tr><td>Google Play services and Google Play Billing</td><td>Installs, purchases</td><td><a href="https://policies.google.com/privacy">policies.google.com/privacy</a></td></tr>
 <tr><td>Google AdMob and Google's User Messaging Platform</td><td>Ads and your consent choice</td><td><a href="https://policies.google.com/privacy">policies.google.com/privacy</a></td></tr>
+<tr><td>Google Analytics for Firebase</td><td>Analytics: how the game is used</td><td><a href="https://policies.google.com/privacy">policies.google.com/privacy</a> and <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a></td></tr>
 <tr><td>Unity In-App Purchasing (and the Unity engine)</td><td>Purchases</td><td><a href="https://unity.com/legal/privacy-policy">unity.com/legal/privacy-policy</a></td></tr>
 </table></div>
 
 <h2>6. Sharing</h2>
-<p>We do not sell your personal information for money. Data is shared only with the service providers above, to show ads and handle purchases, or when the law requires it. Some ad partners may treat ad targeting as "sharing" under laws such as California's. You can limit personalised ads as described in section 4.</p>
+<p>We do not sell your personal information for money. Data is shared only with the service providers above, to show ads, handle purchases and understand how the game is played, or when the law requires it. Some ad partners may treat ad targeting as "sharing" under laws such as California's. You can limit personalised ads as described in section 4.</p>
 
 <h2>7. How long we keep data</h2>
-<p>We do not keep your game data on our own servers. Your save stays on your phone until you delete the game. Purchase records are kept by Google Play as long as the law and their policies require. Google and Unity keep the data they collect under their own policies.</p>
+<p>We do not keep your game data on our own servers. Your save file stays on your device until you delete the game. Purchase records are kept by Google Play as long as the law and their policies require.</p>
+<p><!-- CHECK F9: Is analytics retention set to 2 or 14 months, and is BigQuery export off? -->Analytics data linked to an app-instance ID or advertising ID is kept by Google for up to 14 months. Summary reports that do not point to one device may be kept longer.</p>
+<p>Google and Unity keep the other data they collect under their own policies.</p>
 
 <h2>8. Your choices and rights</h2>
 <ul>
 <li>Change your ad consent in the game's Settings ("Privacy options", where shown), or reset or delete your advertising ID on your device.</li>
-<li>Turn reminders off in the game's Settings or in your phone's notification settings.</li>
-<li>If you think we hold data about you, email <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a> with the game name. We will tell you what we have, which may be nothing, and we reply within 30 days.</li>
-<li>Uninstalling the game stops all further collection.</li>
+<li><!-- CHECK F8: Is there, or will there be, an analytics on/off switch in the game? -->To limit analytics, you can delete your advertising ID on your device. This does not turn analytics off. To stop it completely, uninstall the game. If you install the game again, it gets a new app-instance ID.</li>
+<li>Turn reminders off in the game's Settings or in your device's notification settings.</li>
+<li>If you think we hold data about you, email <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a> with the game name. We will tell you what we have, which may be nothing, and we reply within 30 days. <!-- CHECK F10: Does the game set a user ID or any other personal label in analytics, and can you delete one player's analytics data on request? -->Analytics data does not carry your name or email, so we may not be able to tell which records are yours.</li>
+<li>Uninstalling the game stops it from collecting anything more from your device.</li>
 </ul>
 <p>Depending on where you live (for example the EU, UK, California or the UAE) you may have extra rights, such as objecting to processing or complaining to a data protection authority.</p>
 
@@ -114,7 +128,7 @@
 <p>Our partners may process data in countries other than yours, including the United States, with safeguards they describe in their own policies.</p>
 
 <h2>12. Changes</h2>
-<p>If we change this policy we will update the effective date above. Big changes will also be noted in the game.</p>
+<p>If we change this policy we will update the effective date above. <!-- CHECK F11: Will the game show a note about this policy change? -->Big changes will also be noted in the game.</p>
 
 <h2>13. Contact</h2>
 <p>Tiny Crown, Charles Wenzel N. Orlanda<br>Email: <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a></p>

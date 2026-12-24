@@ -69,23 +69,59 @@ Not verified: real phones, Safari or iOS, Firefox, a screen reader (markup audit
 
 Not legal advice. Facts come from the game repo (`docs/store/data-safety.md`, `privacy-policy-review.md`, `logs/CHANGELOG.md` up to 2026-12-23). Have the finished text checked by someone qualified before release.
 
+### Update 2026-12-23 (first pass, history)
+
 Changed: effective date; section 1 (no login, no analytics or crash reporting of our own); "what stays on your phone" (save file not in Android backup); section 4 rewritten (banner on menu screens and the pause menu, optional ads, nothing between levels; Google's consent tool before any ad request; Support the Devs removes the banner); new 4c Purchases; section 6 no longer says "analytics"; section 8 adds the reminder switch; removed the TODO comment from the page source. Sections 2, 3, 4a, 4b, 5, 7, 9 to 13 unchanged.
 
-**CHECK before release (the owner confirms each sentence):**
-1. "Effective date: December 23, 2026": set it to the day the page goes live.
-2. Section 4: "A banner ad at the bottom of menu screens and the pause menu." The changelog of 2026-12-20 also lists the win and lose pages. Are they "menu screens" to a reader, or should they be named?
-3. Section 4: "Before any ad is requested, the game uses Google's consent tool ... Where the law requires consent, for example in the EEA, the UK and Switzerland, it shows Google's consent message first." Matches `data-safety.md` ("Consent is asked before any ad request"). Confirm which regions the AdMob consent message is set up for (US state messages too?).
-4. Section 4: the "Privacy options" button in Settings, "shown where the consent message is required". From the review (A8); confirm on a device.
-5. Section 4 and the game page: "Support the Devs ... removes the banner ad" and "adds coins". Product name and what it gives are open decisions in the GDD.
-6. Section 4c and the game page: purchases named as "Support the Devs and coin packs". The code also has a `starter_pack` product. If the Starter Pack ships, add it.
-7. Section 4c: "After you reinstall, use Restore Purchases in the game's Settings." Coin packs are consumable and are not restored; is that worth saying?
-8. "The game does not use Android's app backup for this file, so uninstalling the game deletes it." From `android:allowBackup="false"`; confirm in the release build.
-9. Section 1: "We do not run analytics or crash reporting services of our own." True today (local analytics only, no sink, no Firebase). If Firebase or any analytics is added, this and the table change (data-safety CHECK-9).
-10. Section 2: the lists of data collected by AdMob and Unity IAP follow the vendors' pages read on 2026-12-19 (GMA page covers SDK 25.6.0; the game ships 25.5.0, data-safety CHECK-0).
-11. Section 8: "we reply within 30 days" and offering access/deletion by email: must agree with the Data safety form answer on deletion (data-safety CHECK-1).
-12. The operator's full name in the intro and contact blocks (was already on the site; the owner's choice).
-13. Game page: "All 60 levels can be played and cleared without paying." Based on the current rules (hearts no longer block play, boosters optional); confirm.
-14. Studio privacy page: "When you open a page, GitHub logs your IP address for security purposes" (from GitHub's Pages docs, read 2026-12-23), and "If you email us ... we delete it when you ask."
+### Update 2026-12-24 (Firebase analytics, banner places, tablets)
+
+This is a draft for the owner to confirm. Source: the owner's own list of facts for this pass, not the game's code. General statements about Google Analytics for Firebase come from general knowledge: Google's pages could not be opened during this pass, so open both links in the policy once and compare. Unknowns are worded with "may" and carry an HTML comment `<!-- CHECK F1: ... -->` in the page source, directly before the sentence. The comments are not visible on the page but anyone can read them in the source, so remove them once answered and before merging.
+
+- Date: December 24, 2026.
+- Section 1: the sentence saying we run no analytics or crash reporting is gone. It now says the game uses an analytics service from Google.
+- Section 2: added the app-instance ID and "How the game is used"; the analytics service is added to the advertising ID, IP address, purchase and diagnostics items. "What stays on your device" now says the save file is not sent to us, but analytics events may mention some of the same things.
+- Section 3: added "To understand how the game is played". The diagnostics line covers all services in the game.
+- Section 4: the banner is on menu screens, the pause screen, and the win and lose pages. No forced ads. Support the Devs is a one-time purchase that removes the banner ads and gives coins.
+- New section 4d Analytics. It is lettered so that no other section number moves.
+- Section 5: new table row for Google Analytics for Firebase. Section 6: sharing now includes analytics.
+- Section 7: analytics data kept up to 14 months. Section 8: what a player can do about analytics; "Uninstalling the game stops it from collecting anything more from your device."
+- "Your phone" became "your device" throughout, because the game supports tablets.
+- `/privacy.html` (studio page) was read again and not changed. It is about the website, which still has no analytics, cookies or trackers.
+
+### CHECK list (the single current list, 2026-12-24)
+
+**The first 14 items**
+
+1. **STILL OPEN.** "Effective date: December 24, 2026". What day does the page go live? Set the date to that day.
+2. **RESOLVED** by the owner (banners only on menus, the pause screen, and the win and lose pages). The policy names all of them.
+3. **STILL OPEN.** Section 4: "Before any ad is requested, the game uses Google's consent tool ... Where the law requires consent, for example in the European Economic Area, the UK and Switzerland, it shows Google's consent message first." Which regions is the AdMob consent message set up for, and are US state messages on too?
+4. **STILL OPEN.** Section 4: the "Privacy options" button in Settings, "shown where the consent message is required". Does it appear and work on a real device?
+5. **RESOLVED** by the owner (Support the Devs removes banner ads and gives 1,500 coins, plus 15 coins every 3rd win). The policy only says it removes the banner ads and gives coins.
+6. **STILL OPEN.** The game page names Support the Devs and says "Coin packs are also on sale." The code also has a `starter_pack` product. Does the Starter Pack ship? If yes, add it to the game page. (Policy section 4c names no products.)
+7. **STILL OPEN.** Section 4c: "After you reinstall, use "Restore Purchases" in the game's Settings." Does it restore Support the Devs, and should the policy say that used coin packs are not restored?
+8. **STILL OPEN.** Section 2: "The game does not use Android's app backup for this file, so uninstalling the game deletes it." Is `android:allowBackup="false"` in the release build?
+9. **CHANGED.** The old sentence "We do not run analytics or crash reporting services of our own" was wrong once Firebase was on (tester build 31) and is removed. Replaced by F1 to F11 below.
+10. **STILL OPEN.** Section 2: do the lists of data collected by AdMob and Unity IAP match the SDK versions in the release build? They follow the vendors' pages read on 2026-12-19 (the AdMob page covers SDK 25.6.0; the game had 25.5.0, data-safety CHECK-0).
+11. **STILL OPEN.** Section 8: "we reply within 30 days". Can you keep to that, and does the Data safety form say the same about deletion requests (data-safety CHECK-1)? See also F10.
+12. **STILL OPEN.** The operator's full name is in the intro and the contact block of both privacy pages. Do you want to keep it there?
+13. **CHANGED**, still to confirm. The game page now says "All 75 levels can be played and cleared without paying." Is that true for all 75?
+14. **STILL OPEN.** Studio privacy page: "If you email us ... we delete it when you ask." Will you do that? The GitHub sentence beside it ("GitHub logs your IP address for security purposes") was read in GitHub's docs on 2026-12-23.
+
+**Firebase items (new)**
+
+- **F1.** Sections 1 and 4d: "The game does use an analytics service from Google, which is described in sections 2 and 4d." and "The game uses Google Analytics for Firebase, a service from Google, to help us see how the game is played." Will analytics be in the release build, or is it in tester builds only? If it is tester-only, the policy needs different wording.
+- **F2.** Section 2: "Events may also include what happens in the game, such as which levels are played, coins and optional ads watched.", "The analytics service may also record that a purchase was made." and "The analytics events listed above may still mention some of the same things, such as a level you finished." Which events does the game send: only Firebase's automatic ones, or also custom ones (levels, coins, ads, purchases)?
+- **F3.** Section 2: "The analytics service may receive the advertising ID too." Is advertising ID collection on or off for Firebase analytics?
+- **F4.** Section 2: "Google may use your IP address to give us an approximate location in analytics reports." Is location data collection in Google Analytics left on?
+- **F5.** Section 2: "Google's Firebase services may also collect crash logs and performance data." Is Crashlytics, or any other crash reporting, also on? If yes, name it in sections 4d, 5 and 7 (with its own retention). If no, delete the sentence.
+- **F6.** Section 4d: "Depending on your choices and on our analytics settings, Google may also use analytics data to show, personalise or measure ads." Are Google signals, ads personalization, or a link to AdMob or Google Ads turned on? If all are off, delete the sentence.
+- **F7.** Section 4d: "The consent message in section 4 is about ads. Analytics may start when you open the game, before you have answered that message." Does analytics wait for the consent message, and does that message cover analytics? If analytics starts first, ask someone qualified whether that is allowed in the EEA, the UK and Switzerland. Describing it in the policy does not make it allowed.
+- **F8.** Section 8: "To limit analytics, you can delete your advertising ID on your device. This does not turn analytics off. To stop it completely, uninstall the game. If you install the game again, it gets a new app-instance ID." Is there, or will there be, an analytics switch in the game? If yes, describe it here.
+- **F9.** Section 7: "Analytics data linked to an app-instance ID or advertising ID is kept by Google for up to 14 months. Summary reports that do not point to one device may be kept longer." Is retention set to 2 or 14 months, and is BigQuery export off?
+- **F10.** Sections 4d and 8: "We do not use them to find out who you are." and "Analytics data does not carry your name or email, so we may not be able to tell which records are yours." Does the game set a user ID or any other personal label in analytics, and can you delete one player's analytics data on request?
+- **F11.** Section 12: "Big changes will also be noted in the game." Old sentence, but adding analytics is a big change: will the game show a note about it?
+
+**Google Play Data safety form:** if Firebase ships, the form must be updated to match the policy before release. Expect to review at least: App interactions, Device or other IDs, and Approximate location; Purchase history if purchase events are logged; Crash logs and Diagnostics if F5 is yes. The purpose is Analytics, plus Advertising or marketing if F6 is yes. Also check the answers on sharing, on optional collection (F8), on deletion (F10), and the separate Advertising ID declaration in Play Console (F3).
 
 ## 5. Owner decisions and things to supply
 
