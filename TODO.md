@@ -10,8 +10,10 @@ Nothing.
 ## Left to do
 - Check on real phones and a real tablet, in Safari and with a screen reader (none done yet).
 - If pages change again, re-run the checks under "How to verify". Results of the 2026-12-24 pass are in `LOG.md`.
+- Add real Blazon screenshots to the existing slot in `games/ball-drop/index.html` once the branch `assets/blazon-screenshots` exists in this repo (it did not exist at the time of this work, 2026-12-25). Look at each image before adding it. For these Blazon screenshots only, the owner's go-ahead of 2026-12-25 supersedes the earlier instruction not to add screenshots.
 
 ## Waiting on the owner
+- Booster name: the game page lists "Extra Ball". Another session says build 31 renamed it "Drain Guard" (blocks 3 drains); not confirmed. Is that right? The page is unchanged until then.
 - F7 and F8 are built in the game code (ba3db47): confirm on a phone before the policy goes live. F7: analytics waits for the consent answer in the EEA, UK and Switzerland and stays off if the answer is no. F8: the "Usage data" switch in Settings, on by default, turns analytics off and stays off after a restart.
 - A1 and A2 are decided by the owner but NOT built in the game yet: build them, then confirm in the build and on a phone before the policy goes live. A1: players everywhere are asked about personalised ads before they are shown. A2: "Privacy options" in Settings is there for every player who was asked, including in the US. The AdMob consent message setup must cover the regions where players are asked (CHECK 3 and 4; `NOTES.md` section 4, "ads consent everywhere").
 - Device test: every fresh install touches the Firebase library once before consent. On a phone, record network traffic from the first start and confirm nothing is sent before the consent answer (details in `NOTES.md` section 4, "game findings").

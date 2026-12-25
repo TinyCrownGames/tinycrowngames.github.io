@@ -82,7 +82,9 @@ p{margin:0 0 1em}
 .entry p{max-width:30em}
 .entry .meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
 .entry .kind{font-size:var(--t-s);font-weight:700;color:var(--mute)}
-.entry .actions{margin-top:20px}
+.entry .actions{margin-top:20px;gap:12px}
+.entry .actions .own-row{flex-basis:100%}
+.band .btn.ghost:hover{background:var(--card)}
 
 /* contact rows */
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:760px}
@@ -114,6 +116,13 @@ p{margin:0 0 1em}
 .facts dt{font-weight:700}
 .facts dd{margin:0}
 .facts dd a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;font-weight:700}
+/* playtest sign-up box on a game page */
+.signup{background:var(--sky);border-radius:var(--radius);padding:clamp(22px,5vw,40px)}
+.signup h2{font-size:var(--t-2xl);margin-bottom:12px}
+.signup p{max-width:34em;margin-bottom:14px}
+.signup p:last-child{margin-bottom:0}
+.signup .alt{font-size:var(--t-s);color:var(--mute)}
+.signup .alt a{display:flex;width:fit-content;max-width:100%;align-items:center;min-height:44px;font-weight:700;font-size:var(--t-m);overflow-wrap:anywhere}
 .cost{display:grid;gap:16px}
 .cost div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
 .cost h3{font-size:var(--t-l);margin-bottom:6px}
