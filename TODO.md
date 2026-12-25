@@ -12,11 +12,13 @@ Nothing.
 - If pages change again, re-run the checks under "How to verify". Results of the 2026-12-24 pass are in `LOG.md`.
 
 ## Waiting on the owner
-- F7 and F8 must be built and confirmed in the game before the policy goes live: analytics waits for the consent answer in the EEA, UK and Switzerland and stays off if the answer is no (F7; the "no" case is decided, confirm it in the build), and an analytics off switch in Settings (F8). The policy already describes both.
+- F7 and F8 are built in the game code (ba3db47): confirm on a phone before the policy goes live. F7: analytics waits for the consent answer in the EEA, UK and Switzerland and stays off if the answer is no. F8: the "Usage data" switch in Settings, on by default, turns analytics off and stays off after a restart.
+- Device test: every fresh install touches the Firebase library once before consent. On a phone, record network traffic from the first start and confirm nothing is sent before the consent answer (details in `NOTES.md` section 4, "game findings").
+- Are ads personalised by default where no consent message is shown, and where do US players find the opt-out? The policy says "where you have allowed personalised ads", which may need rewording (`NOTES.md` section 4, "game findings").
 - Is BigQuery export off for analytics (F9)? Retention is settled at 14 months.
-- Privacy items that depend on the game's code, still open: F2, F3, F4, F5, F10, F11 and CHECK 3, 4, 7, 8, 10, 13. CHECK 1 (effective date): set it to the day the page goes live.
+- Privacy items that depend on the game's code, still open: F2, F4, F10, F11 and CHECK 3, 4, 7, 8, 10, 13. F3 (analytics reads the advertising ID) and F5 (no Firebase crash reporting) are answered from the code: confirm both in the release build. CHECK 1 (effective date): set it to the day the page goes live.
 - Before merging: once the CHECK items are answered, remove the remaining `<!-- CHECK ... -->` comments from `games/ball-drop/privacy.html` (anyone can read them in the page source).
-- Firebase ships in the release: update the Google Play Data safety form and the Advertising ID declaration before release (`NOTES.md` section 4).
+- Firebase ships in the release: update the Google Play Data safety form and the Advertising ID declaration before release. Analytics reads the advertising ID, so both must show analytics and advertising purposes (`NOTES.md` section 4).
 - Do the feature graphic, store icon and share images match the Blazon style?
 - Keep the "Art style: Blazon by default" row on the game page?
 - The game page says "Plays offline. Only the daily reward needs a connection", and the policy says much the same. Optional ads and purchases also need a connection, as far as we know: reword?
