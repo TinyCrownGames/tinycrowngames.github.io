@@ -7,6 +7,7 @@
 - `assets/style.css`, `index.html`: the home game entry goes two-column from 960 px instead of 760 px, because at 768 px (tablet) the art was small and the text column wrapped. Image `sizes` matched.
 - `README.md`, `sitemap.xml`: point to `TODO.md` and the slot; lastmod 2026-12-24.
 - Ball Drop privacy draft and CHECK list (separate agent): eb4d38d.
+- 2026-12-25: the owner installed the Claude GitHub App; branch `claude/keen-sagan-l9eh1d` pushed to origin at 28af79f. Not merged, no PR, nothing deployed.
 
 ### QA, 2026-12-24
 Tools, outside the repo in the session scratchpad `/tmp/claude-0/s/903004795113/scratchpad/qa/` (not durable): `shoot.mjs` (Playwright Chromium; full-page shots at 360, 390, 768, 1280 px, overflow, targets under 44 px, image attributes, console, outside requests), `linkcheck.mjs` (references, dashes, outside hosts, app-ads.txt), `contact.mjs` (before/after sheets). Shots: `../shots/before`, `../shots/after`, `../shots/contact`.

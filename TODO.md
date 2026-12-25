@@ -8,12 +8,10 @@ GitHub Pages serves every file in the repo, so once merged `LOG.md`, `NOTES.md`,
 Nothing.
 
 ## Left to do
-- Push the branch once GitHub write access works (see below).
 - Check on real phones and a real tablet, in Safari and with a screen reader (none done yet).
 - If pages change again, re-run the checks under "How to verify". Results of the 2026-12-24 pass are in `LOG.md`.
 
 ## Waiting on the owner
-- PUSH BLOCKED: `git push` returns 403 because the Claude GitHub App has no write access to `TinyCrownGames/TinyCrownGames.github.io`. Commits eb4d38d, 51f4b70 and later ones are local only until the owner installs the app or reconnects GitHub.
 - Before merging: once the CHECK items are answered, remove the `<!-- CHECK ... -->` comments from `games/ball-drop/privacy.html` (anyone can read them in the page source).
 - If Firebase ships, update the Google Play Data safety form (`NOTES.md` section 4).
 - Do the feature graphic, store icon and share images match the Blazon style?
