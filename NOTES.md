@@ -88,7 +88,17 @@ This is a draft for the owner to confirm. Source: the owner's own list of facts 
 - "Your phone" became "your device" throughout, because the game supports tablets.
 - `/privacy.html` (studio page) was read again and not changed. It is about the website, which still has no analytics, cookies or trackers.
 
-### CHECK list (the single current list, 2026-12-24)
+### Update 2026-12-25 (owner's answers on analytics)
+
+The owner confirmed four facts. Final sentences are quoted under each item in the CHECK list below.
+
+- F1: analytics is on in the public release build. Wording kept, comments removed from the page source.
+- F6: analytics data can be used to personalise ads. Now said plainly in sections 3, 4, 4d, 5 (table) and 6, always limited to players who have allowed personalised ads. Comment removed.
+- F7: in the EEA, the UK and Switzerland, analytics waits for the player's answer to the consent message. F8: the game's Settings gets an analytics off switch. **Neither is built yet.** Both are written into the policy (sections 4d and 8) with a CHECK comment before the sentence. The page must not go live until both are confirmed in the build.
+- F9: analytics data is kept for 14 months (section 7). BigQuery export was not asked, so a CHECK comment for that part stays.
+- F2, F3, F4, F5, F10, F11 and the open numbered items are unchanged.
+
+### CHECK list (the single current list, updated 2026-12-25)
 
 **The first 14 items**
 
@@ -109,19 +119,19 @@ This is a draft for the owner to confirm. Source: the owner's own list of facts 
 
 **Firebase items (new)**
 
-- **F1.** Sections 1 and 4d: "The game does use an analytics service from Google, which is described in sections 2 and 4d." and "The game uses Google Analytics for Firebase, a service from Google, to help us see how the game is played." Will analytics be in the release build, or is it in tester builds only? If it is tester-only, the policy needs different wording.
+- **F1.** **RESOLVED** (owner confirmed 2026-12-25: analytics is on in the public release build). Sections 1 and 4d: "The game does use an analytics service from Google, which is described in sections 2 and 4d." and "The game uses Google Analytics for Firebase, a service from Google, to help us see how the game is played."
 - **F2.** Section 2: "Events may also include what happens in the game, such as which levels are played, coins and optional ads watched.", "The analytics service may also record that a purchase was made." and "The analytics events listed above may still mention some of the same things, such as a level you finished." Which events does the game send: only Firebase's automatic ones, or also custom ones (levels, coins, ads, purchases)?
 - **F3.** Section 2: "The analytics service may receive the advertising ID too." Is advertising ID collection on or off for Firebase analytics?
 - **F4.** Section 2: "Google may use your IP address to give us an approximate location in analytics reports." Is location data collection in Google Analytics left on?
 - **F5.** Section 2: "Google's Firebase services may also collect crash logs and performance data." Is Crashlytics, or any other crash reporting, also on? If yes, name it in sections 4d, 5 and 7 (with its own retention). If no, delete the sentence.
-- **F6.** Section 4d: "Depending on your choices and on our analytics settings, Google may also use analytics data to show, personalise or measure ads." Are Google signals, ads personalization, or a link to AdMob or Google Ads turned on? If all are off, delete the sentence.
-- **F7.** Section 4d: "The consent message in section 4 is about ads. Analytics may start when you open the game, before you have answered that message." Does analytics wait for the consent message, and does that message cover analytics? If analytics starts first, ask someone qualified whether that is allowed in the EEA, the UK and Switzerland. Describing it in the policy does not make it allowed.
-- **F8.** Section 8: "To limit analytics, you can delete your advertising ID on your device. This does not turn analytics off. To stop it completely, uninstall the game. If you install the game again, it gets a new app-instance ID." Is there, or will there be, an analytics switch in the game? If yes, describe it here.
-- **F9.** Section 7: "Analytics data linked to an app-instance ID or advertising ID is kept by Google for up to 14 months. Summary reports that do not point to one device may be kept longer." Is retention set to 2 or 14 months, and is BigQuery export off?
+- **F6.** **RESOLVED** (owner confirmed 2026-12-25: analytics data can be used to personalise ads). Sections 4 and 4d: "Where you have allowed personalised ads, Google may also use information from analytics to personalise the ads you see." Section 3: "Google may also use information from analytics to personalise ads, where you have allowed personalised ads." Section 5 table: "Analytics: how the game is used. Google may also use it to personalise ads, where you allow that". Section 6: "The shared data includes information from analytics, which Google may use to personalise ads where you have allowed personalised ads." Which Google products are linked is not known, so the policy names none.
+- **F7.** **DECIDED by the owner 2026-12-25, NOT BUILT YET.** Must be confirmed in the build before go-live. Section 4d: "In the European Economic Area, the UK and Switzerland, analytics waits until you have answered the consent message described in section 4." The next sentence, "In other places, analytics may start when you open the game.", is the old cautious wording, now limited to the rest of the world. Still to settle while building it: what analytics does when the player answers no. The policy does not say. The old sentence "The consent message in section 4 is about ads" is removed. Have someone qualified check the consent design; describing it in the policy does not make it allowed.
+- **F8.** **DECIDED by the owner 2026-12-25, NOT BUILT YET.** Must be confirmed in the build before go-live. Section 8: "You can turn analytics off with the switch in the game's Settings." It is followed by "To limit analytics instead, you can delete your advertising ID on your device. This does not turn analytics off. Uninstalling the game stops analytics too. If you install the game again, it gets a new app-instance ID."
+- **F9.** **Retention RESOLVED** (owner confirmed 2026-12-25: 14 months). Section 7: "Analytics data linked to an app-instance ID or advertising ID is kept by Google for 14 months." **BigQuery export STILL OPEN:** is it off? The policy says nothing about it; if it is on, exported data can be kept longer and section 7 must say so.
 - **F10.** Sections 4d and 8: "We do not use them to find out who you are." and "Analytics data does not carry your name or email, so we may not be able to tell which records are yours." Does the game set a user ID or any other personal label in analytics, and can you delete one player's analytics data on request?
 - **F11.** Section 12: "Big changes will also be noted in the game." Old sentence, but adding analytics is a big change: will the game show a note about it?
 
-**Google Play Data safety form:** if Firebase ships, the form must be updated to match the policy before release. Expect to review at least: App interactions, Device or other IDs, and Approximate location; Purchase history if purchase events are logged; Crash logs and Diagnostics if F5 is yes. The purpose is Analytics, plus Advertising or marketing if F6 is yes. Also check the answers on sharing, on optional collection (F8), on deletion (F10), and the separate Advertising ID declaration in Play Console (F3).
+**Google Play Data safety form:** Firebase ships in the release (F1), so the Data safety form and the separate Advertising ID declaration in Play Console must be updated to match the policy before release. Expect to review at least these data types: App interactions, Device or other IDs, and Approximate location; Purchase history if purchase events are logged (F2); Crash logs and Diagnostics if F5 is yes. The purposes are Analytics and, because of F6, Advertising or marketing; also check whether Personalization applies. Also check the answers on sharing, on optional collection (F8, only once the switch is built), on deletion (F10), and the use of the advertising ID for analytics in the Advertising ID declaration (F3).
 
 ## 5. Owner decisions and things to supply
 
