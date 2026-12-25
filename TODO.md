@@ -12,7 +12,7 @@ Nothing.
 - If pages change again, re-run the checks under "How to verify". Results of the 2026-12-24 pass are in `LOG.md`.
 
 ## Waiting on the owner
-- F7 and F8 must be built and confirmed in the game before the policy goes live: analytics waits for the consent answer in the EEA, UK and Switzerland (F7), and an analytics off switch in Settings (F8). The policy already describes both.
+- F7 and F8 must be built and confirmed in the game before the policy goes live: analytics waits for the consent answer in the EEA, UK and Switzerland and stays off if the answer is no (F7; the "no" case is decided, confirm it in the build), and an analytics off switch in Settings (F8). The policy already describes both.
 - Is BigQuery export off for analytics (F9)? Retention is settled at 14 months.
 - Privacy items that depend on the game's code, still open: F2, F3, F4, F5, F10, F11 and CHECK 3, 4, 7, 8, 10, 13. CHECK 1 (effective date): set it to the day the page goes live.
 - Before merging: once the CHECK items are answered, remove the remaining `<!-- CHECK ... -->` comments from `games/ball-drop/privacy.html` (anyone can read them in the page source).
