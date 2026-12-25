@@ -8,6 +8,8 @@
 - `README.md`, `sitemap.xml`: point to `TODO.md` and the slot; lastmod 2026-12-24.
 - Ball Drop privacy draft and CHECK list (separate agent): eb4d38d.
 - 2026-12-25: the owner installed the Claude GitHub App; branch `claude/keen-sagan-l9eh1d` pushed to origin at 28af79f. Not merged, no PR, nothing deployed.
+- 2026-12-25: `games/ball-drop/index.html`: the test section now says a small group is testing Ball Drop now (was "not open yet"), and the email line no longer says the invite waits for the test to open; the $2.99 price is gone from Support the Devs, because Google Play shows each player a local price. Why: owner's answers.
+- 2026-12-25: `NOTES.md` section 4: CHECK 12 and the email deletion part of CHECK 14 resolved (keep as is); CHECK 11 wording confirmed, the Data safety form answer on deletion still to match. No privacy page changed. `TODO.md`: settled questions removed, unconfirmed relayed answers noted. Why: owner's answers.
 
 ### QA, 2026-12-24
 Tools, outside the repo in the session scratchpad `/tmp/claude-0/s/903004795113/scratchpad/qa/` (not durable): `shoot.mjs` (Playwright Chromium; full-page shots at 360, 390, 768, 1280 px, overflow, targets under 44 px, image attributes, console, outside requests), `linkcheck.mjs` (references, dashes, outside hosts, app-ads.txt), `contact.mjs` (before/after sheets). Shots: `../shots/before`, `../shots/after`, `../shots/contact`.

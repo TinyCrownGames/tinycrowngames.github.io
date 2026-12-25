@@ -102,10 +102,10 @@ This is a draft for the owner to confirm. Source: the owner's own list of facts 
 8. **STILL OPEN.** Section 2: "The game does not use Android's app backup for this file, so uninstalling the game deletes it." Is `android:allowBackup="false"` in the release build?
 9. **CHANGED.** The old sentence "We do not run analytics or crash reporting services of our own" was wrong once Firebase was on (tester build 31) and is removed. Replaced by F1 to F11 below.
 10. **STILL OPEN.** Section 2: do the lists of data collected by AdMob and Unity IAP match the SDK versions in the release build? They follow the vendors' pages read on 2026-12-19 (the AdMob page covers SDK 25.6.0; the game had 25.5.0, data-safety CHECK-0).
-11. **STILL OPEN.** Section 8: "we reply within 30 days". Can you keep to that, and does the Data safety form say the same about deletion requests (data-safety CHECK-1)? See also F10.
-12. **STILL OPEN.** The operator's full name is in the intro and the contact block of both privacy pages. Do you want to keep it there?
+11. **Wording confirmed** by the owner 2026-12-25. Section 8: "we reply within 30 days". Still to do: the Play Data safety form answer on deletion must say the same (data-safety CHECK-1). See also F10.
+12. **RESOLVED** (owner confirmed 2026-12-25, keep as is). The operator's full name is in the intro and the contact block of both privacy pages.
 13. **CHANGED**, still to confirm. The game page now says "All 75 levels can be played and cleared without paying." Is that true for all 75?
-14. **STILL OPEN.** Studio privacy page: "If you email us ... we delete it when you ask." Will you do that? The GitHub sentence beside it ("GitHub logs your IP address for security purposes") was read in GitHub's docs on 2026-12-23.
+14. Studio privacy page: "If you email us ... we delete it when you ask." **RESOLVED** (owner confirmed 2026-12-25, keep as is). The GitHub sentence beside it ("GitHub logs your IP address for security purposes") was read in GitHub's docs on 2026-12-23.
 
 **Firebase items (new)**
 

@@ -15,18 +15,17 @@ Nothing.
 - Before merging: once the CHECK items are answered, remove the `<!-- CHECK ... -->` comments from `games/ball-drop/privacy.html` (anyone can read them in the page source).
 - If Firebase ships, update the Google Play Data safety form (`NOTES.md` section 4).
 - Do the feature graphic, store icon and share images match the Blazon style?
-- Show "$2.99" although Google Play shows local prices?
 - Keep the "Art style: Blazon by default" row on the game page?
 - The game page says "Plays offline. Only the daily reward needs a connection", and the policy says much the same. Optional ads and purchases also need a connection, as far as we know: reword?
-- The game page says the test group is not open yet, while tester build 31 exists. Still right?
 - The game page says Google Play asks for a closed test before "a new game" can be released. As far as we know the rule is tied to newer personal developer accounts: confirm the wording.
 - Final art verdict. Then add 3 or 4 screenshots to the commented-out slot in `games/ball-drop/index.html` (instructions are beside it).
 - The Ball Drop privacy page is a draft (eb4d38d) with CHECK comments in its source. Confirm every item before merge.
 - Privacy CHECK list: `NOTES.md` section 4 ("the single current list": open numbered items and F1 to F11, plus the Data safety form).
 - `NOTES.md` CHECK 13: the game page says all 75 levels can be played and cleared without paying. CHECK 6: does the Starter Pack ship? If so, add it to the game page.
-- Support the Devs: the page says $2.99, one time. Confirm that "15 coins every 3rd win" is as shipped.
+- Support the Devs: the page says it is a one-time purchase. Confirm that "15 coins every 3rd win" is as shipped.
 - Discord and Google Play addresses, for `assets/links.js`. Until then both read "Coming soon".
 - `app-ads.txt`, once the AdMob account exists (`NOTES.md` section 6). Never publish a sample file.
+- Four owner answers relayed from another session on 2026-12-25 (analytics in the release build, analytics data used for ads, consent wait plus an analytics off switch, 14 month retention) are NOT applied yet: the orchestrator has asked the owner to confirm them in this session first. Affects F1, F6, F7, F8, F9.
 - Merge approval.
 
 ## How to verify
