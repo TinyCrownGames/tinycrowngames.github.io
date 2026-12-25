@@ -13,8 +13,8 @@ Nothing.
 
 ## Waiting on the owner
 - F7 and F8 are built in the game code (ba3db47): confirm on a phone before the policy goes live. F7: analytics waits for the consent answer in the EEA, UK and Switzerland and stays off if the answer is no. F8: the "Usage data" switch in Settings, on by default, turns analytics off and stays off after a restart.
+- A1 and A2 are decided by the owner but NOT built in the game yet: build them, then confirm in the build and on a phone before the policy goes live. A1: players everywhere are asked about personalised ads before they are shown. A2: "Privacy options" in Settings is there for every player who was asked, including in the US. The AdMob consent message setup must cover the regions where players are asked (CHECK 3 and 4; `NOTES.md` section 4, "ads consent everywhere").
 - Device test: every fresh install touches the Firebase library once before consent. On a phone, record network traffic from the first start and confirm nothing is sent before the consent answer (details in `NOTES.md` section 4, "game findings").
-- Are ads personalised by default where no consent message is shown, and where do US players find the opt-out? The policy says "where you have allowed personalised ads", which may need rewording (`NOTES.md` section 4, "game findings").
 - Is BigQuery export off for analytics (F9)? Retention is settled at 14 months.
 - Privacy items that depend on the game's code, still open: F2, F4, F10, F11 and CHECK 3, 4, 7, 8, 10, 13. F3 (analytics reads the advertising ID) and F5 (no Firebase crash reporting) are answered from the code: confirm both in the release build. CHECK 1 (effective date): set it to the day the page goes live.
 - Before merging: once the CHECK items are answered, remove the remaining `<!-- CHECK ... -->` comments from `games/ball-drop/privacy.html` (anyone can read them in the page source).
