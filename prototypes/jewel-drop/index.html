@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny Crown | Small games. Big fun.</title>
+<meta name="description" content="Tiny Crown is a small independent mobile game studio.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D0D0C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40' fill='%23FFB21A'%3E%3Cpath d='M9 35 6 14l11 9 7-14 7 14 11-9-3 21z'/%3E%3Ccircle cx='6' cy='10' r='3.5'/%3E%3Ccircle cx='24' cy='5' r='3.5'/%3E%3Ccircle cx='42' cy='10' r='3.5'/%3E%3C/svg%3E">
+<link rel="preload" href="../../assets/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar-name" href="#top">Tiny Crown</a>
+  <nav aria-label="Main"><a href="#ball-drop">Ball Drop</a><a href="#playtest">Playtest</a></nav>
+</header>
+
+<div class="jewels" aria-hidden="true"></div>
+
+<main id="top">
+  <section class="hero" aria-label="Tiny Crown">
+    <div class="crown-wrap">
+      <button class="crown" type="button" aria-label="Drop the three crown jewels">
+        <svg viewBox="0 0 48 40" aria-hidden="true">
+          <g class="sockets"><circle cx="6" cy="10" r="3.1"/><circle cx="24" cy="5" r="3.1"/><circle cx="42" cy="10" r="3.1"/></g>
+          <path class="crown-shape" pathLength="100" d="M9 35 L6 14 L17 23 L24 9 L31 23 L42 14 L39 35 Z"/>
+        </svg>
+      </button>
+      <p class="hint"><span class="hint-a">Tap the crown</span><span class="hint-b" hidden>Now scroll</span></p>
+    </div>
+    <h1 class="headline" aria-label="Small games. Big fun."></h1>
+  </section>
+
+  <section class="slot" id="ball-drop">
+    <p class="slot-label rise"><span>First up</span></p>
+    <article class="card card-game" data-notch>
+      <div class="game-copy">
+        <h2 class="rise"><span>Ball Drop</span></h2>
+        <p class="lead fade">Pinball for Android phones and tablets. 75&nbsp;levels in 3 worlds, coming to Google Play.</p>
+        <div class="actions fade">
+          <a class="btn btn-solid" href="../../games/ball-drop/#test"><span>Join the playtest</span></a>
+          <a class="btn btn-line" href="../../games/ball-drop/"><span>About the game</span></a>
+        </div>
+      </div>
+      <div class="shots">
+        <img src="../../games/ball-drop/img/shot-2.webp" width="720" height="1280" alt="A boss level with a round white table on green">
+        <img src="../../games/ball-drop/img/shot-1.webp" width="720" height="1280" alt="An early level with a blue table on red">
+        <img src="../../games/ball-drop/img/shot-4.webp" width="720" height="1280" alt="A later level with a yellow table on purple">
+      </div>
+    </article>
+  </section>
+
+  <section class="slot" id="next">
+    <p class="slot-label rise"><span>Next up</span></p>
+    <article class="card card-next" data-notch>
+      <svg class="next-crown" viewBox="0 0 48 40" aria-hidden="true">
+        <path class="ghost" d="M9 35 L6 14 L17 23 L24 9 L31 23 L42 14 L39 35 Z"/>
+        <path class="line-in" pathLength="100" d="M9 35 L6 14 L17 23 L24 9 L31 23 L42 14 L39 35 Z"/>
+        <circle cx="6" cy="10" r="3.1"/><circle cx="42" cy="10" r="3.1"/>
+      </svg>
+      <h2 class="rise"><span>Coming soon</span></h2>
+      <p class="lead fade">This spot is saved for our next small game.</p>
+    </article>
+  </section>
+
+  <section class="slot play" id="playtest">
+    <h2 class="play-title"><span class="rise"><span>Play it</span></span> <span class="rise"><span>first.</span></span></h2>
+    <p class="lead fade">Try Ball Drop on your Android phone or tablet before it reaches Google Play.</p>
+    <a class="card mega" data-notch href="../../games/ball-drop/#test">
+      <span class="mega-text">Join the playtest</span>
+      <svg class="mega-arrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20H33M21 7.5 33.5 20 21 32.5"/></svg>
+    </a>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="foot-name">Tiny Crown</span>
+  <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a>
+  <a href="../../privacy.html">Privacy</a>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

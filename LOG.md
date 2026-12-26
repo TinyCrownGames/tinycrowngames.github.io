@@ -1,5 +1,15 @@
 # Site log
 
+## 2026-12-26: motion prototypes for a new look (branch design/motion-prototypes, off claude/keen-sagan-l9eh1d 0b6f162, not merged)
+
+The owner did not like the navy look and asked for videos of three home page directions in yellowish orange (#FFB21A) and near-black (#0D0D0C). These are prototypes for choosing a direction, not the final build. No existing page was changed.
+- `prototypes/crown-window/`: the crown grows into a window onto the game on scroll. Videos `crown-window-phone.mp4`, `crown-window-desktop.mp4`.
+- `prototypes/jewel-drop/`: tap the crown, its jewels fall, bounce off the headline and land on the game cards. Videos `jewel-drop-phone.mp4`, `jewel-drop-desktop.mp4`.
+- `prototypes/royal-deck/`: games as a hand of cards that deal, tilt, flip and grow to full screen. Videos `royal-deck-phone.mp4`, `royal-deck-desktop.mp4`.
+- Each is plain HTML, CSS and JS with no libraries and no outside requests, with a reduced-motion fallback. Videos are 390 x 844 (at 2x) and 1440 x 900, H.264, 16 to 20 seconds, captured frame by frame, so they show the designed motion and not measured speed on a real phone.
+- Checked: each agent and the orchestrator looked at frames across all six videos. Not checked: any real phone, Safari, JavaScript off.
+- Awwwards could not be loaded from this session (502 after the host was allowed), so no winning site was studied here; the directions came from another session's study.
+
 ## 2026-12-24: content update to match the game (branch claude/keen-sagan-l9eh1d, off feature/site-redesign f85673d, not merged)
 - `index.html`: game entry now says 75 levels in 3 worlds (The Keep, The Crossing, Dawnpeak); the lead says phones and tablets. The game changed; studio copy stays game-agnostic.
 - `games/ball-drop/index.html`: 60 levels to 75 (25 per world, world names) in body, meta, OG and Twitter descriptions; ads card says no forced ads, none during play, banners only on menus, pause, win and lose pages, rewarded ads optional; Support the Devs is $2.99 one time, removes banners, 1,500 coins plus 15 every 3rd win; platform is phones and tablets; new "Art style: Blazon by default" row. Owner's facts of 2026-12-24.

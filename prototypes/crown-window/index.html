@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny Crown: mobile games</title>
+<meta name="description" content="Tiny Crown is an independent mobile game studio. Our first game, Ball Drop, is coming to Google Play.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFB21A">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../../assets/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../games/ball-drop/img/shot-1.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
+</head>
+<body>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="crown" viewBox="0 0 48 36">
+    <path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/>
+    <circle cx="6" cy="10" r="3.5"/><circle cx="24" cy="5" r="3.5"/><circle cx="42" cy="10" r="3.5"/>
+  </symbol>
+</svg>
+
+<main id="track">
+<div id="stage">
+
+  <!-- 1. Studio -->
+  <section class="scene hero" id="top" aria-labelledby="studio">
+    <header class="bar">
+      <p class="bar-l">Independent <span class="wide">mobile </span>game studio</p>
+      <nav aria-label="Main">
+        <a class="roll" href="#games" data-goto="game"><span data-t="Games">Games</span></a>
+        <a class="roll" href="#playtest" data-goto="test"><span data-t="Playtest">Playtest</span></a>
+      </nav>
+    </header>
+
+    <div class="mark" id="mark">
+      <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/></svg>
+      <button class="jewel j1" type="button" aria-label="Bounce the left jewel"><i></i></button>
+      <button class="jewel j2" type="button" aria-label="Bounce the middle jewel"><i></i></button>
+      <button class="jewel j3" type="button" aria-label="Bounce the right jewel"><i></i></button>
+    </div>
+
+    <div class="hero-foot">
+      <div class="hero-meta">
+        <p>We make games for your phone.</p>
+        <a class="roll cue" href="#games" data-goto="game"><span data-t="Look inside">Look inside</span></a>
+      </div>
+      <h1 id="studio" aria-label="Tiny Crown">
+        <span class="w w1" aria-hidden="true"><span class="mask"><span class="line">TINY</span></span></span>
+        <span class="w w2" aria-hidden="true"><span class="mask"><span class="line">CROWN</span></span></span>
+      </h1>
+    </div>
+  </section>
+
+  <!-- 2. First game, seen through the crown -->
+  <section class="scene game" id="games" aria-labelledby="bd">
+    <header class="bar" aria-hidden="true">
+      <p class="bar-l brand"><svg><use href="#crown"/></svg>Tiny Crown</p>
+      <nav>
+        <a class="roll" tabindex="-1" href="#games" data-goto="game"><span data-t="Games">Games</span></a>
+        <a class="roll" tabindex="-1" href="#playtest" data-goto="test"><span data-t="Playtest">Playtest</span></a>
+      </nav>
+    </header>
+
+    <div class="game-text">
+      <h2 id="bd" aria-label="Ball Drop"><span class="mask"><span class="line scr" aria-hidden="true">Ball</span></span> <span class="mask"><span class="line scr" aria-hidden="true">Drop</span></span></h2>
+      <p class="lead"><span class="mask"><span class="line">Pinball with 75 levels in 3 worlds.</span></span> <span class="mask"><span class="line">Coming to Google Play for Android.</span></span></p>
+      <div class="btns">
+        <a class="btn roll" href="../../games/ball-drop/#test"><span data-t="Join the playtest">Join the playtest</span></a>
+        <a class="btn ghost roll" href="../../games/ball-drop/"><span data-t="About the game">About the game</span></a>
+      </div>
+    </div>
+
+    <div class="shots">
+      <figure class="shot s1">
+        <div class="phone"><div class="screen">
+          <img src="../../games/ball-drop/img/shot-1.webp" width="720" height="1280" alt="A level in The Keep: the orange ball in a blue drum on a red field.">
+          <img class="swap" src="../../games/ball-drop/img/shot-2.webp" width="720" height="1280" alt="">
+          <img class="swap" src="../../games/ball-drop/img/shot-4.webp" width="720" height="1280" alt="">
+        </div></div>
+        <figcaption>The Keep</figcaption>
+      </figure>
+      <figure class="shot s2">
+        <div class="phone"><div class="screen"><img src="../../games/ball-drop/img/shot-2.webp" width="720" height="1280" alt="A boss level: a horned black boss in the middle of a cream drum on a green field."></div></div>
+        <figcaption>The Crossing</figcaption>
+      </figure>
+      <figure class="shot s3">
+        <div class="phone"><div class="screen"><img src="../../games/ball-drop/img/shot-4.webp" width="720" height="1280" alt="A level in Dawnpeak: the orange ball in a gold drum on a purple field."></div></div>
+        <figcaption>Dawnpeak</figcaption>
+      </figure>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+  </section>
+
+  <!-- 3. Next slot (z-index puts it under the game layer, so the closing crown reveals it) -->
+  <section class="slot" aria-labelledby="soon">
+    <div class="slot-bg"></div>
+    <header class="bar slot-bar" aria-hidden="true">
+      <p class="bar-l brand"><svg><use href="#crown"/></svg>Tiny Crown</p>
+      <nav>
+        <a class="roll" tabindex="-1" href="#games" data-goto="game"><span data-t="Games">Games</span></a>
+        <a class="roll" tabindex="-1" href="#playtest" data-goto="test"><span data-t="Playtest">Playtest</span></a>
+      </nav>
+    </header>
+    <div class="slot-crown">
+      <svg class="slot-static" aria-hidden="true"><use href="#crown"/></svg>
+      <h2 id="soon"><span class="mask"><span class="line">Coming</span></span><span class="mask"><span class="line">soon</span></span></h2>
+    </div>
+    <p class="slot-line"><span class="mask"><span class="line">More games</span></span> <span class="mask"><span class="line">are coming.</span></span></p>
+  </section>
+
+  <!-- 4. Playtest -->
+  <section class="scene test" id="playtest" aria-labelledby="pt">
+    <div class="test-in">
+      <header class="bar" aria-hidden="true">
+        <p class="bar-l brand"><svg><use href="#crown"/></svg>Tiny Crown</p>
+        <nav>
+          <a class="roll" tabindex="-1" href="#games" data-goto="game"><span data-t="Games">Games</span></a>
+          <a class="roll" tabindex="-1" href="#top" data-goto="top"><span data-t="Back to top">Back to top</span></a>
+        </nav>
+      </header>
+      <div class="test-main">
+        <h2 id="pt"><span class="mask"><span class="line">Play it</span></span> <span class="mask"><span class="line">before it</span></span> <span class="mask"><span class="line">is out.</span></span></h2>
+        <p class="test-line">Help us test Ball Drop on your Android phone. Sign up by email and we will send you an invite link.</p>
+      </div>
+      <a class="big" href="../../games/ball-drop/#test">
+        <span class="roll"><span data-t="Join the playtest">Join the playtest</span></span>
+        <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/><circle cx="6" cy="10" r="3.5"/><circle cx="24" cy="5" r="3.5"/><circle cx="42" cy="10" r="3.5"/></svg>
+      </a>
+      <footer>
+        <p>&copy; 2026 Tiny Crown</p>
+        <a class="roll" href="../../privacy.html"><span data-t="Privacy">Privacy</span></a>
+        <a class="roll" href="mailto:tinycrownsupport@gmail.com"><span data-t="tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</span></a>
+      </footer>
+    </div>
+  </section>
+
+</div>
+</main>
+<script src="motion.js" defer></script>
+</body>
+</html>

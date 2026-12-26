@@ -12,6 +12,9 @@ Nothing.
 - If pages change again, re-run the checks under "How to verify". Results of the 2026-12-24 pass are in `LOG.md`.
 
 ## Waiting on the owner
+- Pick one of the three home page directions in `prototypes/` (Crown Window, Jewel Drop, Royal Deck), or a mix. The final build waits for this. The prototypes folder must not be merged to `main` as is: GitHub Pages would publish it.
+- Confirm the world name for the green level with the ship: the Crown Window prototype captions it "The Crossing" by inference.
+- Test the chosen direction on a cheap Android phone before the final build.
 - The four screenshots are staged editor renders in the Blazon look. Store builds still use the old look, so the page must not go live with them unless the release ships Blazon.
 - Booster name Drain Guard was applied from the game session's report; owner to confirm.
 - F7 and F8 are built in the game code (ba3db47): confirm on a phone before the policy goes live. F7: analytics waits for the consent answer in the EEA, UK and Switzerland and stays off if the answer is no. F8: the "Usage data" switch in Settings, on by default, turns analytics off and stays off after a restart.

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D0D0C">
+<title>Tiny Crown</title>
+<meta name="description" content="Tiny Crown is a small independent studio making games for phones.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/archivo-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="deck.css">
+<script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'moving')</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="crown" viewBox="0 0 48 40">
+    <path d="M9 35 L6 14 L17 23 L24 9 L31 23 L42 14 L39 35 Z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="6" cy="9.4" r="3.9" fill="currentColor"/><circle cx="24" cy="4.6" r="3.9" fill="currentColor"/><circle cx="42" cy="9.4" r="3.9" fill="currentColor"/>
+  </symbol>
+  <symbol id="crown-line" viewBox="0 0 48 40">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M9 35 L6 14 L17 23 L24 9 L31 23 L42 14 L39 35 Z"/><path d="M9.9 30.4 H38.1"/>
+    <circle cx="6" cy="10" r="3.2"/><circle cx="24" cy="5" r="3.2"/><circle cx="42" cy="10" r="3.2"/></g>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12 H19 M12.5 5 L19.5 12 L12.5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></symbol>
+  <symbol id="turn" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+</svg>
+
+<div id="page">
+  <header class="top">
+    <a class="mark" href="./"><svg aria-hidden="true"><use href="#crown"/></svg><span>Tiny Crown</span></a>
+    <a class="toplink" href="#playtest">Playtest</a>
+  </header>
+
+  <main>
+    <section class="stage" id="stage" aria-label="Our games, as a hand of cards">
+      <h1 class="headline" aria-label="Pick a card."><span class="mask"><span>Pick a </span></span><span class="mask"><span>card.</span></span></h1>
+      <p class="intro"><span class="mask"><span>Tiny Crown is a small studio</span></span> <span class="mask"><span>making games for your phone.</span></span></p>
+      <div class="veil" id="veil"></div>
+      <div class="hand" id="hand"></div>
+      <div class="caption" id="caption" aria-hidden="true"></div>
+      <p class="hint"><span class="fine">Drag the hand. Click a card.</span></p>
+    </section>
+
+    <section class="playtest" id="playtest">
+      <p class="lede" data-rise>Ball Drop is being tested on Android now, and you can join.</p>
+      <a class="mega" data-rise href="../../games/ball-drop/#test"><span>Join the playtest</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <p class="small" data-rise>We reply with an invite link. Players aged 13 and over only.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span class="mark"><svg aria-hidden="true"><use href="#crown"/></svg><span>Tiny Crown</span></span>
+    <a href="../../privacy.html">Privacy</a>
+    <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a>
+    <span class="copy">&copy; 2026 Tiny Crown</span>
+  </footer>
+</div>
+
+<div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="ab-title" hidden>
+  <div class="ab-orange"></div>
+  <div class="ab-black"></div>
+  <div class="ab-scroll">
+    <div class="ab-bar"><span class="mark" data-in><svg aria-hidden="true"><use href="#crown"/></svg><span>Tiny Crown</span></span>
+      <button class="ab-close" id="ab-close" data-in><span>Close</span><svg aria-hidden="true"><use href="#turn"/></svg></button></div>
+    <div class="ab-head">
+      <h2 id="ab-title">Ball Drop</h2>
+      <div class="ab-side">
+        <p data-in>Pinball inside a drum, for Android phones and tablets. 75 short levels in 3 worlds, coming to Google Play.</p>
+        <a class="btn big" data-in href="../../games/ball-drop/#test">Join the playtest <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="ab-shots" id="ab-shots" tabindex="0" role="group" aria-label="Screenshots of Ball Drop">
+      <img src="../../games/ball-drop/img/shot-1.webp" width="720" height="1280" alt="A blue pinball drum on a red field, with the ball flying toward the exit at the top.">
+      <img src="../../games/ball-drop/img/shot-2.webp" width="720" height="1280" alt="A boss bumper guards a locked exit above the sea." data-in>
+      <img src="../../games/ball-drop/img/shot-3.webp" width="720" height="1280" alt="Three orange balls in play at once." data-in>
+      <img src="../../games/ball-drop/img/shot-4.webp" width="720" height="1280" alt="A golden drum on a purple field with snowy peaks below." data-in>
+    </div>
+  </div>
+</div>
+<script src="deck.js"></script>
+</body>
+</html>
