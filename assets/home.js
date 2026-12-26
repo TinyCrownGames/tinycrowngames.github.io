@@ -857,6 +857,8 @@ const GAME = {
   }), { threshold: .15 });
   $$('[data-rise]').forEach(el => rises.observe(el));
 
+  // the invitation under the hand only animates while it is on screen
+  new IntersectionObserver(([e]) => e.target.classList.toggle('vis', e.isIntersecting)).observe($('#hint'));
   measure(); draw(0); cards.forEach((c, i) => { flight(c, i, 0); Object.assign(c.p, c.t); drawCard(c, i); });
   wide.addEventListener('change', () => { build(); layout(); loadLight(); });
   Promise.race([Promise.all([...[500, 700, 800].map(w => document.fonts.load(w + ' 20px Archivo')), ]), wait(1500)]).then(() => {
