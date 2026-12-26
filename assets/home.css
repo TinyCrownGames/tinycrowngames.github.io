@@ -172,7 +172,11 @@ h1 .mask{padding:.03em .04em;margin:0 -.04em}
 .soon .name{font-size:47px;white-space:normal;line-height:.92}
 .soon p{margin-top:12px;line-height:1.36;text-wrap:balance}
 .pipc{width:30px;height:22.5px;color:var(--o)}
-.snap .more,.snap .putback{transition:none!important}
+/* the opened card's buttons pop in one after the other, and out together */
+.motion .more .btn{scale:.5;opacity:0;transition:scale .16s ease-in,opacity .16s,transform .35s var(--out),background-color .35s,color .35s}
+.motion .bd.up .more .btn{scale:1;opacity:1;transition:scale .5s var(--pop) .22s,opacity .2s .22s,transform .35s var(--out),background-color .35s,color .35s}
+.motion .bd.up .more .btn+.btn{transition-delay:.31s,.31s,0s,0s,0s}
+.snap .more,.snap .more .btn,.snap .putback{transition:none!important}
 
 /* the game card without JavaScript */
 .js .flat{display:none}
@@ -268,7 +272,7 @@ footer .link{min-width:44px;text-align:left}
 .qa summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:10px 0;font-weight:700;font-size:18px;line-height:1.25;cursor:pointer;list-style:none}
 .qa summary::-webkit-details-marker{display:none}
 .qa summary::after{content:"";width:16px;height:16px;flex:none;margin-right:3px;background:linear-gradient(var(--k),var(--k)) 50%/100% 3px no-repeat,linear-gradient(var(--k),var(--k)) 50%/3px 100% no-repeat;transition:transform .35s var(--out)}
-.qa [open] summary::after{transform:rotate(45deg)}
+.qa [open]:not(.shut) summary::after{transform:rotate(45deg)}
 .qa p{padding:0 30px 18px 0;font-size:17px;line-height:1.42}
 .qa a{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .help h3{font-size:34px;margin-bottom:18px}
@@ -278,6 +282,9 @@ legend,.field>span{display:block;font-weight:700;font-size:16px;margin-bottom:7p
 .chips label{position:relative;cursor:pointer}
 .chips input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .chips span{display:block;height:46px;line-height:46px;padding:0 18px;border-radius:23px;box-shadow:inset 0 0 0 2px var(--k);font-weight:700;transition:background-color .2s,color .2s}
+.motion .chips span{transition:background-color .2s,color .2s,scale .35s var(--pop)}.motion .chips label:active span{scale:.92}
+.motion .chips input:checked+span{animation:chip .35s var(--pop)}@keyframes chip{from{scale:.88}}
+.motion .human{animation:chip .35s var(--pop)}
 .chips input:checked+span{background:var(--k);color:var(--o)}
 .chips input:focus-visible+span{outline:3px solid var(--k);outline-offset:3px}
 .field{display:block;margin-bottom:18px}
