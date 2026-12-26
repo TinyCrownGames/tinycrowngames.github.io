@@ -9,6 +9,7 @@
 - Opera GX, acceleration off, one run each, other programs running: cards 58 fps, 57 with the mouse. While balls and coins fly it drops to about 35 fps; the version before the coins dropped the same way (38 and 29).
 - Privacy pages: the owner's full name is no longer repeated under Contact (owner's request). It stays once at the top of each page, to say who is responsible for the data.
 - The owner sent two real problem reports (topics Purchase and Level): both reached the Formspree inbox, not spam, with subjects starting "[Problem] Ball Drop". The playtest sign-up is still to be tried with a real message.
+- `privacy.html`: the Discord line now says that Cloudflare sees the IP address and how the hourly limit works (facts from the Discord session).
 - NOT checked: Edge again after this change, real Safari, real phones.
 
 ## 2026-12-26 (night): shine without a graphics card, contact forms, ball physics, security, all browsers (branch site/crown-deck, not merged)
