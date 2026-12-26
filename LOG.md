@@ -1,5 +1,18 @@
 # Site log
 
+## 2026-12-26: Crown Deck built as the real site (branch site/crown-deck, off claude/keen-sagan-l9eh1d 0b6f162, WORK IN PROGRESS, not merged)
+
+The owner approved the Crown Deck mix (prototype on branch `design/motion-prototypes`, folder `prototypes/crown-deck/`) and asked for it as the real site. Work was stopped part way on his instruction, to move to Claude Code on his laptop. This branch has no `prototypes/` folder, so merging it cannot publish the prototypes.
+
+Done and checked:
+- `assets/style.css`, `games/ball-drop/index.html`, `games/ball-drop/privacy.html`, `privacy.html`, `404.html`: restyled in near-black #0D0D0C and yellowish orange #FFB21A with off-white body text #F3EAD6. Header is crown + "Tiny Crown", links Games / Playtest / Help. The `<main>` of both privacy pages is byte-identical to before and all 38 CHECK comments in the Ball Drop policy remain. `shoot.mjs` found 0 faults on these four pages at 360, 390, 768 and 1280.
+
+Half done, NOT verified:
+- `index.html`, `assets/home.css`, `assets/home.js`, `assets/light.js`: the new home page (opening, jewels, hand-over, hand of cards, WebGL card light, gold dust, Easter eggs, Help, playtest ending). The builder was stopped before it finished or tested. A smoke test only: the page loads at 390 and 1440 with no console errors and no sideways overflow, and renders with JavaScript off. `id="games"` and `id="help"` exist. Everything else in TODO.md under "Left to do" is unchecked. `home.css` and `home.js` do not depend on `assets/style.css`.
+- Game text and image paths for the home page are meant to live in `GAME` at the top of `assets/home.js` plus one commented HTML block in `index.html`; confirm before relying on it.
+
+Tools (kept off this branch so a merge cannot publish them): branch `design/motion-prototypes`, folder `tools/`. `qa/shoot.mjs`, `qa/linkcheck.mjs`, `qa/contact.mjs`, the frame-by-frame video recorders, and the prototype source.
+
 ## 2026-12-24: content update to match the game (branch claude/keen-sagan-l9eh1d, off feature/site-redesign f85673d, not merged)
 - `index.html`: game entry now says 75 levels in 3 worlds (The Keep, The Crossing, Dawnpeak); the lead says phones and tablets. The game changed; studio copy stays game-agnostic.
 - `games/ball-drop/index.html`: 60 levels to 75 (25 per world, world names) in body, meta, OG and Twitter descriptions; ads card says no forced ads, none during play, banners only on menus, pause, win and lose pages, rewarded ads optional; Support the Devs is $2.99 one time, removes banners, 1,500 coins plus 15 every 3rd win; platform is phones and tablets; new "Art style: Blazon by default" row. Owner's facts of 2026-12-24.

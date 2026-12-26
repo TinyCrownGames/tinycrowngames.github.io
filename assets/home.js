@@ -1,0 +1,880 @@
+/* ============================================================
+   GAME: everything this page's cards say about the game, in one place.
+   Rename the game: change `name` here, then replace the old name in index.html (descriptions in <head>, the plain
+   game card, the help answers). The folder games/ball-drop/ keeps its address: Google Play links to it.
+   New art: overwrite the four files in games/ball-drop/img/ under the same names (720 x 1280), then check
+   `alt` and `world` of each shot here, `crop` and the three `jewels`.
+   ============================================================ */
+const GAME = {
+  name: 'Ball Drop',
+  page: 'games/ball-drop/',
+  test: 'games/ball-drop/#test',
+  line: 'Pinball inside a drum. 75 levels, 3 worlds.', // on the opened card
+  about: 'Pinball inside a drum, for Android phones and tablets. 75 short levels in 3 worlds, coming to Google Play.', // full game view
+  shots: [ // the first one is also the picture on the card. `world` is the caption
+    { src: 'games/ball-drop/img/shot-1.webp', world: 'The Keep', alt: 'A level in The Keep: the orange ball in a blue drum on a red field, with grey balls, two bumpers, a star and a small castle.' },
+    { src: 'games/ball-drop/img/shot-2.webp', world: 'The Crossing', alt: 'A boss level in The Crossing: a horned black boss in the middle of a cream drum with a locked exit, on a green field with a ship and the sea below.' },
+    { src: 'games/ball-drop/img/shot-3.webp', world: 'The Crossing', alt: 'Multiball in The Crossing: three orange balls in play at once in a cream drum on a green field.' },
+    { src: 'games/ball-drop/img/shot-4.webp', world: 'Dawnpeak', alt: 'A level in Dawnpeak: the orange ball in a gold drum on a purple field, with grey balls, red stars and mountain peaks below.' }
+  ],
+  crop: .176, // how much of the picture's height is cut off above the card
+  jewels: [ // what shows inside a tapped jewel: a shot (0 is the first) and the spot in it, as a CSS background position
+    { shot: 0, at: '28.2% 35%' }, { shot: 1, at: '50% 37.5%' }, { shot: 3, at: '32.1% 40%' }
+  ]
+};
+
+/* ============================================================
+   The page. index.html is complete without this file; from here on it moves.
+   ============================================================ */
+(() => {
+  const root = document.documentElement, MOTION = root.classList.contains('motion'), still = !MOTION;
+  if (!root.classList.contains('js')) return; // we came too late: the plain page is already being read
+  clearTimeout(window.homeLate);
+  const plainHand = document.getElementById('hand').innerHTML;
+  try { start(); } catch (e) { // whatever happens, leave a page that can be read
+    console.error(e); root.className = ''; document.getElementById('track').style.height = ''; document.getElementById('hand').innerHTML = plainHand;
+    const h = document.getElementById('help'); h.hidden = false; h.removeAttribute('role'); h.removeAttribute('aria-modal'); document.querySelector('.playtest').after(h);
+  }
+  function start() {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const track = $('#track'), stage = $('#stage'), page = $('#page'), hero = $('.hero'), table = $('.table'), deal = $('#deal'), hand = $('#hand');
+  const mark = $('#mark'), w1 = $('.w1'), w2 = $('.w2'), heroMeta = $('.hero-meta'), gems = $$('.gem'), playtest = $('#playtest'), theme = $('meta[name=theme-color]');
+  const wide = matchMedia('(min-width:900px)');
+
+  /* ---------- small maths, one easing family for everything ---------- */
+  const OUT = 'cubic-bezier(.16,1,.3,1)', GROW = 'cubic-bezier(.7,0,.16,1)';
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const geo = (a, b, t) => a * Math.pow(b / a, t);
+  const seg = (t, [a, b]) => clamp((t - a) / (b - a));
+  const io = t => t * t * (3 - 2 * t);
+  const out = t => 1 - Math.pow(1 - t, 3);
+  const over = t => { const u = io(t); return 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); }; // lands a little past, then back
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ---------- the timeline, in screens of scroll ---------- */
+  const T = {
+    away: [.03, .56],                                   // the words leave
+    grow: [.02, .7],                                    // the crown steps forward
+    gem: [[.3, .72], [.38, .8], [.46, .88]],            // three jewels jump into the crown
+    rise: [[.8, 1.3], [.9, 1.4], [1.0, 1.52]],          // three cards jump out: left slot, right slot, Ball Drop
+    open: [1.5, 2.15],                                  // the crown grows until it is the whole table
+    settle: [[1.5, 2.16], [1.54, 2.2], [1.6, 2.3]],     // the cards fall into the hand
+    hand: 2.32, stop: 2.44, end: 2.78
+  };
+
+  /* ---------- opening: jewels ---------- */
+  const jewels = $$('.jewel'), pill = $('#pill'), pillText = $('#pill span');
+  let touched = false, openTimer = 0, openHand, FX = null;
+  jewels.forEach(b => b.disabled = false);
+  const isLit = b => b.getAttribute('aria-pressed') === 'true';
+  const UP = 'cubic-bezier(.1,.7,.3,1)', DOWN = 'cubic-bezier(.6,0,.9,.5)';
+  const HOPS = [
+    [['-30%,-70%', '-16deg'], ['-8%,-16%', '6deg']],
+    [['0,-100%', '0deg'], ['0,-28%', '0deg']],
+    [['14%,-80%', '200deg'], ['0,-18%', '360deg']]
+  ];
+  function hop(i, size = 1) {
+    if (still) return;
+    const el = jewels[i].firstElementChild;
+    el.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel());
+    if (i === 1) { // the middle jewel knocks the tag upwards instead of hiding behind it
+      const up = Math.max(0, el.offsetHeight * ((size < 1 ? .62 : 1) + (jewels[1].matches(':hover') ? .3 : 0)) - (jewels[1].offsetTop - jewels[1].offsetHeight / 2 + el.offsetTop - pill.offsetTop - pill.offsetHeight - 10) + 5);
+      pill.animate([{ transform: 'none' }, { transform: 'none', offset: .1, easing: UP }, { transform: `translateY(${-up}px)`, offset: size < 1 ? .36 : .4, easing: DOWN }, { transform: 'translateY(2px)', offset: .68, easing: 'ease-out' }, { transform: 'none' }], { duration: size < 1 ? 680 : 760 });
+    }
+    if (size < 1) return el.animate([
+      { transform: 'none', easing: UP },
+      { transform: 'translateY(-62%) scale(.96,1.05)', offset: .36, easing: DOWN },
+      { transform: 'translateY(3%) scale(1.1,.88)', offset: .66, easing: UP },
+      { transform: 'translateY(-12%)', offset: .82, easing: DOWN },
+      { transform: 'none' }], { duration: 680 });
+    const [a, b] = HOPS[i], end = i === 2 ? 'rotate(360deg)' : 'rotate(0deg)';
+    el.animate([
+      { transform: 'rotate(0deg)', easing: 'ease-out' },
+      { transform: 'translateY(8%) rotate(0deg) scale(1.16,.82)', offset: .1, easing: UP },
+      { transform: `translate(${a[0]}) rotate(${a[1]}) scale(.94,1.07)`, offset: .4, easing: DOWN },
+      { transform: `translateY(4%) ${end} scale(1.14,.86)`, offset: .66, easing: UP },
+      { transform: `translate(${b[0]}) rotate(${b[1]})`, offset: .81, easing: DOWN },
+      { transform: end }], { duration: 760 });
+  }
+  function say(text) {
+    if (pillText.textContent === text) return;
+    pillText.textContent = text;
+    if (MOTION) pill.animate([{ scale: .8 }, { scale: 1 }], { duration: 350, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  }
+  function resetJewels() {
+    clearTimeout(openTimer);
+    jewels.forEach(b => b.setAttribute('aria-pressed', 'false'));
+    say('Tap the jewels');
+  }
+  const atTop = () => scrollY < innerHeight * .02;
+  jewels.forEach((b, i) => b.addEventListener('click', () => {
+    touched = true;
+    b.setAttribute('aria-pressed', 'true');
+    hop(i);
+    if (FX) { const r = b.getBoundingClientRect(); FX.burst(r.x + r.width / 2, r.y + r.height / 2, 14, { ink: 1, up: 120 }); }
+    const n = jewels.filter(isLit).length;
+    say(n + ' of 3');
+    if (n < 3) return;
+    clearTimeout(openTimer);
+    if (still) return openHand();
+    openTimer = setTimeout(() => {
+      jewels.forEach((_, k) => setTimeout(() => atTop() && hop(k, .6), k * 80));
+      openTimer = setTimeout(() => atTop() && openHand(true), 700);
+    }, 560);
+  }));
+  pill.addEventListener('click', () => jewels.forEach((b, k) => isLit(b) || setTimeout(() => hop(k, .6), k * 80)));
+
+  /* ---------- card artwork ---------- */
+  const rays = (() => {
+    let d = '';
+    for (let i = 0; i < 72; i++) {
+      const a = i / 72 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = i % 2 ? 112 : 104;
+      d += `M${(165 + c * r).toFixed(1)} ${(250 + s * r).toFixed(1)}L${(165 + c * 330).toFixed(1)} ${(250 + s * 330).toFixed(1)}`;
+    }
+    return d;
+  })();
+  const frameIn = 'M76 29H254V74H301V426H254V471H76V426H29V74H76Z';
+  const label = `<g class="banner"><rect x="58" y="366" width="214" height="54" rx="8" fill="#FFB21A" stroke="currentColor" stroke-width="3"/><text x="165" y="403.5" text-anchor="middle">Coming soon</text></g>
+    <g class="tag"><path d="M29 74H72V426H29Z M258 74H301V426H258Z" fill="#FFB21A" stroke="currentColor" stroke-width="1.4"/><text transform="translate(61 250) rotate(-90)" text-anchor="middle">Coming soon</text><text transform="translate(269 250) rotate(90)" text-anchor="middle">Coming soon</text></g>`;
+  const pips = '<use href="#crown" x="35" y="38" width="31" height="23"/><use href="#crown" x="264" y="38" width="31" height="23"/>';
+  // the flat print. When WebGL is there, light.js draws the same art as real materials into the canvas on top.
+  const surface = '<canvas class="surf" aria-hidden="true"></canvas>';
+  const backArt = extra => `<svg viewBox="0 0 330 500" preserveAspectRatio="none" aria-hidden="true">
+    <clipPath id="fr"><path d="${frameIn}"/></clipPath>
+    <path d="M34 20H296A14 14 0 0 1 310 34V466A14 14 0 0 1 296 480H34A14 14 0 0 1 20 466V34A14 14 0 0 1 34 20Z" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="${frameIn}" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    <path d="${rays}" clip-path="url(#fr)" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="165" cy="250" r="96" fill="none" stroke="currentColor" stroke-width="3"/>
+    <use href="#crown" x="101" y="200" width="128" height="96"/>${pips}<g transform="rotate(180 165 250)">${pips}</g>${extra}</svg>${surface}`;
+  const putback = '<button class="putback" type="button" aria-label="Put the card back"><svg aria-hidden="true"><use href="#cross"/></svg></button>';
+  const first = GAME.shots[0];
+  const ballFace = `<div class="side face">${surface}<div class="ink"><div class="art"><img src="${first.src}" width="720" height="1280" alt="${first.alt}" style="transform:translateY(${-GAME.crop * 100}%)" draggable="false"></div>
+    <span class="index" aria-hidden="true"><svg><use href="#crown"/></svg></span>
+    <div class="words"><div class="plate"><h3 class="name">${GAME.name}</h3><svg aria-hidden="true"><use href="#crown"/></svg></div>
+    <div class="more"><p>${GAME.line}</p>
+    <a class="btn" href="${GAME.test}" draggable="false">Join the playtest</a><button class="btn ghost" type="button" data-about aria-haspopup="dialog">About the game</button></div></div>${putback}</div>
+    <button class="open" type="button" aria-label="${GAME.name}. Open the card."></button><i class="shade"></i></div>`;
+  const soonFace = `<div class="side face soon">${surface}<div class="ink"><svg class="pipc" aria-hidden="true"><use href="#crown"/></svg>${putback}
+    <svg class="big" aria-hidden="true"><use href="#crown-line"/></svg>
+    <div><h3 class="name">Coming soon</h3><p>A new game goes here when it is ready to play.</p></div></div><i class="shade"></i></div>`;
+
+  // the full game view
+  $('#ab-title').textContent = GAME.name; $('#ab-text').textContent = GAME.about; $('#ab-test').href = GAME.test; $('#ab-page').href = GAME.page;
+  $('#ab-shots').setAttribute('aria-label', 'Screenshots of ' + GAME.name);
+  $('#ab-shots').innerHTML = GAME.shots.map((s, i) => `<figure${i ? ' data-in' : ''}><img data-src="${s.src}" width="720" height="1280" alt="${s.alt}"><figcaption${i ? '' : ' data-in'}>${s.world}</figcaption></figure>`).join('');
+  const loadShots = () => $$('#ab-shots img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); }); // only once the page is in use
+  function loadJewels() {
+    GAME.jewels.forEach((j, i) => { root.style.setProperty(`--j${i + 1}`, `url("${new URL(GAME.shots[j.shot].src, document.baseURI)}")`); root.style.setProperty(`--at${i + 1}`, j.at); });
+  }
+  // a longer name than the space allows gets smaller letters
+  function fit(el, room) { el.style.fontSize = ''; const w = el.offsetWidth; if (w > room) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * room / w + 'px'; }
+
+  /* ---------- the hand ---------- */
+  const N = 3, BD = 1; // one game in front, an empty slot either side
+  const ORDER = [0, 2, 1]; // card -> place in the deal
+  const KEYS = ['x', 'y', 'r', 's', 'rx', 'ry', 'sh'];
+  const rank = i => i === BD ? 10 : i + 1;
+  let cards = [], pos = BD, picked = -1, hover = -1, ptr = null, drag = null, moved = false, live = false, G = {}, L = {}, U = innerHeight, lastW = 0, bow = 0;
+
+  function measure() {
+    const nm = $('.name', cards[BD].face); fit(nm, nm.parentElement.clientWidth - 48);
+    const W = stage.clientWidth, H = stage.clientHeight, w = wide.matches, cw = cards[0].el.offsetWidth, ch = cards[0].el.offsetHeight;
+    if (W !== lastW) { U = innerHeight; lastW = W; track.style.height = T.end * U + H + 'px'; }
+    if (w) {
+      const s = Math.min(.9, H * .595 / ch), u = Math.min(cw * s, W / 4.2);
+      G = { W, H, cw, ch, s, s2: s * .9, near: u * .96, far: u * 1.8, slide: u * .98, turn: 9, drop: ch * s * .07, y: H * .575, lift: 22, pickY: Math.max(ch / 2 + 50, H * .52), push: 70, unit: u };
+    } else {
+      const s = Math.min(.86, H * .52 / ch, W * .7 / cw);
+      G = { W, H, cw, ch, s, s2: s * .87, near: W * .222, far: W * .7, slide: W * .52, turn: 8, drop: ch * s * .04, y: H * .53, lift: 14, pickY: H * .51, push: 60, unit: W * .42 };
+    }
+    hand.style.setProperty('--floor', G.y + G.ch * G.s / 2 - H * .055 + 'px');
+    G.wordsH = cards[BD].words.offsetHeight;
+    // the crown: where it starts, where it stands to deal, and how large it must be to fill the screen
+    let x = 0, y = 0, e = mark; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    const ks = Math.min(W * .84 / 48, H * (w ? .4 : .34) / 36), base = H * (w ? .945 : .92), full = Math.max(H / 9.4, W / 25);
+    const peak = base - 26 * ks, ha = Math.min((peak - H * (w ? .1 : .13)) * .86, ch * .66) / ch;
+    L = {
+      logo: { s: mark.offsetWidth / 48, x: x + mark.offsetWidth / 2, y: y + mark.offsetHeight / 2 },
+      deal: { s: ks, x: W / 2, y: base - 17 * ks }, base, peak, full, fullY: H / 2 - 10.4 * full,
+      apex: ha, seed: Math.min(ha * .74, ks * 24 / cw)
+    };
+    gems.forEach(g => g.style.width = g.style.height = 7 * L.logo.s + 'px');
+  }
+
+  // Where card i rests in the hand, given the drag position.
+  function rest(i, t) {
+    const f = pos - BD, m = Math.abs(f), side = i - BD;
+    t.rx = t.ry = t.sh = 0;
+    if (!side) { t.x = -f * G.slide; t.y = G.y + m * G.drop; t.r = -f * 8; t.s = lerp(G.s, G.s2, Math.min(1, m)); }
+    else {
+      const g = f * side, a = clamp(g), b = Math.max(0, -g);
+      t.x = side * (G.near * (1 - a) + (G.far - G.near) * b); t.y = G.y + G.drop * (1 - a + b * 1.4);
+      t.r = side * (G.turn * (1 - a) + 5 * b); t.s = lerp(G.s2, G.s, a);
+    }
+    return t;
+  }
+  function sway(t, i, k) { const a = performance.now() / 1000; t.ry += Math.sin(a * .72 + i * .9) * 7 * k; t.rx += Math.sin(a * .51 + i * 1.3 + 1) * 4 * k; }
+  function aim(c, i) {
+    const t = rest(i, c.t);
+    if (picked === i) {
+      Object.assign(t, { x: 0, y: G.pickY, r: 0, s: 1 });
+      if (ptr) { t.ry = clamp((ptr.x - G.W / 2) / 300, -1, 1) * 9; t.rx = clamp(-(ptr.y - G.pickY) / 320, -1, 1) * 7; }
+      return; // no breathing here: an open card holds still, so its buttons do not drift under a finger
+    }
+    if (picked >= 0) { const d = i < picked ? -1 : 1; t.x += d * G.push; t.y += 40; t.r += d * 5; t.sh = .72; return; }
+    if (bow) { t.y = G.H + G.ch * c.t.s * (i === BD ? .1 : .16); t.x *= .8; t.rx = -14; return; } // the hand bows
+    if (!ptr && !drag) sway(t, i, 1);
+    if (hover === i) { const a = t.r * Math.PI / 180; t.x += Math.sin(a) * G.lift; t.y -= Math.cos(a) * G.lift; t.s *= 1.03; }
+    else if (hover >= 0) t.x += (i < hover ? -1 : 1) * 16;
+    if (ptr) { // the card leans toward the pointer
+      const dx = ptr.x - G.W / 2 - c.p.x, dy = ptr.y - c.p.y, R = wide.matches ? 330 : 240, fall = Math.exp(-(dx * dx + dy * dy) / (2 * R * R));
+      t.ry = clamp(dx / 170, -1, 1) * 17 * fall; t.rx = clamp(-dy / 230, -1, 1) * 12 * fall;
+    }
+    if (drag && drag.on) t.ry += clamp(drag.v * 9, -16, 16);
+  }
+
+  // Card i during the hand-over: out of the crown, a moment in the air, down into the hand.
+  function flight(c, i, t) {
+    const o = ORDER[i], side = i - BD, a = seg(t, T.rise[o]), b = seg(t, T.settle[o]), p = c.t, K = L.deal;
+    rest(i, p);
+    const e = out(a), seed = L.seed, ap = L.apex, ch = G.ch;
+    const r0 = side * (wide.matches ? 13 : 10), tilt = Math.abs(Math.sin(r0 * Math.PI / 180)) * G.cw * ap / 2;
+    const s = lerp(seed, ap * (side ? .92 : 1), e), x = side * G.cw * ap * (wide.matches ? .78 : .5) * e * e * e;
+    const y0 = L.base - 11 * K.s + ch * seed / 2, y1 = L.peak - 14 - tilt - ch * ap * (side ? .46 : .5) - (side ? 0 : 12);
+    const g = io(b), h = over(b);
+    p.x = lerp(x, p.x, h); p.r = lerp(r0 * e, p.r, h); p.s = geo(s, p.s, g); p.y = lerp(lerp(y0, y1, e), p.y, g);
+    p.rx = -26 * a * (1 - a) * 4 * (1 - b) + 10 * Math.sin(b * Math.PI); p.ry = 0;
+    c.turn = side ? 180 * io(c.flip01) : lerp(0, 180, io(seg(a, [.3, .92])));
+    c.lift = b; c.seen = a > 0;
+    // light for the deal: the lean would only show the dark floor, so most of it is taken back, and the card is swept past the lamps
+    c.lx = -p.rx * .8 + 5 * (1 - b) * a; c.ly = (1 - io(b)) * (side ? lerp(side * 17, side * -7, a) : 0);
+  }
+  function drawCard(c, i) {
+    const p = c.p, st = c.el.style;
+    st.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) rotate(${p.r.toFixed(3)}deg) scale(${p.s.toFixed(4)})`;
+    st.opacity = c.seen ? '' : 0; // still there for the keyboard
+    c.tilt.style.transform = `rotateX(${p.rx.toFixed(2)}deg) rotateY(${(p.ry + c.spin).toFixed(2)}deg)`;
+    c.flip.style.transform = `rotateY(${c.turn.toFixed(1)}deg)`;
+    if (c.words) c.words.style.transform = `translateY(${((1 - c.plate) * (G.wordsH - 86)).toFixed(1)}px)`;
+    c.shadow.style.opacity = (c.lift * Math.abs(Math.cos((c.spin + p.ry + c.turn) * Math.PI / 180))).toFixed(2);
+    c.shades.forEach(s => s.style.opacity = p.sh.toFixed(3));
+  }
+  // turning over and the name plate sliding up: plain eased time, so the light always knows the exact angle
+  function turning(c, i, dt) {
+    const up = picked === i ? 1 : 0; let busy = false;
+    if (i !== BD) { const d = up - c.flip01; if (d) { c.flip01 = clamp(c.flip01 + Math.sign(d) * Math.min(Math.abs(d), dt / .52)); busy = true; } c.turn = 180 * io(c.flip01); }
+    else { const d = up - c.plate; if (Math.abs(d) > .001) { c.plate += d * (1 - Math.exp(-dt / .11)); busy = true; } else c.plate = up; }
+    return busy;
+  }
+
+  /* ---------- light on the cards (light.js), when the device can ---------- */
+  let glow = null, glowTry = 0, skip = 0, quality = 1, slow = 0;
+  // too slow on this device? draw the cards smaller, and if that is not enough go back to the flat print
+  function pace(ms) {
+    if (!glow || ms > 1000 || !cards.some(c => c.seen)) return; slow = Math.max(0, slow + (ms > 55 ? 1 : -1)); if (slow < 24 || !live) return;
+    slow = 0; quality = quality === 1 ? .6 : 0; if (quality) loadLight(); else { glowTry++; root.classList.remove('lit'); glow.free(); glow = null; }
+  }
+  function shine(force) {
+    if (!glow) return;
+    const quick = cards.some((c, i) => c.spin || Math.abs(c.v.ry) + Math.abs(c.v.rx) > 30 || (picked === i ? 1 : 0) !== (i === BD ? c.plate : c.flip01));
+    if (!force && !quick && !wide.matches && calm() && (skip ^= 1)) return; // half rate on phones while the hand only breathes
+    cards.forEach((c, i) => {
+      if (!c.seen || (MOTION && c.p.y * 1 > G.H + G.ch)) return;
+      const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
+      const key = [front, p.r.toFixed(2), p.rx.toFixed(2), total.toFixed(2), p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(3), c.plate.toFixed(3)].join();
+      if (key === c.key && !force) return; c.key = key;
+      glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: p.rx + c.lx, ry: total + (front ? 180 : 0) + c.ly, face: Math.abs(Math.cos(total * Math.PI / 180) * Math.cos(p.rx * Math.PI / 180)), x: p.x, y: p.y - G.H / 2, s: p.s, eye: 1500, plate: c.plate, seed: i * .31 + .1 });
+    });
+  }
+  async function loadLight() { // after the page is up and usable; anything missing leaves the flat print
+    const run = ++glowTry, old = glow; root.classList.remove('lit'); glow = null; if (old) old.free();
+    try {
+      if (!window.WebGL2RenderingContext || !quality) return;
+      if (!window.CardLight) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/light.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+      const soon = $('h3', cards[0].face), ink = $('.ink', cards[0].face), img = $('.art img', cards[BD].face), wd = cards[BD].words; await img.decode();
+      let y = 0; for (let e = soon; e && e !== ink; e = e.offsetParent) y += e.offsetTop;
+      const g = await CardLight.create({
+        cw: G.cw, ch: G.ch, k: Math.min(devicePixelRatio || 1, wide.matches ? 2 : 1.5) * quality, small: !wide.matches, tags: matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop,
+        name: parseFloat(getComputedStyle($('.name', cards[BD].face)).fontSize), words: wd.offsetHeight, soon: { y, h: soon.offsetHeight }, maps: old && old.small === !wide.matches ? old.maps : null,
+        lost: () => { root.classList.remove('lit'); glow = null; }
+      });
+      if (run !== glowTry) { g && g.free(); return; }
+      if (!g) return; g.small = !wide.matches; glow = g; cards.forEach(c => c.key = '');
+      if (still) stillLight(); else shine(true);
+      root.classList.add('lit'); if (MOTION) wake();
+    } catch (e) { console.warn('card light off:', e); root.classList.remove('lit'); glow = null; }
+  }
+  const stillLight = () => cards.forEach((c, i) => glow.draw(c.surf[1], i === BD ? 'ball' : 'soon', { r: 0, rx: -3, ry: [9, 7, -8][i], x: (i - 1) * 300, y: 0, s: 1, eye: 1500, plate: 1, face: 1, seed: i * .31 + .1 }));
+
+  function springs(dt) {
+    let busy = !!(drag && drag.on);
+    if (drag) drag.v *= Math.pow(.002, dt);
+    cards.forEach((c, i) => {
+      aim(c, i); c.lift = c.seen = 1; c.lx = c.ly = 0; if (i === BD) c.turn = 180; if (turning(c, i, dt)) busy = true;
+      const dragging = drag && drag.on, k = dragging ? 420 : 175, z = dragging ? 1 : .86, n = Math.max(1, Math.round(dt * 240)), h = dt / n;
+      for (const key of KEYS) {
+        const lean = key === 'rx' || key === 'ry', kk = lean ? 92 : key === 'sh' ? 110 : k, cc = 2 * (lean ? .46 : key === 'sh' ? 1 : z) * Math.sqrt(kk); // the lean is the soft one
+        for (let j = 0; j < n; j++) { c.v[key] += (kk * (c.t[key] - c.p[key]) - cc * c.v[key]) * h; c.p[key] += c.v[key] * h; }
+        const e = key === 's' || key === 'sh' ? .0005 : .02;
+        if (Math.abs(c.v[key]) > e * 8 || Math.abs(c.t[key] - c.p[key]) > e) busy = true; else { c.p[key] = c.t[key]; c.v[key] = 0; }
+      }
+      if (c.spin) { // a hard flick
+        const dir = Math.sign(c.spinTo); c.spin += (c.spinTo - c.spin) * (1 - Math.exp(-dt * 4.2)) + dir * dt * 14;
+        if ((c.spinTo - c.spin) * dir <= 0) c.spin = 0; else busy = true;
+      }
+      drawCard(c, i);
+    });
+    return busy;
+  }
+
+  function build() {
+    hand.textContent = ''; picked = hover = -1; stage.classList.remove('picked'); pos = BD;
+    cards = Array.from({ length: N }, (_, i) => {
+      const el = document.createElement('div'), game = i === BD;
+      el.className = 'card' + (game ? ' bd' : '');
+      el.innerHTML = `<div class="shadow"></div><div class="tilt"><div class="flip">${game
+        ? `<div class="side back" aria-hidden="true">${backArt('')}</div>${ballFace}`
+        : `<button class="side back" type="button" aria-label="Coming soon. Turn the card over.">${backArt(label)}<i class="shade"></i></button>${soonFace}`}</div></div>`;
+      el.style.zIndex = rank(i); hand.append(el);
+      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0 };
+      KEYS.forEach(k => { c.p[k] = c.v[k] = c.off[k] = 0; });
+      c.locks = game ? [$('.more', el), $('.putback', el)] : [c.face];
+      c.locks.forEach(l => l.inert = !still);
+      c.back.addEventListener('click', () => { if (!moved && live) pick(i); });
+      c.back.addEventListener('focus', () => { if (c.back.matches(':focus-visible')) { pos = i; hover = i; wake(); } });
+      c.back.addEventListener('blur', () => { if (hover === i) { hover = -1; wake(); } });
+      $('.putback', el).addEventListener('click', () => pick(-1));
+      return c;
+    });
+  }
+  const dip = c => c.shadow.animate([{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0, offset: .6 }, { opacity: 1 }], 540);
+  let pickedAt = 0, pickedOn = 0;
+  function pick(i, focus = true) {
+    const old = cards[picked];
+    if (old) {
+      old.el.classList.remove('up'); if (picked !== BD) dip(old); old.locks.forEach(l => l.inert = true); old.back.inert = false;
+      const j = picked; setTimeout(() => { if (picked !== j) old.el.style.zIndex = rank(j); }, 250);
+    }
+    picked = i; hover = -1; bow = 0; pickedAt = scrollY; pickedOn = performance.now();
+    if (i < 0) pos = BD; // the hand always settles with the game in front
+    stage.classList.toggle('picked', i >= 0);
+    if (i >= 0) {
+      const c = cards[i]; if (!wide.matches) pos = i;
+      FX && FX.clear();
+      c.el.classList.add('up'); if (i !== BD) dip(c); c.back.inert = true; c.locks.forEach(l => l.inert = false);
+      setTimeout(() => { if (picked === i) c.el.style.zIndex = 50; }, i === BD ? 0 : 230);
+      setTimeout(() => { if (picked === i) $('.btn,.putback', c.face).focus({ preventScroll: true }); }, 520);
+    }
+    if (old && i < 0 && focus) old.back.focus({ preventScroll: true });
+    wake();
+  }
+  $('#veil').addEventListener('click', () => pick(-1));
+
+  /* ---------- the game view: the card grows to fill the screen ---------- */
+  const about = $('#about'), abO = $('.ab-orange'), abK = $('.ab-black'), abT = $('#ab-title'), abScroll = $('.ab-scroll'), shots = $('#ab-shots');
+  let busyAbout = false, opener;
+  const lock = on => { const g = innerWidth - root.clientWidth; root.style.overflow = on ? 'hidden' : ''; document.body.style.paddingRight = on && g ? g + 'px' : ''; page.inert = on; };
+  function geometry() {
+    const c = cards[BD];
+    if (MOTION) { c.p.rx = c.p.ry = c.v.rx = c.v.ry = c.spin = 0; ptr = null; drawCard(c, BD); shine(true); }
+    const r = el => el.getBoundingClientRect(), W = root.clientWidth, H = innerHeight;
+    const card = r(c.face), ink = r($('.ink', c.face)), words = r($('.words', c.face)), img = r($('.art img', c.face)), name = r($('.name', c.face)), shot = r($('img', shots)), title = r(abT);
+    const z = card.width / G.cw || 1;
+    const panel = (b, rad) => { const sx = b.width / W, sy = b.height / H; return { transform: `translate(${b.left}px,${b.top}px) scale(${sx},${sy})`, borderRadius: `${rad * z / sx}px / ${rad * z / sy}px` }; };
+    const k = img.width / shot.width, inset = (b, rad) => ({ clipPath: `inset(${b.top}px ${W - b.right}px ${H - b.bottom}px ${b.left}px round ${rad}px)` });
+    return {
+      card: panel(card, 20), ink: panel(ink, 11), hole: [inset(ink, 11 * z), { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], full: { transform: 'translate(0px,0px) scale(1,1)', borderRadius: '0px / 0px' }, shot,
+      title: { transform: `translate(${name.left - title.left}px,${name.top - title.top}px) scale(${name.width / title.width})` },
+      img: { transform: `translate(${img.left - shot.left}px,${img.top - shot.top}px) scale(${k})`, clipPath: `inset(${(ink.top - img.top) / k}px 0px ${(img.bottom - words.top) / k}px 0px round 0px)` },
+      imgEnd: { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px round 14px)' }
+    };
+  }
+  function flyer(g) {
+    const f = $('img', shots).cloneNode(); f.removeAttribute('data-src'); f.className = 'fly'; f.alt = '';
+    Object.assign(f.style, { left: g.shot.left + 'px', top: g.shot.top + 'px', width: g.shot.width + 'px', height: g.shot.height + 'px' });
+    about.append(f); return f;
+  }
+  const fitTitle = () => fit(abT, $('.ab-bar').clientWidth - (wide.matches ? $('.ab-side').offsetWidth + 40 : 0));
+  addEventListener('resize', () => about.hidden || fitTitle());
+  async function openAbout(btn) {
+    if (busyAbout) return; opener = btn;
+    loadShots(); FX && FX.clear(); about.hidden = false; fitTitle(); abScroll.scrollTop = 0; shots.scrollLeft = 0; lock(true);
+    if (still) return $('#ab-close').focus();
+    busyAbout = true;
+    const g = geometry(), first = $('img', shots), f = flyer(g); first.style.opacity = 0;
+    const o = { duration: 640, easing: GROW, fill: 'both' };
+    abO.animate([g.card, g.full], { ...o, duration: 560 });
+    abK.animate([g.ink, g.full], o);
+    // the page is already laid out behind the card and shows through it as it grows, so the panel is never empty
+    abScroll.animate(g.hole, { ...o, fill: 'none' });
+    abT.animate([{ ...g.title, opacity: 1 }, { ...g.title, opacity: 0, offset: .16 }, { transform: 'translateY(40px)', opacity: 0, offset: .17, easing: OUT }, { transform: 'none', opacity: 1 }], { duration: 760, fill: 'both' });
+    const fa = f.animate([g.img, g.imgEnd], o);
+    $$('[data-in]', about).forEach((el, i) => el.animate([{ opacity: 0, transform: `translateY(${el.tagName === 'FIGURE' ? 40 : 16}px)` }, { opacity: 1, offset: .3 }, { opacity: 1, transform: 'none' }], { duration: 640, delay: i * 20, easing: OUT, fill: 'both' }));
+    await fa.finished; first.style.opacity = ''; f.remove(); busyAbout = false;
+    $('#ab-close').focus({ preventScroll: true });
+  }
+  // Closing goes straight back to the hand. The real card, complete with frame and name, takes over exactly where
+  // the first screenshot is and springs home while the page around it fades, so nothing is ever an empty black panel.
+  async function closeAbout() {
+    if (busyAbout) return;
+    if (MOTION) {
+      busyAbout = true;
+      const c = cards[BD], shot = $('img', shots).getBoundingClientRect();
+      stage.classList.add('snap'); if (picked >= 0) pick(-1, false);
+      ptr = null; c.spin = c.plate = 0; c.el.style.zIndex = 50;
+      cards.forEach((c, i) => { rest(i, c.t); KEYS.forEach(k => { c.p[k] = c.t[k]; c.v[k] = 0; }); drawCard(c, i); });
+      const img = $('.art img', c.face), at = Math.max(shot.left, -shot.width * 1.2);
+      c.p.s *= shot.width / img.getBoundingClientRect().width; drawCard(c, BD);
+      const now = img.getBoundingClientRect(); c.p.x += at - now.left; c.p.y += shot.top - now.top; drawCard(c, BD); shine(true);
+      const fade = about.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(wake, 70);
+      await fade.finished;
+      about.hidden = true; about.getAnimations({ subtree: true }).forEach(a => a.cancel()); busyAbout = false;
+      setTimeout(() => { stage.classList.remove('snap'); if (picked < 0) c.el.style.zIndex = rank(BD); FX.burst(G.W / 2, c.t.y + G.ch * c.t.s / 2, 12, { wide: G.cw * c.t.s, land: 1 }); }, 260);
+    }
+    about.hidden = true; lock(false); wake();
+    (still ? opener : cards[BD].back).focus({ preventScroll: true });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-about]'); if (b) openAbout(b); });
+  $('#ab-close').addEventListener('click', closeAbout);
+
+  /* ---------- help desk ---------- */
+  const help = $('#help'), sheet = $('.sheet'), qa = $$('.qa details'), report = $('#report'), note = $('#report-note');
+  let helpFrom, busyHelp = false;
+  // moving version: the help section leaves the page and becomes a panel. With reduced motion it stays where it is.
+  if (MOTION) { qa.forEach(d => d.open = false); help.hidden = true; help.setAttribute('role', 'dialog'); help.setAttribute('aria-modal', 'true'); document.body.append(help); }
+  function openHelp(btn) {
+    if (still) { help.scrollIntoView({ behavior: 'instant' }); return $('#help-title').focus({ preventScroll: true }); }
+    if (!help.hidden || busyAbout) return;
+    helpFrom = btn; help.hidden = false; sheet.scrollTop = 0; lock(true);
+    if (MOTION) {
+      $('.help-veil').animate([{ opacity: 0 }, { opacity: .86 }], { duration: 300, fill: 'backwards' });
+      sheet.animate([{ transform: wide.matches ? 'translateX(108%) rotate(5deg)' : 'translateY(104%) rotate(4deg)' }, { transform: 'none' }], { duration: 620, easing: OUT });
+    }
+    $('#help-close').focus({ preventScroll: true });
+  }
+  async function closeHelp() {
+    if (busyHelp || help.hidden) return;
+    if (MOTION) {
+      busyHelp = true;
+      $('.help-veil').animate([{ opacity: .86 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
+      const a = sheet.animate([{ transform: 'none' }, { transform: wide.matches ? 'translateX(108%) rotate(4deg)' : 'translateY(104%) rotate(3deg)' }], { duration: 340, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
+      await a.finished; help.getAnimations({ subtree: true }).forEach(x => x.cancel()); busyHelp = false;
+    }
+    help.hidden = true; if (about.hidden) lock(false);
+    if (location.hash === '#help') history.replaceState(null, '', location.pathname + location.search); // so the same link works again
+    if (helpFrom) helpFrom.focus({ preventScroll: true }); wake();
+  }
+  const newTab = e => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+  $$('[data-help]').forEach(b => b.addEventListener('click', e => { if (newTab(e)) return; e.preventDefault(); openHelp(b); }));
+  $$('[data-help-close]').forEach(b => b.addEventListener('click', closeHelp));
+  report.addEventListener('submit', e => {
+    e.preventDefault();
+    const d = new FormData(report), what = d.get('what').trim().replace(/\r?\n/g, '\r\n'), box = report.elements.what;
+    box.toggleAttribute('aria-invalid', false);
+    if (!what) { box.setAttribute('aria-invalid', 'true'); note.textContent = 'Tell us what happened first, in a line or two.'; box.focus(); return; }
+    const subject = `${d.get('game')}: ${d.get('type')}`;
+    const body = `What happened:\r\n${what}\r\n\r\nType: ${d.get('type')}\r\nAbout: ${d.get('game')}\r\nPhone or tablet: ${d.get('model').trim() || 'not given'}\r\n`;
+    note.textContent = 'Your mail app should open now. Check the email there and press send.';
+    location.href = `mailto:tinycrownsupport@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+  report.elements.what.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
+
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (MOTION && !help.hidden) return closeHelp();
+      if (!about.hidden) return closeAbout();
+      if (picked >= 0) return pick(-1);
+    }
+    // keep Tab inside an open dialog
+    const box = MOTION && !help.hidden ? help : !about.hidden ? about : null;
+    if (box && e.key === 'Tab') {
+      const f = $$('a[href],button,summary,input,select,textarea,[tabindex="0"]', box).filter(x => x.offsetParent && !(x.type === 'radio' && !x.checked));
+      const at = document.activeElement, end = e.shiftKey ? f[0] : f[f.length - 1];
+      if (at === end) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
+    }
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key], i = cards.findIndex(c => c.back === document.activeElement);
+    if (!box && step && i >= 0 && picked < 0) { e.preventDefault(); cards[clamp(i + step, 0, N - 1)].back.focus({ preventScroll: true }); }
+  });
+
+  build();
+  if (still) {
+    const lay = () => { G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; const nm = $('.name', cards[BD].face); fit(nm, nm.parentElement.clientWidth - 48); loadLight(); };
+    addEventListener('load', () => document.fonts.ready.then(() => {
+      loadJewels(); lay();
+      const at = /^#[a-z]+$/.test(location.hash) && $(location.hash); if (at) { at.scrollIntoView({ behavior: 'instant' }); if (at === help) $('#help-title').focus({ preventScroll: true }); }
+    }));
+    wide.addEventListener('change', () => { build(); lay(); });
+    openHand = () => { $('#games').scrollIntoView({ behavior: 'instant' }); $('[data-about]').focus({ preventScroll: true }); resetJewels(); };
+    return;
+  }
+
+  /* ---------- the crown as a clip path, standing on its base ---------- */
+  const BODY = 'M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z'
+    .match(/[A-Z][^A-Z]*/g).map(c => [c[0], (c.slice(1).match(/[\d.]+/g) || []).map(Number)]);
+  const JEWELS = [[6, 10], [24, 5], [42, 10]];
+  function crownPath(s, x, y, q) { // q squashes it, always from the base
+    const sx = s * (1 + q * .55), sy = s * (1 - q), base = y + 17 * s; let d = '';
+    for (const [c, n] of BODY) { d += c; for (let i = 0; i < n.length; i += 2) d += (x + (n[i] - 24) * sx).toFixed(1) + ' ' + (base + (n[i + 1] - 35) * sy).toFixed(1) + ' '; }
+    return `path("${d}")`;
+  }
+  const bump = (t, at, w) => { const u = (t - at) / w; return u < 0 || u > 1 ? 0 : Math.sin(u * Math.PI) * (1 - u * .4); };
+
+  /* ---------- draw one moment ---------- */
+  const set = (el, on, c = 'off') => el.classList.toggle(c, on);
+  let dark = false, lastT = 0;
+  const LAND = T.settle.map(([, b]) => b - .1);
+  function draw(t) {
+    const { W, H } = G;
+    const heroOn = t < T.open[1], moving = t > .002;
+    set(hero, !heroOn); set(table, !moving, 'away');
+    mark.style.visibility = moving ? 'hidden' : '';
+    if (!heroOn && jewels.some(isLit)) { gems.forEach(g => g.classList.remove('lit')); resetJewels(); }
+    if (heroOn) {
+      const a = Math.pow(seg(t, T.away), 1.7) * W * 1.06;
+      w1.style.transform = `translate3d(${-a}px,0,0)`; w2.style.transform = `translate3d(${a}px,0,0)`;
+      heroMeta.style.transition = moving ? 'none' : ''; heroMeta.style.opacity = moving ? 1 - seg(t, [.02, .18]) : '';
+    }
+    // the crown
+    let q = 0, C;
+    if (t < T.open[0]) {
+      const g = io(seg(t, T.grow)), a = L.logo, b = L.deal;
+      C = { s: geo(a.s, b.s, g), x: lerp(a.x, b.x, g), y: lerp(a.y, b.y, g) };
+      T.gem.forEach(([, e]) => q += .1 * bump(t, e - .05, .13));          // each jewel lands
+      T.rise.forEach(([s]) => q += .15 * bump(t, s - .06, .12) - .09 * bump(t, s + .05, .2)); // each card kicks off
+    } else {
+      const s = geo(L.deal.s, L.full, io(seg(t, T.open))), k = (s - L.deal.s) / (L.full - L.deal.s);
+      C = { s, x: W / 2, y: lerp(L.deal.y, L.fullY, k) };
+    }
+    table.style.clipPath = t < T.open[1] ? crownPath(C.s, C.x, C.y, q) : 'none';
+    // the jewels: up, over the rim, and in
+    gems.forEach((el, i) => {
+      const p = seg(t, T.gem[i]), on = moving && p < 1; set(el, !on); if (!on) return;
+      set(el, isLit(jewels[i]), 'lit');
+      const [jx, jy] = JEWELS[i], k = p < .001 ? 0 : p, ux = lerp(jx, 24 + (jx - 24) * .3, k), uy = jy + (31 - jy) * k - 64 * k * (1 - k), r = 3.5 * L.logo.s, z = C.s / L.logo.s;
+      el.style.transform = `translate(${C.x + (ux - 24) * C.s}px,${C.y + (uy - 18) * C.s}px) rotate(${(i - 1 || .6) * 230 * k}deg) scale(${z * lerp(1, .9, k)}) translate(${-r}px,${-r}px)`;
+    });
+    // the cards stay behind the rim until all three are in the air
+    const front = t >= T.open[0];
+    set(deal, front, 'front'); deal.style.clipPath = front ? 'none' : `inset(0 0 ${(H - L.base + 2).toFixed(1)}px 0)`;
+    hand.style.setProperty('--pool', seg(t, [1.95, 2.3]).toFixed(2)); set(table, t > 2.02, 'in'); set(stage, t >= T.hand, 'live');
+    const d = t > 1.85; if (d !== dark) { dark = d; theme.content = d ? '#0D0D0C' : '#FFB21A'; }
+    if (t > lastT) {
+      T.rise.forEach(([s], o) => lastT < s + .1 && t >= s + .1 && FX.burst(W / 2, L.base - 14 * C.s, 9, { ink: 1, up: 260, wide: 18 * C.s }));
+      LAND.forEach((at, o) => { if (lastT < at && t >= at) { const i = ORDER.indexOf(o), p = rest(i, {}); FX.burst(W / 2 + p.x, p.y + G.ch * p.s * .5, i === BD ? 26 : 12, { wide: G.cw * p.s, land: 1 }); if (i === BD) setTimeout(() => crownHop(.6), 120); } });
+    }
+    lastT = t;
+  }
+  const crownHop = (k = 1) => $$('#logo circle').forEach((c, i) => c.animate([{ transform: 'none', easing: UP }, { transform: `translateY(${-110 * k}%)`, offset: .38, easing: DOWN }, { transform: 'translateY(8%) scale(1.1,.86)', offset: .72, easing: 'ease-out' }, { transform: 'none' }], { duration: 420 + 60 * k, delay: i * 60 }));
+
+  /* ---------- gold dust, sparks and eggs: one canvas ---------- */
+  FX = (() => {
+    const cv = $('#dust'), g = cv.getContext('2d'), small = !wide.matches, MOTES = small ? 24 : 54, CAP = small ? 170 : 320, TAU = Math.PI * 2;
+    const shape = new Path2D('M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z');
+    JEWELS.forEach(([x, y]) => { shape.moveTo(x + 3.5, y); shape.arc(x, y, 3.5, 0, TAU); });
+    let W = 0, H = 0, motes = [], sparks = [], balls = [], stars = [], raf = 0, last = 0, sy = scrollY, off = 0, odd = 0, mouse = null, quiet = 1, headline = null, quietTop = 0, quietW = 0;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function size() {
+      const d = Math.min(devicePixelRatio || 1, small ? 1.5 : 2), was = W; W = root.clientWidth; H = innerHeight;
+      const t = $('.fresh'), l = $('.line', t); quietTop = t.offsetTop + t.offsetHeight; quietW = l.offsetWidth / 2 + 8;
+      cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+      if (motes.length && was === W) return; // only the address bar moved
+      motes = Array.from({ length: MOTES }, () => ({ x: rnd(0, W), y: rnd(0, H), z: rnd(.35, 1), vx: 0, vy: 0, a: rnd(0, TAU) }));
+    }
+    // is this point on a card? returns the push out of it as well
+    function onCard(x, y, r) {
+      const top = stage.getBoundingClientRect().top;
+      for (let i = N - 1; i >= 0; i--) {
+        const c = cards[[0, 2, 1][i]], p = c.p; if (!c.seen) continue;
+        const a = p.r * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), dx = x - W / 2 - p.x, dy = y - top - p.y;
+        const u = dx * cs + dy * sn, v = -dx * sn + dy * cs, hw = G.cw * p.s / 2, hh = G.ch * p.s / 2;
+        const cx = clamp(u, -hw, hw), cy = clamp(v, -hh, hh), ex = u - cx, ey = v - cy, d = Math.hypot(ex, ey);
+        if (d > r) continue;
+        let nx, ny, push;
+        if (d > .01) { nx = ex / d; ny = ey / d; push = r - d; }
+        else if (hh - Math.abs(v) < hw - Math.abs(u)) { nx = 0; ny = Math.sign(v) || -1; push = hh - Math.abs(v) + r; }
+        else { nx = Math.sign(u); ny = 0; push = hw - Math.abs(u) + r; }
+        return { c, u: u / hw, nx: nx * cs - ny * sn, ny: nx * sn + ny * cs, push };
+      }
+    }
+    function burst(x, y, n, o = {}) {
+      if (small) n = Math.ceil(n * .7);
+      for (let i = 0; i < n && sparks.length < CAP; i++) {
+        const a = rnd(0, TAU), v = rnd(40, 230);
+        sparks.push({ x: x + rnd(-.5, .5) * (o.wide || 6), y, vx: Math.cos(a) * v, vy: (o.land ? Math.abs(Math.sin(a)) * v * .45 : Math.sin(a) * v * .8) - (o.up || 0) * rnd(.4, 1.2), l: 1, d: rnd(.9, 1.9), r: rnd(1.4, 3.4), ink: o.ink });
+      }
+      go();
+    }
+    // solid things: headline and cards
+    function hit(b, r, bounce, nudge) {
+      if (headline && !b.past && b.y + r > headline.t && b.y - r < headline.b && b.x > headline.l && b.x < headline.r && b.vy > 0 && b.y < headline.b) {
+        b.y = headline.t - r; b.vy *= -bounce; b.vx += rnd(-70, 70); if (b.crown) b.past = 1; // little crowns bounce off the headline once
+        if (nudge) { $('.fresh').animate([{ transform: 'none' }, { transform: `translateY(7px) rotate(${(b.x / W - .5) * 3}deg)`, offset: .25 }, { transform: 'translateY(-2px)', offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); burst(b.x, b.y + r, 6, { up: 60 }); }
+      }
+      const h = onCard(b.x, b.y, r); if (!h) return;
+      const vn = b.vx * h.nx + b.vy * h.ny; b.x += h.nx * h.push; b.y += h.ny * h.push;
+      if (vn < 0) {
+        b.vx -= (1 + bounce) * vn * h.nx; b.vy -= (1 + bounce) * vn * h.ny;
+        if (vn > -60) b.vx += (h.u || .2) * 60;
+        if (nudge && vn < -90) { const k = clamp(-vn / 900, .15, 1); h.c.v.y += 260 * k; h.c.v.r += h.u * 60 * k; h.c.v.rx -= 150 * k; h.c.v.ry += h.u * 190 * k; burst(b.x - h.nx * r, b.y - h.ny * r, 4 + 8 * k, { up: 40 }); wake(); }
+      }
+    }
+    function solids() { const r = $('.fresh .line').getBoundingClientRect(); headline = live && r.bottom > 0 ? { l: r.left - 4, r: r.right + 4, t: r.top + r.height * .16, b: r.bottom - r.height * .2 } : null; }
+    function ball(x, y, vx = 0) { solids(); if (balls.length > 4) balls.shift(); balls.push({ x, y, vx: vx || rnd(-90, 90), vy: 0, r: small ? 12 : 15, a: 0, l: 9 }); burst(x, y, 6); }
+    function rain() {
+      solids(); const n = small ? 26 : 46;
+      for (let i = 0; i < n; i++) balls.push({ crown: 1, x: rnd(0, W), y: rnd(-H * .9, -30), vx: rnd(-40, 40), vy: rnd(0, 160), r: rnd(9, small ? 17 : 23), a: rnd(-.5, .5), w: rnd(-3, 3), l: 5 });
+      go();
+    }
+    // dust gathers into a large crown
+    function gather() {
+      const n = small ? 150 : 270, p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), pts = [];
+      p.setAttribute('d', BODY.map(([c, v]) => c + v.join(' ')).join(''));
+      const len = p.getTotalLength(), m = Math.round(n * .62);
+      for (let i = 0; i < m; i++) { const q = p.getPointAtLength(len * i / m); pts.push([q.x, q.y]); }
+      JEWELS.forEach(([x, y]) => { const k = Math.round((n - m) / 3); for (let i = 0; i < k; i++) pts.push([x + Math.cos(i / k * TAU) * 3.3, y + Math.sin(i / k * TAU) * 3.3]); });
+      const s = Math.min(W * .84 / 48, H * .5 / 36), ox = W / 2 - 24 * s, oy = H * .47 - 18 * s;
+      stars = pts.map(([x, y], i) => ({ x: rnd(0, W), y: rnd(H * .1, H * 1.1), vx: rnd(-200, 200), vy: rnd(-300, 0), tx: ox + x * s, ty: oy + y * s, r: rnd(1.5, 3.2), d: i / n * .35, t: 0 }));
+      go();
+    }
+    function dot(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+    function frame(now) {
+      raf = 0;
+      const busy = sparks.length || balls.length || stars.length;
+      if (small && !busy && (odd ^= 1)) return go(); // ambient dust at half rate on phones
+      const dt = Math.min(.04, (now - last) / 1000 || .016), ds = scrollY - sy, was = off; last = now; sy = scrollY; off = Math.max(0, scrollY - T.end * U); const df = off - was; // the table stays put until its hold is over
+      g.clearRect(0, 0, W, H);
+      // dust, only once the table is black
+      const show = clamp((cur - 1.95) / .35); quiet += ((picked >= 0 ? .25 : 1) - quiet) * .08;
+      if (show > 0) {
+        g.fillStyle = '#FFB21A';
+        for (const m of motes) {
+          m.a += dt * (.5 + m.z);
+          m.vx += (Math.cos(m.a) * 9 * m.z - m.vx) * dt * 1.6; m.vy += ((-9 - 8 * m.z) + Math.sin(m.a * 1.3) * 6 - m.vy) * dt * 1.6;
+          if (mouse) { const dx = m.x - mouse.x, dy = m.y - mouse.y, d = Math.hypot(dx, dy) || 1, R = small ? 110 : 170; if (d < R) { const f = (1 - d / R) ** 2 * 1500 * dt; m.vx += dx / d * f; m.vy += dy / d * f; } }
+          m.x += m.vx * dt; m.y += m.vy * dt - ds * m.z * .5;
+          if (m.y < -8) m.y += H + 16; if (m.y > H + 8) m.y -= H + 16; if (m.x < -8) m.x += W + 16; if (m.x > W + 8) m.x -= W + 16;
+          if (off < 40 && m.y < quietTop && (m.y < 76 || Math.abs(m.x - W / 2) < quietW) || onCard(m.x, m.y, 5)) continue; // dust keeps clear of the words and hangs behind the cards
+          g.globalAlpha = show * quiet * m.z * (.6 + .4 * Math.sin(m.a * 2.1)); dot(m.x, m.y, 1 + m.z * 1.7);
+        }
+      }
+      sparks = sparks.filter(s => (s.l -= dt / s.d) > 0);
+      for (const s of sparks) {
+        const drag = Math.pow(.12, dt); s.vx *= drag; s.vy = s.vy * drag + 190 * dt; s.x += s.vx * dt; s.y += s.vy * dt - df;
+        g.fillStyle = s.ink ? '#0D0D0C' : '#FFB21A'; g.globalAlpha = Math.min(1, s.l * 1.8); dot(s.x, s.y, s.r * (.35 + .65 * s.l));
+      }
+      g.globalAlpha = 1;
+      if (balls.length) solids();
+      for (const b of balls) {
+        const steps = 3, h = dt / steps, bounce = b.crown ? .34 : .74;
+        b.y -= df; b.l -= dt;
+        for (let i = 0; i < steps; i++) { b.vy += (b.crown ? 900 : 1500) * h; b.x += b.vx * h; b.y += b.vy * h; if (live && picked < 0 && b.y > 0) hit(b, b.r * (b.crown ? .7 : 1), bounce, !b.crown); if (b.x < b.r && b.vx < 0 || b.x > W - b.r && b.vx > 0) b.vx *= -.8; }
+        b.a += b.crown ? b.w * dt : b.vx / b.r * dt;
+        g.save(); g.translate(b.x, b.y); g.rotate(b.a);
+        if (b.crown) { const s = b.r * 2 / 48; g.scale(s, s); g.translate(-24, -18); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#0D0D0C'; g.stroke(shape); g.fillStyle = '#FFB21A'; g.fill(shape); }
+        else { g.fillStyle = '#0D0D0C'; dot(0, 0, b.r + 3.5); g.fillStyle = '#FFB21A'; dot(0, 0, b.r); const s = b.r * 1.25 / 48; g.scale(s, s); g.translate(-24, -19); g.fillStyle = '#0D0D0C'; g.fill(shape); }
+        g.restore();
+      }
+      balls = balls.filter(b => b.y < H + 60 && b.l > 0);
+      if (stars.length) {
+        g.fillStyle = '#FFB21A';
+        for (const s of stars) {
+          s.t += dt; const on = s.t > s.d && s.t < 2.5 + s.d * .5;
+          if (on) { s.vx += ((s.tx - s.x) * 46 - s.vx * 10.5) * dt; s.vy += ((s.ty - s.y) * 46 - s.vy * 10.5) * dt; } else if (s.t > 2) { if (!s.go) { s.go = 1; const dx = s.tx - W / 2, dy = s.ty - H * .47, d = Math.hypot(dx, dy) || 1; s.vx = dx / d * rnd(120, 420); s.vy = dy / d * rnd(120, 420) - 80; } s.vy += 260 * dt; s.r *= Math.pow(.3, dt); }
+          s.x += s.vx * dt; s.y += s.vy * dt; g.globalAlpha = Math.min(1, s.t * 3) * (s.go ? clamp(s.r / 1.6) : .8 + .2 * Math.sin(s.t * 9 + s.tx)); dot(s.x, s.y, s.r);
+        }
+        if (stars[0].t > 4.4) stars = [];
+      }
+      g.globalAlpha = 1;
+      if (show > 0 || sparks.length || balls.length || stars.length) go(); // nothing to draw, nothing to run
+    }
+    const go = () => { if (!raf && !document.hidden && about.hidden && help.hidden) { raf = requestAnimationFrame(frame); } };
+    addEventListener('visibilitychange', () => { last = performance.now(); go(); });
+    size();
+    return { burst, ball, rain, gather, size, go, clear: () => { balls = []; stars = []; }, point: p => { mouse = p; } };
+  })();
+
+  /* ---------- one loop for scroll and cards; sleeps when still ---------- */
+  let cur = 0, raf = 0, prev = 0;
+  const target = () => clamp(scrollY / U, 0, T.end);
+  let running = false;
+  function frame(now) {
+    if (running) pace(now - prev);
+    const dt = clamp((now - prev) / 1000, .001, .05); prev = now;
+    const to = target(); cur += (to - cur) * (1 - Math.exp(-dt / .07)); if (Math.abs(to - cur) < .0004) cur = to;
+    draw(cur);
+    const was = live; live = cur >= T.hand;
+    let busy = cur !== to;
+    if (live) busy = springs(dt) || busy;
+    else {
+      if (was) { if (picked >= 0) pick(-1, false); hover = -1; drag = null; ptr = null; bow = 0; pos = BD; cards.forEach((c, i) => { flight(c, i, cur); c.spin = 0; KEYS.forEach(k => { c.off[k] = c.p[k] - c.t[k]; }); }); }
+      cards.forEach((c, i) => { flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); if (turning(c, i, dt)) busy = true; drawCard(c, i); });
+    }
+    shine(); if (live && calm()) busy = true;
+    FX.go();
+    raf = 0; running = !!busy; if (busy) raf = requestAnimationFrame(frame);
+  }
+  function wake() { if (!raf && MOTION) { prev = performance.now() - 16; raf = requestAnimationFrame(frame); } }
+  // with nobody steering, the cards breathe a little, so the reflections keep moving. Stops when the hand is off screen or covered.
+  const calm = () => live && !ptr && !drag && !bow && scrollY < T.end * U + G.H * .8 && about.hidden && help.hidden;
+  const layout = () => { measure(); FX.size(); cur = lastT = target(); wake(); };
+
+  /* ---------- moving the page by itself; the visitor always wins ---------- */
+  let auto = 0;
+  const stopAuto = () => { cancelAnimationFrame(auto); auto = 0; };
+  const cancelOpen = () => { stopAuto(); clearTimeout(openTimer); };
+  const soft = p => { const r = .16, k = 1 / (1 - r); return p < r ? k * p * p / (2 * r) : p > 1 - r ? 1 - k * (1 - p) ** 2 / (2 * r) : k * (p - r / 2); }; // steady, with soft ends: the timeline has its own easing
+  function travel(y, ms, done, ease = soft) {
+    cancelOpen(); const from = scrollY, t0 = performance.now(); let expected = from;
+    (function run() {
+      if (Math.abs(scrollY - expected) > 3) return stopAuto(); // someone else moved the page
+      const p = clamp((performance.now() - t0) / ms);
+      scrollTo({ top: lerp(from, y, ease(p)), behavior: 'instant' }); expected = scrollY; wake();
+      auto = p < 1 ? requestAnimationFrame(run) : 0;
+      if (!auto && done) done();
+    })();
+  }
+  openHand = tapped => {
+    const focus = tapped && jewels.includes(document.activeElement);
+    travel(T.stop * U, 3300 * Math.max(.3, 1 - scrollY / (T.stop * U)), () => focus && cards[BD].back.focus({ preventScroll: true }));
+  };
+  const spot = el => () => el.getBoundingClientRect().top + scrollY;
+  const places = { top: () => 0, games: () => T.stop * U, playtest: spot(playtest), contact: spot($('#contact')) };
+  $$('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    if (newTab(e)) return; e.preventDefault(); const n = a.dataset.goto; if (picked >= 0) pick(-1, false);
+    if (n === 'games' && scrollY < T.stop * U) openHand(); else travel(places[n](), 1500, () => n === 'playtest' && $('.mega').focus({ preventScroll: true }), io);
+  }));
+  ['wheel', 'touchmove'].forEach(n => addEventListener(n, cancelOpen, { passive: true }));
+  ['touchstart', 'mousedown'].forEach(n => addEventListener(n, () => auto && stopAuto(), { passive: true }));
+  addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Tab', 'Escape'].includes(e.key) || (e.key === ' ' && auto)) cancelOpen(); });
+  // keyboard focus brings its own scene with it
+  const jump = y => { scrollTo({ top: y, behavior: 'instant' }); cur = lastT = target(); wake(); };
+  hero.addEventListener('focusin', () => { if (cur > .3) jump(0); });
+  [table, hand].forEach(el => el.addEventListener('focusin', () => { if (cur < T.hand || scrollY > T.end * U + 60) { jump(T.stop * U); live = true; } }));
+
+  $('#skip').addEventListener('click', e => { e.preventDefault(); jump(T.stop * U); cards[BD].back.focus({ preventScroll: true }); });
+  // arriving by address: /#games, /#playtest, /#contact go straight there, /#help opens the panel
+  function arrive() {
+    const n = location.hash.slice(1); if (n === 'help') return openHelp(null);
+    if (!Object.hasOwn(places, n)) return;
+    if (!help.hidden) { helpFrom = null; help.hidden = true; lock(false); } if (!about.hidden) return;
+    if (picked >= 0) pick(-1, false); cancelOpen(); jump(places[n]());
+  }
+  addEventListener('hashchange', arrive);
+  addEventListener('pageshow', e => { if (e.persisted) wake(); });
+
+  /* ---------- pointer: tilt, hover, drag, flick ---------- */
+  const local = e => { const b = stage.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top, mouse: e.pointerType === 'mouse' }; };
+  addEventListener('pointermove', e => FX.point({ x: e.clientX, y: e.clientY }), { passive: true });
+  addEventListener('pointerup', e => e.pointerType !== 'mouse' && FX.point(null));
+  addEventListener('pointercancel', () => FX.point(null));
+  stage.addEventListener('pointermove', e => {
+    if (!live) return;
+    ptr = local(e);
+    if (drag) {
+      const dx = e.clientX - drag.x;
+      if (!drag.on && Math.abs(dx) > 7) { drag.on = moved = true; hover = -1; try { stage.setPointerCapture(e.pointerId); } catch (_) { } }
+      if (drag.on) {
+        const now = performance.now(), dv = (e.clientX - drag.lx) / Math.max(8, now - drag.t);
+        drag.v = drag.v * .6 + dv * .4; drag.lx = e.clientX; drag.t = now; drag.top = Math.abs(drag.v) > Math.abs(drag.top) ? drag.v : drag.top;
+        const p = drag.pos - dx / G.unit; pos = p < 0 ? p * .35 : p > N - 1 ? N - 1 + (p - N + 1) * .35 : p;
+      }
+    } else if (ptr.mouse && picked < 0) { const el = e.target.closest('.card'); hover = el ? cards.findIndex(c => c.el === el) : -1; }
+    wake();
+  });
+  stage.addEventListener('pointerdown', e => {
+    moved = false; if (!live || e.button) return;
+    if (picked >= 0) { ptr = local(e); return wake(); }
+    if (e.target.closest('.bar')) return;
+    ptr = local(e); const el = e.target.closest('.card');
+    drag = { x: e.clientX, lx: e.clientX, t: performance.now(), pos, v: 0, top: 0, on: false, card: el ? cards.findIndex(c => c.el === el) : -1 }; wake();
+  });
+  const endDrag = e => {
+    if (drag && drag.on) {
+      const hard = wide.matches ? 2 : 1.3;
+      if (e.type === 'pointerup' && Math.abs(drag.top) > hard && drag.v * drag.top > 0 && Math.abs(drag.v) > hard * .4) spin(drag.card < 0 ? BD : drag.card, Math.sign(drag.top)); // egg: a hard flick spins the card
+      else pos = clamp(Math.round(pos - drag.v * .55), 0, N - 1);
+    }
+    drag = null; if (e.pointerType !== 'mouse') ptr = null; wake(); setTimeout(() => { moved = false; }, 0);
+  };
+  stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('pointerleave', () => { if (drag) return; ptr = null; hover = -1; wake(); });
+
+  /* ---------- easter eggs ---------- */
+  const EGGS = new Set(), found = $('#found'); let foundTimer = 0;
+  function egg(name) {
+    if (EGGS.has(name)) return; EGGS.add(name);
+    found.textContent = `Secret ${EGGS.size} of 4`; found.classList.add('on'); clearTimeout(foundTimer);
+    foundTimer = setTimeout(() => { found.classList.remove('on'); setTimeout(() => { if (!found.classList.contains('on')) found.textContent = ''; }, 400); }, 2200);
+  }
+  // 1. tap the empty table: a pinball drops and bounces off the headline and the cards
+  let down = 0; stage.addEventListener('pointerdown', () => { down = scrollY; });
+  stage.addEventListener('click', e => {
+    if (!live || moved || picked >= 0 || bow || Math.abs(scrollY - down) > 8 || e.target.closest('.card,.bar,button,a')) return;
+    FX.ball(e.clientX, e.clientY); egg('ball');
+  });
+  // 2. flick a card hard: it spins
+  function spin(i, dir) {
+    const c = cards[i]; pos = BD; c.spin = dir * .01; c.spinTo = dir * 720; c.v.y -= 420;
+    FX.burst(G.W / 2 + c.p.x, c.p.y, 22, { wide: G.cw * c.p.s, up: 80 }); egg('spin');
+  }
+  // 3. tap the small crown five times: it rains crowns. 4. hold it, or type its name: the hand bows and the dust makes a crown
+  const logo = $('#logo'); let taps = 0, tapTimer = 0, hold = 0, held = false;
+  logo.addEventListener('click', () => {
+    if (held) { held = false; return; }
+    taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1400); crownHop(.5 + taps * .22);
+    const r = $('svg', logo).getBoundingClientRect(); FX.burst(r.x + r.width / 2, r.y + 4, 3 + taps * 2, { up: 60 });
+    if (taps === 5) { taps = 0; FX.rain(); egg('rain'); }
+  });
+  logo.addEventListener('pointerdown', () => { held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; royal(); }, 800); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => logo.addEventListener(n, () => clearTimeout(hold)));
+  logo.addEventListener('contextmenu', e => e.preventDefault());
+  let bowTimer = 0;
+  function royal() {
+    if (!live || picked >= 0 || bow || scrollY > T.end * U + G.H * .3) return;
+    bow = 1; ptr = null; hover = -1; FX.clear(); FX.gather(); crownHop(1.4); wake();
+    clearTimeout(bowTimer); bowTimer = setTimeout(() => { bow = 0; egg('royal'); wake(); }, 2650);
+  }
+  let typed = '';
+  addEventListener('keydown', e => {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || !about.hidden || !help.hidden || e.target.closest('input,textarea,select')) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5); if (typed === 'crown') { typed = ''; if (cur < .1) jewels.forEach((_, k) => setTimeout(() => hop(k), k * 90)); else royal(); }
+  });
+
+  /* ---------- a small hop now and then until the first tap ---------- */
+  function idle(k = 0) {
+    if (touched) return;
+    if (atTop() && !document.hidden && !jewels.some(b => b.matches(':hover'))) hop([1, 0, 2][k % 3], .6);
+    setTimeout(() => idle(k + 1), 2400);
+  }
+
+  /* ---------- start ---------- */
+  const rises = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); rises.unobserve(e.target);
+    $$('circle', e.target).forEach((c, k) => c.animate([{ transform: 'none', easing: UP }, { transform: 'translateY(-95%)', offset: .4, easing: DOWN }, { transform: 'translateY(8%)', offset: .75 }, { transform: 'none' }], { duration: 520, delay: 480 + k * 80 }));
+  }), { threshold: .15 });
+  $$('[data-rise]').forEach(el => rises.observe(el));
+
+  measure(); draw(0); cards.forEach((c, i) => { flight(c, i, 0); Object.assign(c.p, c.t); drawCard(c, i); });
+  wide.addEventListener('change', () => { build(); layout(); loadLight(); });
+  Promise.race([Promise.all([...[500, 700, 800].map(w => document.fonts.load(w + ' 20px Archivo')), ]), wait(1500)]).then(() => {
+    layout();
+    addEventListener('scroll', () => {
+      if (picked >= 0 && about.hidden && help.hidden && Math.abs(scrollY - pickedAt) > 30) { if (performance.now() - pickedOn < 300) pickedAt = scrollY; else pick(-1, false); } // focus may still be bringing the card into view
+      wake();
+    }, { passive: true });
+    let sized = 0; addEventListener('resize', () => { const a = G.cw, b = G.ch; layout(); if (G.cw !== a || G.ch !== b) { clearTimeout(sized); sized = setTimeout(loadLight, 250); } });
+    arrive();
+    // the browser does its own scrolling to the address once everything is loaded: put it right again
+    let steered = false; const mine = () => { steered = true; }; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(n => addEventListener(n, mine, { once: true, passive: true }));
+    if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(() => { if (!steered && help.hidden) arrive(); }, 60), { once: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      hero.classList.add('in');
+      setTimeout(() => hero.classList.add('ready'), 1700); setTimeout(idle, 2150); setTimeout(loadLight, 900);
+      setTimeout(loadJewels, 1200); setTimeout(() => { loadShots(); $$('img', shots).forEach(i => i.decode().catch(() => { })); }, 2500);
+    }));
+  });
+  }
+})();

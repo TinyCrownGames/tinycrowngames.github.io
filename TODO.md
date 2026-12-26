@@ -4,6 +4,34 @@ Branch `claude/keen-sagan-l9eh1d`, made from `feature/site-redesign` (f85673d). 
 
 GitHub Pages serves every file in the repo, so once merged `LOG.md`, `NOTES.md`, `TODO.md` and `README.md` are public at `/LOG.md`, `/NOTES.md` and so on.
 
+## HANDOVER 2026-12-26: read this first
+
+Branch `site/crown-deck` is the real-site build of the approved Crown Deck design. It is unfinished. `main` is the live site: no PR and no merge without the owner's separate yes.
+
+Run it: `python3 -m http.server 8000` in the repo root, open http://localhost:8000/. On a real phone on the same Wi-Fi: open http://<computer's local IP>:8000/ (this is how to check speed; the card lighting has only ever run in a software renderer).
+
+Left to do on the home page (`index.html`, `assets/home.css`, `assets/home.js`, `assets/light.js`), none of it verified yet:
+- Walk the scroll-only path and the tap path (three jewels) to the hand and the playtest ending, at 360x640, 390x844, 768x1024, 1280x800, 1440x900.
+- Card open, full game view with the four screenshots, close. Captions: red/blue castle = The Keep, green with ship = The Crossing, purple/gold peaks = Dawnpeak, also mid-transition.
+- `/#help` must open Help and `/#games` must land on the hand (the other pages link to both).
+- Help: quick answers only from facts on the site; "Report a problem" builds a prefilled mailto, sends nothing, stores nothing.
+- The four Easter eggs: tap empty black space (pinball), flick a card hard (spin), tap the header crown five times (crown rain), hold the header crown or type crown (dust crown). None may cover the playtest button.
+- Links are root-correct for GitHub Pages: playtest -> /games/ball-drop/#test, game page, both privacy pages, email. Discord and Google Play stay "Coming soon" through `assets/links.js` (values empty).
+- Fallbacks: JavaScript off (complete readable page), WebGL off or context lost (flat cards), slow device (smaller, then flat), prefers-reduced-motion.
+- Cheap fixes asked for, status unknown: grey flash when a card is edge-on in a fast spin; flat look as cards leave the crown; brief black panel when the full game view opens.
+- Head: title, description, canonical, Open Graph, favicons, theme-color in the new palette.
+- Then run `shoot.mjs` and `linkcheck.mjs` (see "Tools"). linkcheck currently reports one false flag: `assets/home.js` contains the SVG namespace string http://www.w3.org/2000/svg, which is not a request.
+- Update `README.md` (it still describes the navy site) and `sitemap.xml` lastmod.
+
+Open decisions (do not settle; keep easy to swap):
+- Which art style the store release ships. The four screenshots are Blazon editor renders; they should not go live before this is decided. The feature graphic and store icon are still sky blue.
+- The game's final name.
+- Favicon, apple-touch-icon and share images are still navy and gold.
+- The header crown is the prototype's rounded shape, not `assets/brand/crown.svg`.
+- Everything under "Waiting on the owner" below, and the privacy CHECK list in NOTES.md section 4, still stands.
+
+Tools: `git fetch origin design/motion-prototypes`, then `git show origin/design/motion-prototypes:tools/README.md`. Check that branch out in a second folder (git worktree) to run them against this one.
+
 ## In progress
 Nothing.
 
