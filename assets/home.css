@@ -131,6 +131,7 @@ h1 .mask{padding:.03em .04em;margin:0 -.04em}
 @media(min-width:900px){.index{width:76px;height:66px}.index svg{width:46px;height:34.5px}}
 .more{opacity:0;transition:opacity .3s}
 .bd.up .more{opacity:1;transition:opacity .45s .12s}
+.bd.up .tilt{pointer-events:none}.bd.up .face{pointer-events:auto} /* only the face takes clicks: the back and wrappers lie flat against it in 3D and stole some from the buttons */
 .btn{display:flex;align-items:center;justify-content:center;height:50px;padding:0 22px;border-radius:25px;font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap;background:var(--o);color:var(--k);transition:transform .35s var(--out),background-color .35s,color .35s}
 .btn.ghost{background:transparent;color:var(--o);box-shadow:inset 0 0 0 2px var(--o)}
 .more .btn.ghost{width:100%;margin-top:8px}
