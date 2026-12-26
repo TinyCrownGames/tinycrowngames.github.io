@@ -1,13 +1,84 @@
 (() => {
   const root = document.documentElement;
-  if (!root.classList.contains('motion')) return;
+  const MOTION = root.classList.contains('motion');
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const track = $('#track'), stage = $('#stage'), hero = $('.hero'), game = $('.game'), slot = $('.slot'), test = $('.test');
   const mark = $('#mark'), w1 = $('.w1'), w2 = $('.w2'), meta = $('.hero-meta'), shade = $('.shade');
-  const s1 = $('.s1'), s2 = $('.s2'), s3 = $('.s3'), s1img = $('.s1 .screen'), swaps = $$('.swap'), cap = $('.s1 figcaption');
+  const s1 = $('.s1'), s2 = $('.s2'), s3 = $('.s3'), s1img = $('.s1 .screen'), swaps = $$('.swap'), lits = $$('.lit'), gameText = $('.game-text');
   const soon = $('.slot-crown'), soonH = $('#soon'), slotLine = $('.slot-line');
+
+  /* ---------- jewels: tap all three and the crown opens ---------- */
+  const jewels = $$('.jewel'), pill = $('#pill'), pillText = $('#pill span');
+  let touched = false, openTimer = 0, openGame, atTop = () => true;
+  const lit = () => jewels.filter(b => b.getAttribute('aria-pressed') === 'true').length;
+  const UP = 'cubic-bezier(.1,.7,.3,1)', DOWN = 'cubic-bezier(.6,0,.9,.5)';
+  // one character each: the left leans out, the middle leaps, the right rolls over
+  const HOPS = [
+    [['-30%,-70%', '-16deg'], ['-8%,-16%', '6deg']],
+    [['0,-100%', '0deg'], ['0,-28%', '0deg']],
+    [['14%,-80%', '200deg'], ['0,-18%', '360deg']]
+  ];
+  function hop(i, size = 1) {
+    if (!MOTION) return;
+    const el = jewels[i].firstElementChild;
+    el.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel());
+    if (i === 1) { // the middle jewel knocks the prompt upwards instead of hiding behind it
+      const up = Math.max(0, el.offsetHeight * ((size < 1 ? .62 : 1) + (jewels[1].matches(':hover') ? .3 : 0)) - (jewels[1].offsetTop - jewels[1].offsetHeight / 2 + el.offsetTop - pill.offsetTop - pill.offsetHeight - 10) + 5);
+      pill.animate([{ transform: 'none' }, { transform: 'none', offset: .1, easing: UP }, { transform: `translateY(${-up}px)`, offset: size < 1 ? .36 : .4, easing: DOWN }, { transform: 'translateY(2px)', offset: .68, easing: 'ease-out' }, { transform: 'none' }], { duration: size < 1 ? 680 : 760 });
+    }
+    if (size < 1) return el.animate([
+      { transform: 'none', easing: UP },
+      { transform: 'translateY(-62%) scale(.96,1.05)', offset: .36, easing: DOWN },
+      { transform: 'translateY(3%) scale(1.1,.88)', offset: .66, easing: UP },
+      { transform: 'translateY(-12%)', offset: .82, easing: DOWN },
+      { transform: 'none' }
+    ], { duration: 680 });
+    const [a, b] = HOPS[i], end = i === 2 ? 'rotate(360deg)' : 'rotate(0deg)';
+    el.animate([
+      { transform: 'rotate(0deg)', easing: 'ease-out' },
+      { transform: 'translateY(8%) rotate(0deg) scale(1.16,.82)', offset: .1, easing: UP },
+      { transform: `translate(${a[0]}) rotate(${a[1]}) scale(.94,1.07)`, offset: .4, easing: DOWN },
+      { transform: `translateY(4%) ${end} scale(1.14,.86)`, offset: .66, easing: UP },
+      { transform: `translate(${b[0]}) rotate(${b[1]})`, offset: .81, easing: DOWN },
+      { transform: end }
+    ], { duration: 760 });
+  }
+  function say(text) {
+    if (pillText.textContent === text) return;
+    pillText.textContent = text;
+    if (MOTION) pill.animate([{ scale: .8 }, { scale: 1 }], { duration: 350, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  }
+  function resetJewels() {
+    clearTimeout(openTimer);
+    jewels.forEach(b => b.setAttribute('aria-pressed', 'false'));
+    say('Tap the jewels');
+  }
+  jewels.forEach((b, i) => b.addEventListener('click', () => {
+    touched = true;
+    b.setAttribute('aria-pressed', 'true');
+    hop(i);
+    const n = lit();
+    say(n + ' of 3');
+    if (n < 3) return;
+    clearTimeout(openTimer);
+    if (!MOTION) return openGame();
+    openTimer = setTimeout(() => {
+      jewels.forEach((_, k) => setTimeout(() => atTop() && hop(k, .6), k * 80));
+      openTimer = setTimeout(() => atTop() && openGame(), 860);
+    }, 620);
+  }));
+  pill.addEventListener('click', () => jewels.forEach((b, k) => b.getAttribute('aria-pressed') === 'true' || setTimeout(() => hop(k, .6), k * 80)));
+
+  if (!MOTION) {
+    openGame = () => {
+      $('.game').scrollIntoView({ behavior: 'instant' });
+      $('#bd').focus({ preventScroll: true });
+      resetJewels();
+    };
+    return;
+  }
 
   /* ---------- timeline, in screens of scroll ---------- */
   const T = {
@@ -73,6 +144,7 @@
       slot: { s: slotS, x: W / 2, y: slotY },
       frame: f, flank: [pos(s2), pos(s3)]
     };
+    lits.forEach(el => el.style.width = el.style.height = 7 * L.logo.s + 'px');
     soonH.style.fontSize = slotS * 5.7 + 'px';
     slotLine.style.top = slotY + slotS * 17 + H * .055 + 'px';
   }
@@ -90,6 +162,7 @@
     /* hero */
     const g = io(seg(t, T.grow));
     const heroOn = t < T.open[1];
+    if (t > T.open[1] && lit() === 3) resetJewels(); // ready to play again on the way back
     set(hero, !heroOn);
     mark.style.visibility = t > .002 ? 'hidden' : '';
     if (heroOn) {
@@ -97,6 +170,8 @@
       w1.style.transform = `translate3d(${-away * W * 1.05}px,0,0)`;
       w2.style.transform = `translate3d(${away * W * 1.05}px,0,0)`;
       meta.style.transition = t > .002 ? 'none' : ''; // scroll drives it now, not the intro fade
+      pill.style.opacity = 1 - seg(t, [.002, .09]);
+      pill.style.pointerEvents = t > .002 ? 'none' : '';
       meta.style.opacity = t > .002 ? 1 - seg(t, [.02, .2]) : '';
     }
 
@@ -114,7 +189,7 @@
       } else if (t > T.close[0]) {
         const e = io(seg(t, T.close)), s = geo(full, tiny.s, e), k = (s - tiny.s) / (full - tiny.s);
         c = { s, x: W / 2, y: lerp(tiny.y, fullY, k) };
-        shadeO = seg(e, [.5, .8]);
+        shadeO = seg(e, [.6, .86]);
       }
       shade.style.opacity = shadeO;
       if (c) clip(game, c.s, c.x, c.y, FULLJ); else game.style.clipPath = 'none';
@@ -138,6 +213,11 @@
           const h = w * 16 / 9;
           y = clamp(y, bot + h * .015 - h / 2, top - h * .015 + h / 2);
         }
+      } else if (c) {
+        // closing: the screenshot moves back to the middle and fills the crown again
+        const e = io(seg(t, [T.close[0], lerp(T.close[0], T.close[1], .5)]));
+        const fw = c.s * 50;
+        w = geo(frame.w, fw, e); x = lerp(frame.cx, c.x, e); y = lerp(frame.cy, c.y + fw * 16 / 9 * AIM, e);
       } else {
         const e = io(seg(t, T.settle));
         w = geo(covW, frame.w, e);
@@ -145,23 +225,29 @@
         x = lerp(frame.cx, W / 2, k); y = lerp(frame.cy, covY, k);
       }
       const z = w / frame.w;
+      const gone = 1 - seg(t, [T.close[0] - .12, T.close[0] + .1]);
+      gameText.style.opacity = gone;
+      // jewels that were tapped keep their little picture while the window grows
+      lits.forEach((el, i) => {
+        const o = c && t < T.open[0] && jewels[i].getAttribute('aria-pressed') === 'true' ? 1 - seg(t, [.25, .7]) : 0;
+        el.style.opacity = o;
+        if (o) el.style.transform = `translate(${c.x + (JEWELS[i][0] - 3.5 - CX) * c.s}px,${c.y + (JEWELS[i][1] - 3.5 - CY) * c.s}px) scale(${c.s / logo.s})`;
+      });
       // square corners while it fills the screen, rounded once it is a phone
       s1img.style.borderRadius = t < T.settle[1] ? 27 * io(seg(t, [T.settle[0] + .08, T.settle[1] - .15])) + 'px' : '';
       // scale about the figure centre, corrected so the screen itself lands on x, y
       const fig = L.fig;
       const ox = frame.cx - fig.cx, oy = frame.cy - fig.cy;
-      s1.style.transform = z < 1.001 && t > T.settle[1] ? '' : `translate(${x - fig.cx - ox * z}px,${y - fig.cy - oy * z}px) scale(${z})`;
+      s1.style.transform = !c && t > T.settle[1] ? '' : `translate(${x - fig.cx - ox * z}px,${y - fig.cy - oy * z}px) scale(${z})`;
 
       if (L.wide) [s2, s3].forEach((el, i) => {
         const e = out(seg(t, [T.settle[0] + .32 + i * .1, T.settle[1] + .12 + i * .1]));
         el.style.transform = e === 1 ? '' : `translateX(${(L.frame.cx - L.flank[i].cx) * (1 - e)}px) scale(${lerp(.86, 1, e)})`;
-        el.style.opacity = t > T.settle[0] + .2 ? 1 : 0;
+        el.style.opacity = t > T.settle[0] + .2 ? 1 - seg(t, [T.close[0], T.close[0] + .2]) : 0;
       });
       else {
         const n = t > 3.05 ? 2 : t > 2.75 ? 1 : 0;
-        swaps.forEach((el, i) => set(el, n > i, 'on'));
-        const name = ['The Keep', 'The Crossing', 'Dawnpeak'][n];
-        if (cap.textContent !== name) cap.textContent = name;
+        swaps.forEach((el, i) => set(el, n > i % 2, 'on'));
       }
       const show = t > 2.12;
       if (show !== game.classList.contains('in')) {
@@ -249,7 +335,7 @@
   function layout() { measure(); L.fig = pos(s1); cur = target(); draw(cur); }
 
   /* ---------- links inside the page and keyboard focus ---------- */
-  const go = (name, smooth = true) => scrollTo({ top: STOPS[name] * U, behavior: smooth ? 'smooth' : 'instant' });
+  const go = (name, smooth = true) => { cancelOpen(); scrollTo({ top: STOPS[name] * U, behavior: smooth ? 'smooth' : 'instant' }); };
   $$('[data-goto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.goto); }));
   // the layers are hidden while out of view, so Tab moves on through the page with these
   addEventListener('keydown', e => {
@@ -267,17 +353,40 @@
     }
   });
 
-  /* ---------- jewels ---------- */
-  $$('.jewel').forEach(b => b.addEventListener('click', () => {
-    b.firstElementChild.animate([
-      { transform: 'none', easing: 'cubic-bezier(.3,0,.6,1)' },
-      { transform: 'translateY(8%) scale(1.14,.84)', offset: .12, easing: 'cubic-bezier(.1,.7,.3,1)' },
-      { transform: 'translateY(-92%) scale(.94,1.07)', offset: .4, easing: 'cubic-bezier(.6,0,.9,.5)' },
-      { transform: 'translateY(4%) scale(1.13,.86)', offset: .66, easing: 'cubic-bezier(.1,.7,.3,1)' },
-      { transform: 'translateY(-20%) scale(.98,1.03)', offset: .81, easing: 'cubic-bezier(.6,0,.9,.5)' },
-      { transform: 'none' }
-    ], { duration: 720 });
-  }));
+  /* ---------- the crown opens by itself; any input from the visitor stops it ---------- */
+  let auto = 0;
+  const stopAuto = () => { cancelAnimationFrame(auto); auto = 0; };
+  const cancelOpen = () => { stopAuto(); clearTimeout(openTimer); };
+  atTop = () => scrollY < U * .02;
+  openGame = () => {
+    // logo to window, a breath, then on to the game
+    const legs = [[0, 1.02, 1150], [1.02, STOPS.game, 1900]], t0 = performance.now();
+    const moveFocus = jewels.includes(document.activeElement);
+    let expected = scrollY;
+    (function run() {
+      if (Math.abs(scrollY - expected) > 3) return stopAuto(); // someone else moved the page
+      let e = performance.now() - t0, i = 0;
+      while (i < legs.length - 1 && e > legs[i][2]) e -= legs[i++][2];
+      const [a, b, ms] = legs[i], p = clamp(e / ms);
+      scrollTo({ top: lerp(a, b, io(p)) * U, behavior: 'instant' });
+      expected = scrollY;
+      wake();
+      auto = p < 1 || i < legs.length - 1 ? requestAnimationFrame(run) : 0;
+      if (!auto && moveFocus) $('#bd').focus({ preventScroll: true }); // the jewels are gone, so carry the keyboard along
+    })();
+  };
+  ['wheel', 'touchmove'].forEach(n => addEventListener(n, cancelOpen, { passive: true }));
+  ['touchstart', 'mousedown'].forEach(n => addEventListener(n, () => auto && stopAuto(), { passive: true }));
+  addEventListener('keydown', e => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Tab', 'Escape'].includes(e.key) || (e.key === ' ' && auto)) cancelOpen();
+  });
+
+  /* ---------- a small hop now and then until the first tap ---------- */
+  function idle(k = 0) {
+    if (touched) return;
+    if (atTop() && !document.hidden && !jewels.some(b => b.matches(':hover'))) hop([1, 0, 2][k % 3], .6);
+    setTimeout(() => idle(k + 1), 2400);
+  }
 
   /* ---------- start ---------- */
   $$('.btns,.test-line,.big,.test footer').forEach(el => el.classList.add('rise'));
@@ -295,6 +404,10 @@
       addEventListener('resize', layout);
       const id = { '#games': 'game', '#playtest': 'test' }[location.hash];
       if (id) { go(id, false); cur = target(); draw(cur); }
-      requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('in')));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        hero.classList.add('in');
+        setTimeout(() => hero.classList.add('ready'), 1700);
+        setTimeout(idle, 2150);
+      }));
     });
 })();

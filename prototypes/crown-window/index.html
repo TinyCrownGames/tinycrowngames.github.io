@@ -11,7 +11,7 @@
 <link rel="preload" href="../../assets/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../games/ball-drop/img/shot-1.webp" as="image">
 <link rel="stylesheet" href="style.css">
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
+<script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
 </head>
 <body>
 
@@ -36,10 +36,11 @@
     </header>
 
     <div class="mark" id="mark">
+      <p class="pill" id="pill" aria-live="polite"><span>Tap the jewels</span></p>
       <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/></svg>
-      <button class="jewel j1" type="button" aria-label="Bounce the left jewel"><i></i></button>
-      <button class="jewel j2" type="button" aria-label="Bounce the middle jewel"><i></i></button>
-      <button class="jewel j3" type="button" aria-label="Bounce the right jewel"><i></i></button>
+      <button class="jewel j1" type="button" aria-pressed="false" aria-label="Left jewel, 1 of 3"><i></i></button>
+      <button class="jewel j2" type="button" aria-pressed="false" aria-label="Middle jewel, 2 of 3"><i></i></button>
+      <button class="jewel j3" type="button" aria-pressed="false" aria-label="Right jewel, 3 of 3"><i></i></button>
     </div>
 
     <div class="hero-foot">
@@ -65,7 +66,7 @@
     </header>
 
     <div class="game-text">
-      <h2 id="bd" aria-label="Ball Drop"><span class="mask"><span class="line scr" aria-hidden="true">Ball</span></span> <span class="mask"><span class="line scr" aria-hidden="true">Drop</span></span></h2>
+      <h2 id="bd" tabindex="-1" aria-label="Ball Drop"><span class="mask"><span class="line scr" aria-hidden="true">Ball</span></span> <span class="mask"><span class="line scr" aria-hidden="true">Drop</span></span></h2>
       <p class="lead"><span class="mask"><span class="line">Pinball with 75 levels in 3 worlds.</span></span> <span class="mask"><span class="line">Coming to Google Play for Android.</span></span></p>
       <div class="btns">
         <a class="btn roll" href="../../games/ball-drop/#test"><span data-t="Join the playtest">Join the playtest</span></a>
@@ -77,9 +78,10 @@
       <figure class="shot s1">
         <div class="phone"><div class="screen">
           <img src="../../games/ball-drop/img/shot-1.webp" width="720" height="1280" alt="A level in The Keep: the orange ball in a blue drum on a red field.">
-          <img class="swap" src="../../games/ball-drop/img/shot-2.webp" width="720" height="1280" alt="">
-          <img class="swap" src="../../games/ball-drop/img/shot-4.webp" width="720" height="1280" alt="">
+          <img class="swap" src="../../games/ball-drop/img/shot-2.webp" width="720" height="1280" alt="A boss level in The Crossing, on a green field above the sea.">
+          <img class="swap" src="../../games/ball-drop/img/shot-4.webp" width="720" height="1280" alt="A level in Dawnpeak, on a purple field above mountain peaks.">
         </div></div>
+        <div class="caps" aria-hidden="true"><span>The Keep</span><span class="swap">The Crossing</span><span class="swap">Dawnpeak</span></div>
         <figcaption>The Keep</figcaption>
       </figure>
       <figure class="shot s2">
@@ -92,6 +94,7 @@
       </figure>
     </div>
     <div class="shade" aria-hidden="true"></div>
+    <i class="lit l1" aria-hidden="true"></i><i class="lit l2" aria-hidden="true"></i><i class="lit l3" aria-hidden="true"></i>
   </section>
 
   <!-- 3. Next slot (z-index puts it under the game layer, so the closing crown reveals it) -->
