@@ -757,7 +757,7 @@ const GAME = {
   // arriving by address: /#games, /#playtest, /#contact go straight there, /#help opens the panel
   function arrive() {
     const n = location.hash.slice(1); if (n === 'help') return openHelp(null);
-    if (!Object.hasOwn(places, n)) return;
+    if (!Object.hasOwn(places, n)) return closeHelp(); // Back from /#help closes the panel
     if (!help.hidden) { helpFrom = null; help.hidden = true; lock(false); } if (!about.hidden) return;
     if (picked >= 0) pick(-1, false); cancelOpen(); jump(places[n]());
   }
