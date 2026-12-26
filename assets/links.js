@@ -6,7 +6,7 @@
 var TINY_CROWN_LINKS = {
   discord: "",          // e.g. "https://discord.gg/yourcode"
   ballDropPlay: "",     // e.g. "https://play.google.com/store/apps/details?id=com.tinycrown.balldrop"
-  contactForm: ""       // the Tiny Crown form on formspree.io, e.g. "https://formspree.io/f/abcdefgh". While empty, forms say sending is not switched on
+  contactForm: "https://formspree.io/f/xoewynlv" // the Tiny Crown form on formspree.io. While empty, forms say sending is not switched on
 };
 
 /* Turns each <span data-link="name" data-label="..." data-class="..."> into a link once its address is set.
