@@ -13,7 +13,7 @@ Run it: `python -m http.server 8000` in the repo root, open http://localhost:800
 Left to do:
 - Owner: check speed on a real phone and on the PC that dropped to 6 to 16 fps. The page now fits itself to the device (`data-tier` on `<html>`: 0 pre-drawn light, 1 middle, 2 full).
 - Discord: the server is not open yet. When the owner approves a public invite that never expires, put it in `assets/links.js` and turn the "coming soon" line in the sign-up box (`games/ball-drop/index.html#test`) into a "Join our Discord" button. Open question: does Discord sign-up sit beside email sign-up (suggested) or replace it? Planned there: a #join-the-test channel, a Google Group, then the Google Play opt-in link.
-- BEFORE MERGING: send one real message from each of the three forms and check that it arrives (the Formspree address is set in `assets/links.js`). In Formspree, restrict the project to `tinycrowngames.github.io`. The free plan takes 50 messages a month; more are kept there but not emailed.
+- BEFORE MERGING: the contact page has been tested with a real message; send one from the problem report and one from the playtest sign-up too, and check that they arrive (the Formspree address is set in `assets/links.js`). In Formspree, restrict the project to `tinycrowngames.github.io`. The free plan takes 50 messages a month; more are kept there but not emailed.
 - Owner, account security: turn on two-factor sign-in for GitHub and the support Gmail. Worth having too: a rule on `main` against force pushes and deletion, and secret scanning with push protection.
 - Test in real Safari, on real phones and with a screen reader. The scripted walk passed in Chrome, Edge, Firefox and WebKit.
 
