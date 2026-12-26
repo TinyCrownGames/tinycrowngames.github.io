@@ -186,7 +186,7 @@ html:not(.js) .fresh{padding:44px var(--pad) 28px}
 .contact{color:var(--w);padding:8px 0 12px}
 .contact h2{color:var(--o);font-size:26px;letter-spacing:-.035em;margin-bottom:10px}
 .contact ul{list-style:none;border-top:2px solid var(--o)}
-.contact li{display:grid;grid-template-columns:104px 1fr;align-items:center;min-height:50px;border-bottom:1px solid rgba(221,214,200,.22)}
+.contact li{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;min-height:50px;border-bottom:1px solid rgba(221,214,200,.22)}
 .contact li:first-child{padding-bottom:12px}
 .contact .link{overflow-wrap:anywhere;justify-self:start}
 .contact .why{grid-column:2;font-size:15px;line-height:1.35}
