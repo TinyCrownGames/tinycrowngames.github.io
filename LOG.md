@@ -1,5 +1,16 @@
 # Site log
 
+## 2026-12-26 (evening): home page finished, made fast, icons redone (branch site/crown-deck, not merged)
+
+- Speed. The owner saw freezes and 6 fps on the way down and 16 fps on the cards. Causes found: the card light was built in blocks of up to 0.4 s about a second after loading, right when people scroll; it ran even where the browser has no graphics card; the blur of the card shadows was repainted every frame. Now `home.js` starts with flat printed cards, measures frame times and steps up to the middle and full look only when there is room, and steps down when frames come late. The light is built only while the page is still, in small slices. Nothing is stored.
+- Measured in a visible Chrome window, 1920 x 945, RTX 3060 laptop, new browser profile each run. First scroll down: 95 and 98 fps before, 136 to 141 after. Cards: 158 before, 146 to 150 after, with the full look. Without a graphics card, one run each: cards 5 fps before, 56 after; first scroll 33 before, 103 after; longest frame 333 ms before, 73 after. The owner's own slow case has not been measured again yet.
+- "Move the light. Click a card." is now "Pick a card", formed out of gold dust, with a glint and a twinkle now and then (owner's request).
+- Playtest sign-up email: subject tag `[Playtest sign-up]` for a Gmail filter (owner's request). New `assets/mail.js` adds Gmail, Outlook and "Copy the email" for browsers without a mail app, on the sign-up box and in "Report a problem".
+- Favicon, apple-touch-icon and both share images in orange and black, without game art. `assets/brand/share.html` renders the share images; the game name is one value there. `README.md` rewritten for this site. `sitemap.xml` dates.
+- Fixed: black panel when the game view opens; game view buttons cut off at 360 x 640; email address breaking before its last letter; some clicks on the open card's buttons did nothing on a computer; Back from `/#help` left Help open; dead links when `home.js` fails part way; closing the game view with reduced motion threw an error.
+- Checked on the merged page in Chrome: scroll and jewel paths at 360 and 1440 (at five sizes before the merge), cards, game view and captions, four Easter eggs by touch and mouse, address links with Back and Forward, Help and the report email, all links (119 local references, 0 broken), JavaScript off, `home.js` missing or failing, reduced motion. WebGL off and lost context were checked before the last speed commits.
+- NOT checked: real phones, Firefox, Safari, screen readers, a real mail app, the Gmail and Outlook pages themselves.
+
 ## 2026-12-26: Crown Deck built as the real site (branch site/crown-deck, off claude/keen-sagan-l9eh1d 0b6f162, WORK IN PROGRESS, not merged)
 
 The owner approved the Crown Deck mix (prototype on branch `design/motion-prototypes`, folder `prototypes/crown-deck/`) and asked for it as the real site. Work was stopped part way on his instruction, to move to Claude Code on his laptop. This branch has no `prototypes/` folder, so merging it cannot publish the prototypes.
