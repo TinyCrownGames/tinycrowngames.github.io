@@ -1,8 +1,10 @@
 /* Sends the site's forms without a mail app. A form takes part with data-contact="contact", "report" or "playtest".
-   They go to Formspree, which emails them to the studio; the form's address is contactForm in links.js.
+   They go to Formspree, which emails them to the studio (contactForm in links.js) and, once discordForm is set there,
+   also to the studio's Discord bot. A message counts as sent when either one took it.
    No email address is stored in this website. */
 (function () {
   var URL_ = (window.TINY_CROWN_LINKS || {}).contactForm || "", ready = /^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(URL_);
+  var BOT = (window.TINY_CROWN_LINKS || {}).discordForm || "", bot = /^https:\/\/crownling\.tinycrownsupport\.workers\.dev\/site-form$/.test(BOT);
   var MAIL = /^[^\s@<>,;:"()\[\]\\]+@[^\s@<>,;:"()\[\]\\]+\.[^\s@<>,;:"()\[\]\\]{2,}$/;
   var TAG = { contact: "Contact", report: "Problem", playtest: "Playtest sign-up" }; // subjects start with [one of these], so Gmail can filter them
   document.querySelectorAll("form[data-contact]").forEach(function (form) {
@@ -27,7 +29,14 @@
       data.set("subject", "[" + TAG[form.getAttribute("data-contact")] + "] " + (about || "Website"));
       var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (stop) stop.abort(); }, 25000);
       busy = true; send.setAttribute("aria-disabled", "true"); send.textContent = "Sending"; say("");
+      var opts = { method: "POST", credentials: "omit", referrerPolicy: "strict-origin", signal: stop ? stop.signal : undefined }, extra = Promise.resolve(false);
+      if (bot) { // the bot refuses unknown fields, so only these go
+        var out = {}; ["form", "topic", "game", "device", "message", "email", "age"].forEach(function (k) { var v = String(data.get(k) || "").trim(); if (v) out[k] = v; });
+        extra = fetch(BOT, Object.assign({}, opts, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(out) })).then(function (r) { return r.ok; }, function () { return false; });
+      }
       fetch(URL_, { method: "POST", body: data, headers: { Accept: "application/json" }, credentials: "omit", referrerPolicy: "strict-origin", signal: stop ? stop.signal : undefined })
+        .catch(function () { return { ok: false, status: 0 }; })
+        .then(function (r) { return r.ok ? r : extra.then(function (ok) { return ok ? { ok: true } : r; }); })
         .then(function (r) {
           if (r.ok) { form.reset(); help(); say("Sent. We will reply to " + email + "."); }
           else if (r.status === 429) say("A lot of messages came in just now. Please try again later. Your text is still here.");

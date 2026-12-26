@@ -764,7 +764,8 @@ const GAME = {
       return { nx: nx * cs - ny * sn, ny: nx * sn + ny * cs, push, u: u / hw, dx, dy };
     }
     function hit(b, r, bounce, grip) {
-      const nudge = !b.crown;
+      b.left = b.right = 0;
+      const nudge = !b.crown && !b.coin; let left = 0, right = 0;
       if (b.x < r) contact(b, 1, 0, r - b.x, 0, 0, bounce, grip); else if (b.x > W - r) contact(b, -1, 0, b.x - W + r, 0, 0, bounce, grip);
       if (!live || picked >= 0) return;
       if (headline && !b.past) {
@@ -776,21 +777,65 @@ const GAME = {
       }
       const top = tableTop;
       for (const c of cards) {
-        if (!c.seen) continue;
+        if (!c.seen || b.thru) continue;
         const p = c.p, h = out2(b, r, W / 2 + p.x, top + p.y, G.cw * p.s / 2, G.ch * p.s / 2, p.r * Math.PI / 180); if (!h) continue;
         const om = c.v.r * Math.PI / 180, v = contact(b, h.nx, h.ny, h.push, clamp(c.v.x - om * h.dy, -900, 900), clamp(c.v.y + om * h.dx, -900, 900), bounce, grip);
+        if (h.nx > .6) left = c; if (h.nx < -.6) right = c;
+        if (nudge && v > 420 && b.hot <= 0) { b.hot = .5; coins(b.x, b.y - r, v > 900 ? 3 : 2); }
         if (nudge && v > 120) { const k = clamp(v / 1100, .1, 1); c.v.y -= 260 * k * h.ny; c.v.x -= 160 * k * h.nx; c.v.r += h.u * 50 * k; c.v.rx -= 130 * k; c.v.ry += h.u * 170 * k; burst(b.x - h.nx * r, b.y - h.ny * r, 2 + 7 * k, { up: 40 }); wake(); }
       }
+      b.left = left; b.right = right; if (left && left !== cards[BD]) b.side = left; if (right && right !== cards[BD]) b.side = right;
+    }
+    // caught between two cards: the ball looks around, starts to tremble, and the Ball Drop card sneezes it out.
+    // The second time goes quicker. A coin, or a ball caught a third time, just drops through
+    function wedged(b, h) {
+      b.hot -= h; b.tl = b.left ? .2 : b.tl - h; b.tr = b.right ? .2 : b.tr - h;
+      b.held = b.tl > 0 && b.tr > 0 ? b.held + h : 0; if (b.held < .25) return;
+      b.held = 0; if (b.coin || b.pops++ > 1) return void (b.thru = 1);
+      const side = [b.left, b.right].find(c => c && c !== cards[BD]) || b.side || cards[0];
+      b.gag = { t: b.pops > 1 ? .95 : 0, side, dx: b.x - W / 2 - cards[BD].p.x, dy: b.y - tableTop - cards[BD].p.y }; b.vx = b.vy = b.w = 0; b.l = Math.max(b.l, 7);
+    }
+    function sneeze(b, h) {
+      const q = b.gag, big = cards[BD], out = Math.sign(q.side.p.x) || 1; q.t += h;
+      if (!live || picked >= 0 || drag && drag.on) { b.gag = 0; return; } // the visitor comes first
+      b.x = W / 2 + big.p.x + q.dx + (q.t > 1 ? Math.sin(q.t * 85) * 1.6 * Math.min(1, (q.t - 1) * 2) : 0); b.y = tableTop + big.p.y + q.dy;
+      b.look = q.t < .25 ? [0, 0] : q.t < .65 ? [-1, 0] : q.t < 1.05 ? [1, 0] : [0, -1]; b.eyes = .9;
+      if (q.t > 1.05) { big.v.rx += 620 * h; big.v.s += .34 * h; big.v.y += 60 * h; big.v.r += Math.sin(q.t * 60) * 260 * h; } // ah... aah...
+      wake(); if (q.t < 1.95) return;
+      const top = tableTop + q.side.p.y - G.ch * q.side.p.s / 2; // ...choo
+      b.gag = 0; b.vy = -Math.sqrt(2 * G0 * (Math.max(0, b.y - top) + 130)); b.vx = -b.vy * .24 * out; b.w = 16 * out; b.look = [out, -.6]; b.eyes = 1.3;
+      b.say = { x: clamp(b.x, 70, W - 70), y: Math.max(tableTop + big.p.y - G.ch * big.p.s / 2 - 16, 40), t: 0 };
+      big.v.rx -= 420; big.v.ry -= out * 120; big.v.y -= 330; big.v.s -= .5; q.side.v.r += out * 34; q.side.v.x += out * 200; coins(b.x, b.y - 8, 5); burst(b.x, b.y, 16, { up: 260 }); wake();
     }
     function knock(a, b) { // two balls of the same weight
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, over = a.r + b.r + 3 - d; if (over <= 0) return;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, over = a.r + b.r + 3 - d; if (over <= 0 || a.gag || b.gag) return;
       const nx = d > .1 ? dx / d : 1, ny = d > .1 ? dy / d : 0, vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
       a.x -= nx * over / 2; a.y -= ny * over / 2; b.x += nx * over / 2; b.y += ny * over / 2;
       if (vn < 0) { const j = -(1 + (vn < -80 ? .75 : 0)) * vn / 2; a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny; }
     }
     let tableTop = 0;
     function solids() { tableTop = stage.getBoundingClientRect().top; const r = $('.fresh .line').getBoundingClientRect(); headline = live && r.bottom > 0 ? { l: r.left - 4, r: r.right + 4, t: r.top + r.height * .16, b: r.bottom - r.height * .2 } : null; }
-    function ball(x, y, vx = 0) { solids(); if (balls.length > 4) balls.shift(); balls.push({ x, y, vx: vx || rnd(-30, 30), vy: 0, r: small ? 12 : 15, a: 0, w: 0, l: 12 }); burst(x, y, 6); }
+    function ball(x, y, vx = 0) { solids(); const old = balls.filter(b => !b.crown && !b.coin); if (old.length > 4) balls.splice(balls.indexOf(old[0]), 1);
+      balls.push({ x, y, vx: vx || rnd(-30, 30), vy: 0, r: small ? 12 : 15, a: 0, w: 0, l: 12, ...LOOSE }); coins(x, y, 3); burst(x, y, 6); }
+    const LOOSE = { tl: 0, tr: 0, held: 0, pops: 0, hot: 0, gag: 0, eyes: 0, say: 0 };
+    function coins(x, y, n) { // gold coins jump out, turning over as they fly
+      const room = (tier ? 18 : 8) - balls.filter(b => b.coin).length;
+      for (let i = 0; i < Math.min(n, room); i++) { const r = rnd(8, 11) * (small ? .85 : 1); balls.push({ coin: 1, x: x + rnd(-8, 8), y: y - rnd(4, 14), vx: rnd(-230, 230), vy: rnd(-560, -300), r, a: rnd(-.6, .6), w: rnd(-5, 5), f: rnd(0, TAU), fs: rnd(9, 16), l: 7, ...LOOSE }); }
+      go();
+    }
+    // the ball and the coin are painted once and then only copied
+    const paint = (r, f) => { const c = document.createElement('canvas'); c.width = c.height = r * 4 + 16; const q = c.getContext('2d'); q.scale(2, 2); q.translate(r + 4, r + 4); f(q); return c; };
+    const disc = (q, r, fill) => { q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fillStyle = fill; q.fill(); };
+    const pinball = paint(16, q => {
+      disc(q, 19, '#0D0D0C'); const s = q.createRadialGradient(-5, -6, 1, 0, 0, 16); s.addColorStop(0, '#FFC48A'); s.addColorStop(.3, '#FF8A1E'); s.addColorStop(.75, '#F26A05'); s.addColorStop(1, '#A53F00'); disc(q, 15.6, s);
+      q.globalAlpha = .9; q.translate(-5.5, -7); q.rotate(-.6); q.scale(1, .6); disc(q, 3.4, '#FFF3E2');
+    });
+    const coin = paint(16, q => {
+      disc(q, 17.5, '#0D0D0C'); const s = q.createLinearGradient(-12, -14, 12, 14); s.addColorStop(0, '#FFE9A8'); s.addColorStop(.35, '#FFC63C'); s.addColorStop(.7, '#E89A0C'); s.addColorStop(1, '#FFD873'); disc(q, 15.5, s);
+      q.strokeStyle = '#9A5F00'; q.lineWidth = 1; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; q.beginPath(); q.moveTo(Math.cos(a) * 13.7, Math.sin(a) * 13.7); q.lineTo(Math.cos(a) * 15.4, Math.sin(a) * 15.4); q.stroke(); }
+      q.beginPath(); q.arc(0, 0, 12.6, 0, TAU); q.lineWidth = 1.2; q.stroke();
+      q.scale(.4, .4); q.translate(-24, -19); q.save(); q.translate(1.6, 1.8); q.fillStyle = '#FFF0C0'; q.fill(shape); q.restore(); q.fillStyle = '#8A5200'; q.fill(shape);
+    });
     function rain() {
       solids(); const n = small ? 26 : 46;
       for (let i = 0; i < n; i++) balls.push({ crown: 1, x: rnd(0, W), y: rnd(-H * .9, -30), vx: rnd(-40, 40), vy: rnd(0, 160), r: rnd(9, small ? 17 : 23), a: rnd(-.5, .5), w: rnd(-3, 3), l: 5 });
@@ -836,17 +881,29 @@ const GAME = {
       }
       g.globalAlpha = 1;
       if (balls.length) solids();
-      const steps = balls.length ? Math.max(1, Math.round(dt * (tier ? 240 : 150))) : 0, h = dt / steps, solid = balls.filter(b => !b.crown);
-      for (const b of balls) { b.y -= df; b.l -= dt; b.idle = Math.hypot(b.vx, b.vy) < 30 ? (b.idle || 0) + dt : 0; if (b.idle > 1.2) b.l = Math.min(b.l, .35); } // stuck: it goes
+      const steps = balls.length ? Math.max(1, Math.round(dt * (tier ? 240 : 150))) : 0, h = dt / steps, solid = balls.filter(b => !b.crown && !b.coin);
+      for (const b of balls) { b.y -= df; b.l -= dt; if (b.coin) { b.f += b.fs * dt; b.fs *= Math.exp(-dt * .5); }
+        if (b.eyes > 0 && !b.gag) b.eyes -= dt; if (b.say && (b.say.t += dt) > 1.1) b.say = 0;
+        if (b.gag || !b.at || Math.hypot(b.x - b.at.x, b.y - b.at.y) > 14) b.at = { x: b.x, y: b.y, t: 0 }; else if ((b.at.t += dt) > 1.6) b.thru = 1; } // hardly moved for a while, whatever holds it: let it drop
       for (let i = 0; i < steps; i++) {
-        for (const b of balls) { b.vy += (b.crown ? 900 : G0) * h; b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; hit(b, b.r * (b.crown ? .7 : 1), b.crown ? .3 : .58, b.crown ? .1 : .25); }
+        for (const b of balls) { if (b.gag) { sneeze(b, h); continue; } b.vy += (b.crown ? 900 : G0) * h; b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; hit(b, b.r * (b.crown ? .7 : 1), b.crown ? .3 : b.coin ? .46 : .58, b.crown ? .1 : .25); if (!b.crown) wedged(b, h); }
         for (let m = 0; m < solid.length; m++) for (let k = m + 1; k < solid.length; k++) knock(solid[m], solid[k]);
       }
       for (const b of balls) {
         g.save(); g.translate(b.x, b.y); g.rotate(b.a); const gone = clamp(b.l / .35); g.scale(gone, gone); // shrinks away at the end of its time
         if (b.crown) { const s = b.r * 2 / 48; g.scale(s, s); g.translate(-24, -18); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#0D0D0C'; g.stroke(shape); g.fillStyle = '#FFB21A'; g.fill(shape); }
-        else { g.fillStyle = '#0D0D0C'; dot(0, 0, b.r + 3.5); g.fillStyle = '#FFB21A'; dot(0, 0, b.r); const s = b.r * 1.25 / 48; g.scale(s, s); g.translate(-24, -19); g.fillStyle = '#0D0D0C'; g.fill(shape); }
+        else if (b.coin) { const c = Math.cos(b.f), e = b.r * 20 / 16; g.fillStyle = '#7A4700'; g.fillRect(-1.6, -b.r, 3.2, b.r * 2); g.scale(Math.max(.1, Math.abs(c)), 1); g.drawImage(coin, -e, -e, e * 2, e * 2); }
+        else { g.rotate(-b.a); const e = b.r * 20 / 16; g.drawImage(pinball, -e, -e, e * 2, e * 2); g.rotate(b.a); g.strokeStyle = '#8A3300'; g.globalAlpha = b.eyes > 0 ? 0 : .55; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, 0, b.r * .97, b.r * .34, 0, .25, Math.PI - .25); g.stroke(); g.globalAlpha = 1; } // the light stays above, the seam shows the roll
+        if (b.eyes > 0) { // awake
+          const [lx, ly] = b.look, k = b.r / 15, blink = b.gag && b.gag.t % .7 < .07 ? .12 : 1; g.rotate(-b.a);
+          for (const e of [-1, 1]) { g.fillStyle = '#0D0D0C'; g.beginPath(); g.ellipse(e * 5 * k, -2 * k, 5 * k, 6 * k * blink, 0, 0, TAU); g.fill(); g.fillStyle = '#FFF'; g.beginPath(); g.ellipse(e * 5 * k, -2 * k, 4 * k, 5 * k * blink, 0, 0, TAU); g.fill(); if (blink === 1) { g.fillStyle = '#0D0D0C'; dot((e * 5 + lx * 1.8) * k, (-2 + ly * 2) * k, 2 * k); } }
+          g.fillStyle = '#0D0D0C'; dot(lx * k, 7.5 * k, (b.gag && b.gag.t < 1.05 ? 1.3 : 2.6) * k);
+        }
         g.restore();
+      }
+      for (const b of balls) if (b.say) {
+        const t = b.say.t, k = Math.min(1, t / .16), z = k * (1 + .35 * Math.sin(k * Math.PI)); g.save(); g.translate(b.say.x, b.say.y - t * 26); g.rotate(-.09); g.scale(z, z); g.globalAlpha = clamp((1.1 - t) / .3);
+        g.font = `800 ${small ? 26 : 36}px Archivo, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#0D0D0C'; g.strokeText('Achoo!', 0, 0); g.fillStyle = '#FFB21A'; g.fillText('Achoo!', 0, 0); g.restore();
       }
       balls = balls.filter(b => b.y < H + 60 && b.l > 0);
       if (stars.length) {
