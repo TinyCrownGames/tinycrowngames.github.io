@@ -277,7 +277,7 @@ const GAME = {
     const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4;
     return (navigator.connection || {}).saveData || cores <= 2 || mem <= 2 ? 0 : cores <= 4 && mem <= 4 ? 1 : 2;
   };
-  let tier = 0, cap = hints(), probed = false, moved1 = 0, building = false;
+  let tier = 0, cap = hints(), probed = false, moved1 = 0, building = false, strikes = [0, 0, 0];
   root.dataset.tier = 0;
   const atRest = () => performance.now() - moved1 > 600 && !(drag && drag.on) && !auto && !busyAbout;
   const moving = () => performance.now() - moved1 < 250 || !!(drag && drag.on) || !!auto || busyAbout || document.hidden;
@@ -315,7 +315,9 @@ const GAME = {
     seen = late = 0;
   }
   function setTier(n, down) {
-    tier = n; if (down) cap = n;
+    // one more try: the first scroll of a visit stalls while the browser prepares each effect, even on a fast computer
+    if (down && ++strikes[tier] > 1) cap = n;
+    tier = n; if (down) setTimeout(prove, 2500);
     root.dataset.tier = n; settle = performance.now() + 500;
     FX && FX.level();
     if (!n) { root.classList.remove('lit'); setTimeout(dropLight, 500); }
