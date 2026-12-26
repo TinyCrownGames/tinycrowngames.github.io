@@ -5,20 +5,62 @@ Static studio site on GitHub Pages: a home page, one page per game, privacy page
 Current state, decisions and the release CHECK list: `NOTES.md`. Done log: `LOG.md`. What is left: `TODO.md`.
 
 ## Files
-- `index.html` home: the studio in one line, the games, follow and contact
-- `games/ball-drop/index.html` the Ball Drop page; its art is in `games/ball-drop/img/`. The page shows four screenshots (`shot-1.webp` to `shot-4.webp`, 720 x 1280) under the feature graphic; replace the files to change them
-- `games/ball-drop/privacy.html` Ball Drop privacy policy. **Keep this address**: Play Console and the game link to it.
+- `index.html` home page: the studio opening, the game cards, playtest sign-up, help, contact. It is a complete page without JavaScript
+- `assets/home.css` and `assets/home.js` styles and behaviour of the home page only. What the cards say about the game is in `GAME` at the top of `home.js`
+- `assets/light.js` the WebGL card lighting; `home.js` loads it, and the cards stay flat without it
+- `assets/style.css` styles of every other page
+- `assets/links.js` the Discord and Google Play addresses for the whole site (empty = "Coming soon")
+- `assets/fonts/` Archivo with its SIL Open Font License
+- `games/ball-drop/index.html` the game page; its art is in `games/ball-drop/img/`
+- `games/ball-drop/privacy.html` the game's privacy policy. **Keep this address**: Play Console and the game link to it.
 - `privacy.html` studio privacy page: what the website does, and a link to each game's policy
 - `404.html` served by GitHub Pages for any missing address (paths start with `/`)
-- `assets/style.css` styles; `assets/fonts/` Archivo with its SIL Open Font License
-- `assets/links.js` the Discord and Google Play addresses for the whole site (empty = "Coming soon")
-- `assets/brand/` crown mark and the studio share image
-- `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `robots.txt`, `sitemap.xml`
+- `assets/brand/` `share-studio.jpg` (share image of the home and studio privacy pages), `share.html` (renders both share images) and `crown.svg` (the earlier crown drawing, not used by any page)
+- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` icons
+- `robots.txt`, `sitemap.xml`
 - `.nojekyll` tells GitHub Pages to serve files as they are
 - `app-ads.txt` is not there on purpose until the AdMob publisher id exists (see `NOTES.md` section 6)
 
+Colours: near-black `#0D0D0C`, orange `#FFB21A`, off-white `#F3EAD6`. The crown is `<symbol id="crown">` in `index.html`; other pages carry a copy of the same paths.
+
+## Renaming the game
+The folder `games/ball-drop/` keeps its name, because Google Play links to it. Change the visible name in:
+
+1. `assets/home.js`: `name` in `GAME`.
+2. `index.html`: the descriptions in `<head>`, the plain game card, the help answers and the "Where" list in the report form.
+3. `games/ball-drop/index.html`: title, meta tags, image `alt` and `aria-label` texts, headings, body text, footer, and the playtest email subject, where it is written `Ball%20Drop`.
+4. `games/ball-drop/privacy.html`: title, meta tags and the policy text.
+5. `privacy.html` and `404.html`: the links to the game.
+6. `assets/brand/share.html`: `GAME`, then render the game share image again (below).
+
+Then search for what is left: `git grep -nE "Ball( |%20)Drop" -- "*.html" "*.js"`. The `ballDropPlay` key in `links.js` is internal and can stay.
+
+## Changing the game art
+All of it is in `games/ball-drop/img/`. Overwrite files under the same names and sizes.
+
+| File | Used by |
+|---|---|
+| `shot-1.webp` to `shot-4.webp` (720 x 1280) | home cards, jewels and full game view (listed in `GAME.shots`); game page screenshot row; `shot-1` is also the plain game card in `index.html` |
+| `feature-640.webp`, `feature-1024.webp` | game page, the wide picture |
+| `icon-256.webp` | game page, next to the title |
+| `share.jpg` (1200 x 630) | share image of the game page and its privacy page; type only, rendered from `share.html` |
+
+After changing screenshots, update their `alt` texts in `home.js`, `index.html` and the game page, and `world`, `crop` and `jewels` in `GAME`. `assets/style.css` sets the colour behind the wide picture (`.hero-art`).
+
+## Share images and icons
+The words are at the top of the script in `assets/brand/share.html` (`STUDIO`, `GAME`, `GAME_TAGLINE`). Serve the repo root (`python -m http.server 8000`), then render with Playwright and Chrome:
+
+```
+npx playwright screenshot --channel=chrome --viewport-size=1200,630 --wait-for-selector="html[data-ready]" "http://localhost:8000/assets/brand/share.html?card=studio" assets/brand/share-studio.jpg
+npx playwright screenshot --channel=chrome --viewport-size=1200,630 --wait-for-selector="html[data-ready]" "http://localhost:8000/assets/brand/share.html?card=game" games/ball-drop/img/share.jpg
+```
+
+If the words change, update `og:image:alt` and `twitter:image:alt` in the pages that use the image.
+
+`favicon.svg` is the source icon: a black crown on a rounded orange square. `favicon.ico` holds 16, 32 and 48 px versions of it (the 16 px one with a slightly larger crown and dots). `apple-touch-icon.png` is 180 x 180 with square corners and no transparency.
+
 ## Adding a game
-Copy `games/ball-drop/` to `games/<name>/` and change its text, art and privacy policy. Copy the `<article class="entry">` block in `index.html`. Add the new policy to the list in `privacy.html`, and the new URLs to `sitemap.xml` and the list in `404.html`.
+Copy `games/ball-drop/` to `games/<name>/` and change its text, art and privacy policy. The home page is built for one game (`GAME` in `home.js`, the plain card in `index.html`, the two "Coming soon" cards), so showing a second one there needs code changes. Add the new policy to the list in `privacy.html`, and the new URLs to `sitemap.xml` and the list in `404.html`.
 
 ## Publishing
 `main` is the live site. GitHub Pages deploys `main`, folder `/ (root)`. Merging a branch into `main` publishes it within a minute or two.
