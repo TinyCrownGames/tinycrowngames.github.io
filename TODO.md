@@ -42,6 +42,8 @@ Nothing.
 - If pages change again, re-run the checks under "How to verify". Results of the 2026-12-24 pass are in `LOG.md`.
 
 ## Waiting on the owner
+- From the game code (game session, 2026-12-26, not checked on a phone): F2, F5, F10 (user ID) and F11 are answered and written into the policy. The game has no "policy changed" note, so the policy no longer promises one. The game does connect before the consent answer (date check, Google Play, Google's consent tool), and the policy says so. Not known: whether Unity's library sends anything of its own then. Owner, in Google Analytics: is location collection on (F4), is a BigQuery link set up (F9)?
+- Game page: "every level can be cleared without paying or boosters" is out, because only simulated runs support it. The starter pack is mentioned; prices are not set yet.
 - Status from the game session, 2026-12-26: no tester build runs yet (31 crashes at start, 32 has the same fault, a fix is being built); F7, F8, A1 and A2 passed editor tests only, not on a phone; the art style is not decided and store builds use the old look, so the screenshots and the "Blazon by default" row do not match a store build today.
 - The four screenshots are staged editor renders in the Blazon look. Store builds still use the old look, so the page must not go live with them unless the release ships Blazon.
 - Booster name Drain Guard was applied from the game session's report; owner to confirm.
