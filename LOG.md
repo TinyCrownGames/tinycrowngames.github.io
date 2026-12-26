@@ -22,6 +22,7 @@
 - Human check on every form (owner's request, against robots): Cloudflare Turnstile, loaded when someone starts using a form, one check per message. Off until `captchaKey` in `assets/links.js` is set and the secret key is in Formspree. Tested in Chrome and Firefox with Cloudflare's own test keys and a stand-in for Formspree: pass, fail, blocked, two messages in a row, Send pressed early, phone size. `privacy.html` describes it. Formspree itself refusing a message without a check is NOT tested yet.
 - Discord: forwarding page `/discord/` with the invite, "Join" links on the home and game pages, the Royal Supporter role on the game page, a line in `privacy.html` (owner's yes). Real test from the site's three forms to the Discord bot on localhost: all arrived in the right channels; off again since.
 - Buttons pop in and out (owner's request): the two on the opened card, one after the other; those on the game, contact and Discord pages as they come into view and leave it (`assets/pop.js`, `.pops` in `style.css`); Help answers unfold and fold away; topic chips react. Nothing moves with reduced motion. Measured in Chrome, Firefox and WebKit.
+- A sent form now answers with a black banner, a tick and a burst of coins, scrolled into view; a problem gets a frame and a shake (owner's request).
 - NOT checked: Edge again after this change, real Safari, real phones.
 
 ## 2026-12-26 (night): shine without a graphics card, contact forms, ball physics, security, all browsers (branch site/crown-deck, not merged)

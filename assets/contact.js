@@ -19,7 +19,16 @@
   var TAG = { contact: "Contact", report: "Problem", playtest: "Playtest sign-up" }; // subjects start with [one of these], so Gmail can filter them
   document.querySelectorAll("form[data-contact]").forEach(function (form) {
     var note = form.querySelector("[role=status]"), send = form.querySelector("[type=submit]"), label = send.textContent, busy = false;
-    function say(text, field) { note.textContent = text; if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); } }
+    var base = note.className;
+    function say(text, field, look) { // look: "sent" is the big banner, "wait" is plain, anything else said is a problem
+      note.textContent = ""; note.className = base; void note.offsetWidth; // so the entrance plays every time
+      note.textContent = text; if (text && look !== "wait") note.className = base + (look === "sent" ? " sent" : " oops");
+      if (look === "sent") {
+        for (var i = 0; i < 12; i++) { var c = document.createElement("i"), a = (i + .5) / 12 * Math.PI; c.setAttribute("aria-hidden", "true"); c.style.setProperty("--x", Math.round(-Math.cos(a) * (70 + i % 3 * 35)) + "px"); c.style.setProperty("--y", Math.round(-Math.sin(a) * (60 + i % 4 * 22) - 20) + "px"); c.style.setProperty("--d", i % 5 * 35 + "ms"); note.appendChild(c); }
+        note.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+      }
+      if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
+    }
     var pick = form.querySelector("select[data-hints]"), hint = pick && document.getElementById(pick.getAttribute("data-hints")), plain = hint && hint.textContent;
     function help() { if (hint) hint.textContent = pick.selectedOptions[0].getAttribute("data-hint") || plain; }
     if (pick) { pick.addEventListener("change", help); help(); } // the browser may bring back an earlier choice
@@ -45,7 +54,7 @@
       if (!MAIL.test(email)) return say(email ? "That email address does not look complete." : "Add your email address, so we can reply.", f.email);
       if (f.age && !f.age.checked) return say("The test is for players aged 13 and over. Tick the box if that is you.", f.age);
       if (!ready) return say("Sending is not switched on yet. Please come back soon.");
-      if (KEY && !token) { if (broken && widget !== null) window.turnstile.reset(widget); eager = true; check(); return say("One moment. Your message goes out as soon as the human check above the button is done."); }
+      if (KEY && !token) { if (broken && widget !== null) window.turnstile.reset(widget); eager = true; check(); return say("One moment. Your message goes out as soon as the human check above the button is done.", null, "wait"); }
       if (f._gotcha.value) return say("Sent."); // a field people cannot see: only robots fill it in
       var data = new FormData(form), about = [data.get("game"), data.get("topic")].filter(Boolean).join(": "); data.set("email", email); data.delete("_gotcha"); data.set("form", form.getAttribute("data-contact"));
       data.set("subject", "[" + TAG[form.getAttribute("data-contact")] + "] " + (about || "Website"));
@@ -60,7 +69,7 @@
         .catch(function () { return { ok: false, status: 0 }; })
         .then(function (r) { return r.ok ? r : extra.then(function (ok) { return ok ? { ok: true } : r; }); })
         .then(function (r) {
-          if (r.ok) { form.reset(); help(); say("Sent. We will reply to " + email + "."); }
+          if (r.ok) { form.reset(); help(); say("Sent. We will reply to " + email + ".", null, "sent"); }
           else if (r.status === 429) say("A lot of messages came in just now. Please try again later. Your text is still here.");
           else if (r.status === 422) say("Please check your email address and try again.", f.email);
           else throw 0;
