@@ -4,7 +4,12 @@
 window.CardLight = (() => {
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), D2R = Math.PI / 180;
   const step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-  const rest = () => new Promise(r => setTimeout(r, 0));
+  const rest = (ms = 0) => new Promise(r => setTimeout(r, ms));
+  // Building happens in slices of a few milliseconds. moving() is true while the visitor scrolls or drags: wait then.
+  function slicer(moving = () => false) {
+    let began = performance.now();
+    return async () => { if (performance.now() - began < 5 && !moving()) return; do await rest(moving() ? 120 : 0); while (moving()); began = performance.now(); };
+  }
 
   /* ---------- 1. the studio, as linear radiance. x right, y up, z toward the viewer. 1 = paper white ---------- */
   const place = (az, el, roll) => { // a light facing the table: direction and its two axes
@@ -61,17 +66,17 @@ window.CardLight = (() => {
 
   /* ---------- 2. prefiltering: one blurrier copy per roughness step (GGX lobe) ---------- */
   const LEVELS = 7, roughAt = k => Math.pow(k / (LEVELS - 1), 1.5);
-  async function studio(w0) {
+  async function studio(w0, pause = slicer()) {
     const o = [0, 0, 0], dir = (i, j, w, h, d) => { const a = (i + .5) / w * 2 * Math.PI - Math.PI, e = Math.PI / 2 - (j + .5) / h * Math.PI; d[0] = Math.sin(a) * Math.cos(e); d[1] = Math.sin(e); d[2] = Math.cos(a) * Math.cos(e); };
     const d = [0, 0, 0], h0 = w0 / 2, base = new Float32Array(w0 * h0 * 4);
     for (let j = 0, p = 0; j < h0; j++) {
       for (let i = 0; i < w0; i++, p += 4) { dir(i, j, w0, h0, d); radiance(d[0], d[1], d[2], o); base[p] = o[0]; base[p + 1] = o[1]; base[p + 2] = o[2]; base[p + 3] = 1; }
-      if (j % 32 === 31) await rest();
+      await pause();
     }
     const box = [base]; // plain averages, so the lobe can be sampled with few taps and no noise
     for (let k = 1; k < 5; k++) {
       const s = box[k - 1], sw = w0 >> (k - 1), w = w0 >> k, h = h0 >> k, t = new Float32Array(w * h * 4);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) for (let c = 0; c < 4; c++) { const a = (j * 2 * sw + i * 2) * 4 + c; t[(j * w + i) * 4 + c] = (s[a] + s[a + 4] + s[a + sw * 4] + s[a + sw * 4 + 4]) / 4; }
+      for (let j = 0; j < h; j++) { for (let i = 0; i < w; i++) for (let c = 0; c < 4; c++) { const a = (j * 2 * sw + i * 2) * 4 + c; t[(j * w + i) * 4 + c] = (s[a] + s[a + 4] + s[a + sw * 4] + s[a + sw * 4 + 4]) / 4; } await pause(); }
       box.push(t);
     }
     const out = [base];
@@ -91,9 +96,9 @@ window.CardLight = (() => {
           }
           t[p] = r / W; t[p + 1] = g / W; t[p + 2] = b / W; t[p + 3] = 1;
         }
-        if (j % 16 === 15) await rest();
+        await pause();
       }
-      out.push(t); await rest();
+      out.push(t);
     }
     return out;
   }
@@ -145,11 +150,11 @@ window.CardLight = (() => {
   function artSheet(o) { const [c, g] = sheet(o.cw, o.ch, o.k), w = o.cw - 20, h = w * 16 / 9; g.drawImage(o.img, 10, 10 - h * o.crop, w, h); return c; }
 
   /* ---------- 4. surface: normal (rg), roughness (b), slow unevenness (a). Tiles. ---------- */
-  function grain() { // red, green: fine brushing and linen height; blue: scuffs; alpha: slow waves
+  async function grain(pause) { // red, green: fine brushing and linen height; blue: scuffs; alpha: slow waves
     const n = 256, d = new Uint8Array(n * n * 4); let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
     const noise = (cx, cy) => { const g = Array.from({ length: cx * cy }, rnd); return (x, y) => { const fx = x / n * cx, fy = y / n * cy, x0 = Math.floor(fx), y0 = Math.floor(fy), a = step(0, 1, fx - x0), b = step(0, 1, fy - y0), q = (i, j) => g[((j + cy) % cy) * cx + (i + cx) % cx]; return (q(x0, y0) * (1 - a) + q(x0 + 1, y0) * a) * (1 - b) + (q(x0, y0 + 1) * (1 - a) + q(x0 + 1, y0 + 1) * a) * b; }; };
     const hair = noise(12, 256), hair2 = noise(4, 128), sc = noise(20, 20), sc2 = noise(60, 60), wave = noise(3, 3), wave2 = noise(6, 6);
-    for (let y = 0, p = 0; y < n; y++) for (let x = 0; x < n; x++, p += 4) {
+    for (let y = 0, p = 0; y < n; y++, await pause()) for (let x = 0; x < n; x++, p += 4) {
       d[p] = 255 * (.65 * hair(x, y) + .35 * hair2(x, y));
       d[p + 1] = 255 * (.5 + .25 * Math.sin(x / n * 2 * Math.PI * 64) * (.6 + .8 * sc2(x, y)) + .25 * Math.sin(y / n * 2 * Math.PI * 64) * (.6 + .8 * sc2(y, x))) | 0;
       d[p + 2] = 255 * (.6 * sc(x, y) + .4 * sc2(x, y)); d[p + 3] = 255 * (.7 * wave(x, y) + .3 * wave2(x, y));
@@ -214,11 +219,14 @@ window.CardLight = (() => {
 
   /* ---------- 5. the renderer ---------- */
   async function create(o) {
-    const cv = document.createElement('canvas'), W = Math.round(o.cw * o.k), H = Math.round(o.ch * o.k); cv.width = W; cv.height = H;
+    const cv = document.createElement('canvas'); let W = Math.round(o.cw * o.k), H = Math.round(o.ch * o.k); cv.width = W; cv.height = H;
     const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
     if (!gl) return null;
+    const pause = slicer(o.moving), many = gl.getExtension('KHR_parallel_shader_compile');
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); const fs = sh(gl.FRAGMENT_SHADER, FS); gl.attachShader(pr, fs); gl.linkProgram(pr); await rest();
+    while (many && !gl.getProgramParameter(pr, many.COMPLETION_STATUS_KHR)) await rest(30);
+    await pause();
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn('card light off:', gl.getShaderInfoLog(fs)); return null; }
     gl.useProgram(pr); gl.bindVertexArray(gl.createVertexArray()); const U = n => gl.getUniformLocation(pr, n), u = {};
     ['M', 'at', 'zoom', 'eye', 'plate', 'wordsH', 'hasArt', 'seed', 'face', 'size'].forEach(n => u[n] = U(n));
@@ -226,12 +234,13 @@ window.CardLight = (() => {
     const tex = (unit, wrap, min) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, unit === 4 ? gl.CLAMP_TO_EDGE : wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
     const picture = (c, unit, fmt = gl.RGBA8) => { const t = tex(unit, gl.CLAMP_TO_EDGE, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, fmt, gl.RGBA, gl.UNSIGNED_BYTE, c); return t; };
     // half float needs no extension in WebGL 2, neither to upload nor to filter
-    const e0 = o.small ? 256 : 512, maps = o.maps || await studio(e0);
+    const e0 = o.small ? 256 : 512, maps = o.maps || await studio(e0, pause);
     tex(4, gl.REPEAT, gl.LINEAR_MIPMAP_LINEAR); gl.texStorage2D(gl.TEXTURE_2D, LEVELS, gl.RGBA16F, e0, e0 / 2);
     maps.forEach((m, i) => gl.texSubImage2D(gl.TEXTURE_2D, i, 0, 0, e0 >> i, e0 / 2 >> i, gl.RGBA, gl.FLOAT, m));
-    tex(3, gl.REPEAT, gl.LINEAR_MIPMAP_LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, grain()); gl.generateMipmap(gl.TEXTURE_2D); await rest();
-    const masks = { back: picture(backMask(o, false), 0), slot: picture(backMask(o, true), 0) }; await rest();
-    masks.ball = picture(ballMask(o), 0); masks.soon = picture(soonMask(o), 0); picture(plateMask(o), 1); picture(artSheet(o), 2, gl.SRGB8_ALPHA8);
+    tex(3, gl.REPEAT, gl.LINEAR_MIPMAP_LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, await grain(pause)); gl.generateMipmap(gl.TEXTURE_2D);
+    const masks = {}, add = async (name, draw, unit, fmt) => { await pause(); const c = draw(); await pause(); masks[name] = picture(c, unit, fmt); };
+    await add('back', () => backMask(o, false), 0); await add('slot', () => backMask(o, true), 0); await add('ball', () => ballMask(o), 0); await add('soon', () => soonMask(o), 0);
+    await add('plate', () => plateMask(o), 1); await add('art', () => artSheet(o), 2, gl.SRGB8_ALPHA8); await pause();
     if (gl.getError()) return null;
     gl.uniform2f(u.size, o.cw, o.ch); gl.uniform1f(u.wordsH, o.words); gl.viewport(0, 0, W, H);
     let dead = false; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; o.lost && o.lost(); });
@@ -248,7 +257,8 @@ window.CardLight = (() => {
       (to.pen || (to.pen = to.getContext('2d', { alpha: false }))).drawImage(cv, 0, 0); return true;
     }
     const info = gl.getExtension('WEBGL_debug_renderer_info');
-    return { draw, maps, renderer: () => gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), free: () => { dead = true; const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); } };
+    const size = q => { W = cv.width = Math.round(o.cw * o.k * q); H = cv.height = Math.round(o.ch * o.k * q); gl.viewport(0, 0, W, H); };
+    return { draw, size, maps, renderer: () => gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), free: () => { dead = true; const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); } };
   }
   return { create, studio };
 })();

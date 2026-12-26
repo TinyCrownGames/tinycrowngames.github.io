@@ -268,17 +268,73 @@ const GAME = {
     return busy;
   }
 
+  /* ---------- how much this device can afford ----------
+     0 low: flat printed cards, no floating dust, small shadows. 1 middle: the card light at lower resolution, only on
+     the settled hand, less dust. 2 high: everything. Start at 0, step up while frames arrive on time, step down
+     within half a second of late ones, and never climb back to a tier that failed. Nothing is stored. */
+  const hints = () => {
+    const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4;
+    return (navigator.connection || {}).saveData || cores <= 2 || mem <= 2 ? 0 : cores <= 4 && mem <= 4 ? 1 : 2;
+  };
+  let tier = 0, cap = hints(), probed = false, moved1 = 0, building = false;
+  root.dataset.tier = 0;
+  const atRest = () => performance.now() - moved1 > 600 && !(drag && drag.on) && !auto && !busyAbout;
+  const moving = () => performance.now() - moved1 < 250 || !!(drag && drag.on) || !!auto || busyAbout || document.hidden;
+  ['scroll', 'wheel', 'touchstart', 'touchmove'].forEach(n => addEventListener(n, () => { moved1 = performance.now(); }, { passive: true }));
+  // a software renderer draws the light on the processor: never use it there
+  function probe() {
+    if (probed) return; probed = true;
+    const gl2 = o => document.createElement('canvas').getContext('webgl2', o);
+    let gl = gl2({ failIfMajorPerformanceCaveat: true });
+    if (!gl) { if (gl2()) cap = 0; return; }
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) cap = 0;
+    const lose = gl.getExtension('WEBGL_lose_context'); lose && lose.loseContext();
+  }
+  // the meter: frame times, only while something is being drawn, against the screen's own refresh rate
+  let beatRaf = 0, beatLast = 0, beatEnd = 0, fastest = 33.4, recent = [], debt = 0, seen = 0, late = 0, since = 0, settle = 0;
+  function beat(now) {
+    const d = now - beatLast;
+    if (beatLast && d < 1000 && !document.hidden) judge(d, now);
+    beatLast = now;
+    beatRaf = now < beatEnd && !document.hidden ? requestAnimationFrame(beat) : (beatLast = 0);
+  }
+  function watch(ms = 300) { if (!MOTION) return; beatEnd = Math.max(beatEnd, performance.now() + ms); if (!beatRaf) { beatLast = 0; beatRaf = requestAnimationFrame(beat); } }
+  function judge(d, now) {
+    recent.push(d); if (recent.length === 30) { fastest = Math.max(6, Math.min(fastest, recent.sort((a, b) => a - b)[7])); recent = []; }
+    if (now < settle || building && !moving()) return; // our own building, done while nobody is looking for movement
+    const bad = d > Math.max(22, fastest * 1.6);
+    debt = bad ? debt + Math.min(d, 90) : Math.max(0, debt - d / 8);
+    if (!seen) since = now; seen++; if (bad) late++;
+    if (debt > 210) { if (tier) setTier(tier - 1, true); debt = seen = late = 0; return; }
+    if (seen < 60 || now - since < 900) return;
+    if (late / seen < .04 && fastest <= 18 && tier < cap && atRest()) { probe(); if (tier < cap) setTier(tier + 1); }
+    seen = late = 0;
+  }
+  function setTier(n, down) {
+    tier = n; if (down) cap = n;
+    root.dataset.tier = n; settle = performance.now() + 500;
+    FX && FX.level();
+    if (!n) { root.classList.remove('lit'); setTimeout(dropLight, 500); }
+    else if (!glow) wantLight();
+    else { glow.size(n > 1 ? 1 : .6); cards.forEach(c => c.key = ''); wake(); }
+  }
+  // with nothing else going on, look at a second of frames now and then, until the tier is as high as it will go
+  function prove(left = 8) { if (tier >= cap || !left) return; if (atRest() && !document.hidden) watch(1100); setTimeout(prove, 1600, left - 1); }
+
   /* ---------- light on the cards (light.js), when the device can ---------- */
-  let glow = null, glowTry = 0, skip = 0, quality = 1, slow = 0;
-  // too slow on this device? draw the cards smaller, and if that is not enough go back to the flat print
-  function pace(ms) {
-    if (!glow || ms > 1000 || !cards.some(c => c.seen)) return; slow = Math.max(0, slow + (ms > 55 ? 1 : -1)); if (slow < 24 || !live) return;
-    slow = 0; quality = quality === 1 ? .6 : 0; if (quality) loadLight(); else { glowTry++; root.classList.remove('lit'); glow.free(); glow = null; }
+  let glow = null, glowTry = 0, skip = 0, wanted = 0;
+  function dropLight() { if (tier || still) return; glowTry++; building = false; if (glow) glow.free(); glow = null; }
+  // building it is heavy work: only once the visitor has been still for a moment
+  function wantLight() {
+    clearTimeout(wanted);
+    wanted = setTimeout(() => { if (!still && !tier) return; if (atRest()) loadLight(); else wantLight(); }, 200);
   }
   function shine(force) {
     if (!glow) return;
+    if (!tier || (tier < 2 && !live)) return root.classList.remove('lit'); // the middle tier lights only the settled hand
     const quick = cards.some((c, i) => c.spin || Math.abs(c.v.ry) + Math.abs(c.v.rx) > 30 || (picked === i ? 1 : 0) !== (i === BD ? c.plate : c.flip01));
-    if (!force && !quick && !wide.matches && calm() && (skip ^= 1)) return; // half rate on phones while the hand only breathes
+    if (!force && !quick && (tier < 2 || !wide.matches && calm()) && (skip ^= 1)) return; // half rate on phones while the hand only breathes
     cards.forEach((c, i) => {
       if (!c.seen || (MOTION && c.p.y * 1 > G.H + G.ch)) return;
       const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
@@ -286,24 +342,34 @@ const GAME = {
       if (key === c.key && !force) return; c.key = key;
       glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: p.rx + c.lx, ry: total + (front ? 180 : 0) + c.ly, face: Math.abs(Math.cos(total * Math.PI / 180) * Math.cos(p.rx * Math.PI / 180)), x: p.x, y: p.y - G.H / 2, s: p.s, eye: 1500, plate: c.plate, seed: i * .31 + .1 });
     });
+    root.classList.add('lit');
   }
   async function loadLight() { // after the page is up and usable; anything missing leaves the flat print
     const run = ++glowTry, old = glow; root.classList.remove('lit'); glow = null; if (old) old.free();
     try {
-      if (!window.WebGL2RenderingContext || !quality) return;
+      probe();
+      if (!window.WebGL2RenderingContext || !(still ? cap : tier)) return;
+      building = true;
       if (!window.CardLight) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/light.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
       const soon = $('h3', cards[0].face), ink = $('.ink', cards[0].face), img = $('.art img', cards[BD].face), wd = cards[BD].words; await img.decode();
       let y = 0; for (let e = soon; e && e !== ink; e = e.offsetParent) y += e.offsetTop;
       const g = await CardLight.create({
-        cw: G.cw, ch: G.ch, k: Math.min(devicePixelRatio || 1, wide.matches ? 2 : 1.5) * quality, small: !wide.matches, tags: matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop,
+        cw: G.cw, ch: G.ch, k: Math.min(devicePixelRatio || 1, wide.matches ? 2 : 1.5), small: !wide.matches, tags: matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
         name: parseFloat(getComputedStyle($('.name', cards[BD].face)).fontSize), words: wd.offsetHeight, soon: { y, h: soon.offsetHeight }, maps: old && old.small === !wide.matches ? old.maps : null,
         lost: () => { root.classList.remove('lit'); glow = null; }
       });
       if (run !== glowTry) { g && g.free(); return; }
-      if (!g) return; g.small = !wide.matches; glow = g; cards.forEach(c => c.key = '');
-      if (still) stillLight(); else shine(true);
-      root.classList.add('lit'); if (MOTION) wake();
-    } catch (e) { console.warn('card light off:', e); root.classList.remove('lit'); glow = null; }
+      if (!g) return void (building = false); g.small = !wide.matches;
+      if (still) { glow = g; stillLight(); root.classList.add('lit'); }
+      else {
+        g.size(tier > 1 ? 1 : .6);
+        // the first draw of each face is the slow one: get it over with now, not during a scroll
+        for (const [i, c] of cards.entries()) for (const front of [0, 1]) { g.draw(c.surf[front], front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot'), { r: 0, rx: 0, ry: 0, x: 0, y: 0, s: 1, eye: 1500, plate: 0, seed: i * .31 + .1 }); await new Promise(requestAnimationFrame); }
+        if (run !== glowTry) return g.free();
+        glow = g; cards.forEach(c => c.key = ''); shine(true); wake();
+      }
+      building = false; settle = performance.now() + 500;
+    } catch (e) { if (run === glowTry) { console.warn('card light off:', e); root.classList.remove('lit'); glow = null; building = false; } }
   }
   const stillLight = () => cards.forEach((c, i) => glow.draw(c.surf[1], i === BD ? 'ball' : 'soon', { r: 0, rx: -3, ry: [9, 7, -8][i], x: (i - 1) * 300, y: 0, s: 1, eye: 1500, plate: 1, face: 1, seed: i * .31 + .1 }));
 
@@ -579,9 +645,9 @@ const GAME = {
     let W = 0, H = 0, motes = [], sparks = [], balls = [], stars = [], raf = 0, last = 0, sy = scrollY, off = 0, odd = 0, mouse = null, quiet = 1, headline = null, quietTop = 0, quietW = 0;
     const rnd = (a, b) => a + Math.random() * (b - a);
     function size() {
-      const d = Math.min(devicePixelRatio || 1, small ? 1.5 : 2), was = W; W = root.clientWidth; H = innerHeight;
+      const d = tier > 1 ? Math.min(devicePixelRatio || 1, small ? 1.5 : 2) : 1, was = W; W = root.clientWidth; H = innerHeight;
       const t = $('.fresh'), l = $('.line', t); quietTop = t.offsetTop + t.offsetHeight; quietW = l.offsetWidth / 2 + 8;
-      cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+      const pw = Math.round(W * d), ph = Math.round(H * d); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; g.setTransform(d, 0, 0, d, 0, 0); }
       if (motes.length && was === W) return; // only the address bar moved
       motes = Array.from({ length: MOTES }, () => ({ x: rnd(0, W), y: rnd(0, H), z: rnd(.35, 1), vx: 0, vy: 0, a: rnd(0, TAU) }));
     }
@@ -643,16 +709,17 @@ const GAME = {
     }
     function dot(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
     function frame(now) {
-      raf = 0;
+      raf = 0; watch();
       const busy = sparks.length || balls.length || stars.length;
       if (small && !busy && (odd ^= 1)) return go(); // ambient dust at half rate on phones
       const dt = Math.min(.04, (now - last) / 1000 || .016), ds = scrollY - sy, was = off; last = now; sy = scrollY; off = Math.max(0, scrollY - T.end * U); const df = off - was; // the table stays put until its hold is over
       g.clearRect(0, 0, W, H);
       // dust, only once the table is black
       const show = clamp((cur - 1.95) / .35); quiet += ((picked >= 0 ? .25 : 1) - quiet) * .08;
-      if (show > 0) {
+      if (show > 0 && tier) {
         g.fillStyle = '#FFB21A';
-        for (const m of motes) {
+        for (let k = 0, many = tier > 1 ? motes.length : motes.length >> 1; k < many; k++) {
+          const m = motes[k];
           m.a += dt * (.5 + m.z);
           m.vx += (Math.cos(m.a) * 9 * m.z - m.vx) * dt * 1.6; m.vy += ((-9 - 8 * m.z) + Math.sin(m.a * 1.3) * 6 - m.vy) * dt * 1.6;
           if (mouse) { const dx = m.x - mouse.x, dy = m.y - mouse.y, d = Math.hypot(dx, dy) || 1, R = small ? 110 : 170; if (d < R) { const f = (1 - d / R) ** 2 * 1500 * dt; m.vx += dx / d * f; m.vy += dy / d * f; } }
@@ -690,20 +757,22 @@ const GAME = {
         if (stars[0].t > 4.4) stars = [];
       }
       g.globalAlpha = 1;
-      if (show > 0 || sparks.length || balls.length || stars.length) go(); // nothing to draw, nothing to run
+      if (show > 0 && tier || sparks.length || balls.length || stars.length) go(); // nothing to draw, nothing to run
+      else if (!tier) cv.hidden = true;
     }
-    const go = () => { if (!raf && !document.hidden && about.hidden && help.hidden) { raf = requestAnimationFrame(frame); } };
+    const go = () => { if (!raf && !document.hidden && about.hidden && help.hidden && (tier || sparks.length || balls.length || stars.length)) { cv.hidden = false; raf = requestAnimationFrame(frame); } };
+    const level = () => { size(); cv.hidden = !tier; go(); };
+    cv.hidden = true;
     addEventListener('visibilitychange', () => { last = performance.now(); go(); });
     size();
-    return { burst, ball, rain, gather, size, go, clear: () => { balls = []; stars = []; }, point: p => { mouse = p; } };
+    return { burst, ball, rain, gather, size, level, go, clear: () => { balls = []; stars = []; }, point: p => { mouse = p; } };
   })();
 
   /* ---------- one loop for scroll and cards; sleeps when still ---------- */
   let cur = 0, raf = 0, prev = 0;
   const target = () => clamp(scrollY / U, 0, T.end);
-  let running = false;
   function frame(now) {
-    if (running) pace(now - prev);
+    watch();
     const dt = clamp((now - prev) / 1000, .001, .05); prev = now;
     const to = target(); cur += (to - cur) * (1 - Math.exp(-dt / .07)); if (Math.abs(to - cur) < .0004) cur = to;
     draw(cur);
@@ -716,7 +785,7 @@ const GAME = {
     }
     shine(); if (live && calm()) busy = true;
     FX.go();
-    raf = 0; running = !!busy; if (busy) raf = requestAnimationFrame(frame);
+    raf = 0; if (busy) raf = requestAnimationFrame(frame);
   }
   function wake() { if (!raf && MOTION) { prev = performance.now() - 16; raf = requestAnimationFrame(frame); } }
   // with nobody steering, the cards breathe a little, so the reflections keep moving. Stops when the hand is off screen or covered.
@@ -862,23 +931,26 @@ const GAME = {
 
   // the invitation under the hand only animates while it is on screen
   new IntersectionObserver(([e]) => e.target.classList.toggle('vis', e.isIntersecting)).observe($('#hint'));
+  $$('.art img', hand).forEach(i => i.decode().catch(() => { }));
   measure(); draw(0); cards.forEach((c, i) => { flight(c, i, 0); Object.assign(c.p, c.t); drawCard(c, i); });
-  wide.addEventListener('change', () => { build(); layout(); loadLight(); });
+  wide.addEventListener('change', () => { build(); layout(); wantLight(); });
   Promise.race([Promise.all([...[500, 700, 800].map(w => document.fonts.load(w + ' 20px Archivo')), ]), wait(1500)]).then(() => {
     layout();
     addEventListener('scroll', () => {
       if (picked >= 0 && about.hidden && help.hidden && Math.abs(scrollY - pickedAt) > 30) { if (performance.now() - pickedOn < 300) pickedAt = scrollY; else pick(-1, false); } // focus may still be bringing the card into view
       wake();
     }, { passive: true });
-    let sized = 0; addEventListener('resize', () => { const a = G.cw, b = G.ch; layout(); if (G.cw !== a || G.ch !== b) { clearTimeout(sized); sized = setTimeout(loadLight, 250); } });
+    let sized = 0; addEventListener('resize', () => { const a = G.cw, b = G.ch; layout(); if (G.cw !== a || G.ch !== b) { clearTimeout(sized); sized = setTimeout(wantLight, 250); } });
     arrive();
     // the browser does its own scrolling to the address once everything is loaded: put it right again
     let steered = false; const mine = () => { steered = true; }; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(n => addEventListener(n, mine, { once: true, passive: true }));
     if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(() => { if (!steered && help.hidden) arrive(); }, 60), { once: true });
     requestAnimationFrame(() => requestAnimationFrame(() => {
       hero.classList.add('in');
-      setTimeout(() => hero.classList.add('ready'), 1700); setTimeout(idle, 2150); setTimeout(loadLight, 900);
-      setTimeout(loadJewels, 1200); setTimeout(() => { loadShots(); $$('img', shots).forEach(i => i.decode().catch(() => { })); }, 2500);
+      setTimeout(() => hero.classList.add('ready'), 1700); setTimeout(idle, 2150); setTimeout(prove, 700);
+      setTimeout(loadJewels, 1200); // pictures are fetched and decoded ahead of time and off the main thread, once the visitor pauses
+      const later = () => { if (!atRest()) return setTimeout(later, 400); loadShots(); $$('img', shots).forEach(i => i.decode().catch(() => { })); };
+      setTimeout(later, 2500);
     }));
   });
   }
