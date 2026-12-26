@@ -7,6 +7,7 @@
 - Forms can also go to the studio's Discord bot. Built and switched off (`discordForm` in `assets/links.js` is empty). Checked with stand-ins only: a message counts as sent if either Formspree or the bot takes it.
 - Checked: walk through the whole site 21 of 21 in Firefox and WebKit (computer size) and Chrome (phone size); 36 quick clicks at phone and computer size in Chrome, no errors, memory steady, table empty afterwards. An earlier run with Chrome and Firefox tests side by side ended with both browsers crashing; the cause was not found, and it did not happen again when each ran alone.
 - Opera GX, acceleration off, one run each, other programs running: cards 58 fps, 57 with the mouse. While balls and coins fly it drops to about 35 fps; the version before the coins dropped the same way (38 and 29).
+- Privacy pages: the owner's full name is no longer repeated under Contact (owner's request). It stays once at the top of each page, to say who is responsible for the data.
 - NOT checked: Edge again after this change, real Safari, real phones.
 
 ## 2026-12-26 (night): shine without a graphics card, contact forms, ball physics, security, all browsers (branch site/crown-deck, not merged)
