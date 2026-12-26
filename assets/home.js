@@ -585,6 +585,16 @@ const GAME = {
   let helpFrom, busyHelp = false;
   // moving version: the help section leaves the page and becomes a panel. With reduced motion it stays where it is.
   if (MOTION) { qa.forEach(d => d.open = false); help.hidden = true; help.setAttribute('role', 'dialog'); help.setAttribute('aria-modal', 'true'); document.body.append(help); }
+  // the answers unfold and fold away; a second click on the way turns them round
+  if (MOTION) qa.forEach(d => {
+    const p = $('p', d); let a;
+    $('summary', d).addEventListener('click', e => {
+      e.preventDefault(); const open = !d.open || d.classList.contains('shut'), at = d.open ? p.offsetHeight : 0, see = d.open ? getComputedStyle(p).opacity : 0; if (a) a.cancel();
+      d.open = true; d.classList.toggle('shut', !open); p.style.overflow = 'hidden'; const full = p.offsetHeight, up = { height: '0px', paddingBottom: '0px', opacity: 0 };
+      a = p.animate([at ? { height: at + 'px', opacity: see } : up, open ? { height: full + 'px', opacity: 1 } : up], { duration: open ? 380 : 220, easing: open ? OUT : 'ease-in' });
+      a.onfinish = () => { a = null; p.style.overflow = ''; if (!open) d.open = false; d.classList.remove('shut'); };
+    });
+  });
   function openHelp(btn) {
     if (still) { help.scrollIntoView({ behavior: 'instant' }); return $('#help-title').focus({ preventScroll: true }); }
     if (!help.hidden || busyAbout) return;

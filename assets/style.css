@@ -54,6 +54,18 @@ p{margin:0 0 1em}
 .pill{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--mute);font-weight:700}
 .pill::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--o);flex:none}
 .soon{font-weight:700}
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto} /* these pages fade into each other where the browser can */
+  .btn,.pops{--pop:cubic-bezier(.34,1.56,.64,1);--wait:0ms;transition:scale .16s ease-in,opacity .16s,transform .35s var(--pop),background-color .25s,border-color .25s,color .25s}
+  .btn:active{transform:scale(.95)}
+  .pops{scale:.55;opacity:0}
+  .pops.in{scale:1;opacity:1;transition:scale .5s var(--pop) var(--wait),opacity .2s var(--wait),transform .35s var(--pop),background-color .25s,border-color .25s,color .25s}
+  .lost .btn{animation:pop .5s var(--pop) .1s backwards}
+  .human{animation:pop .35s ease-out backwards}
+  .tick input:checked{animation:pop .3s var(--pop,ease-out)}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover){.btn:hover{transform:scale(1.05)}}
+@keyframes pop{from{opacity:0;scale:.55}}
 
 /* sections */
 .section{padding-bottom:var(--gap)}
@@ -218,6 +230,7 @@ footer p{order:-1;flex:1 1 100%;margin:4px 0}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media print{
+  .pops{opacity:1;scale:1}
   body{background:#fff;color:#000}
   h1,h2,h3,a,.legal th,.legal td:first-child,.legal .meta{color:#000}
 }
