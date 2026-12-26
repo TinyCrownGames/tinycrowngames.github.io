@@ -387,6 +387,7 @@ const GAME = {
       card: panel(card, 20), ink: panel(ink, 11), hole: [inset(ink, 11 * z), { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], full: { transform: 'translate(0px,0px) scale(1,1)', borderRadius: '0px / 0px' }, shot,
       title: { transform: `translate(${name.left - title.left}px,${name.top - title.top}px) scale(${name.width / title.width})` },
       img: { transform: `translate(${img.left - shot.left}px,${img.top - shot.top}px) scale(${k})`, clipPath: `inset(${(ink.top - img.top) / k}px 0px ${(img.bottom - words.top) / k}px 0px round 0px)` },
+      foot: `inset(${(ink.top - img.top) / k}px 0px ${Math.max(0, img.bottom - ink.bottom) / k}px 0px round 0px)`,
       imgEnd: { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px round 14px)' }
     };
   }
@@ -409,7 +410,9 @@ const GAME = {
     // the page is already laid out behind the card and shows through it as it grows, so the panel is never empty
     abScroll.animate(g.hole, { ...o, fill: 'none' });
     abT.animate([{ ...g.title, opacity: 1 }, { ...g.title, opacity: 0, offset: .16 }, { transform: 'translateY(40px)', opacity: 0, offset: .17, easing: OUT }, { transform: 'none', opacity: 1 }], { duration: 760, fill: 'both' });
-    const fa = f.animate([g.img, g.imgEnd], o);
+    const fa = f.animate([{ transform: g.img.transform }, { transform: g.imgEnd.transform }], o);
+    // its window has a clock of its own: it first runs down over the name plate, so the card never has an empty black foot
+    f.animate([{ clipPath: g.img.clipPath, easing: 'ease-out' }, { clipPath: g.foot, offset: .2, easing: GROW }, { clipPath: g.imgEnd.clipPath }], { duration: o.duration, fill: 'both' });
     $$('[data-in]', about).forEach((el, i) => el.animate([{ opacity: 0, transform: `translateY(${el.tagName === 'FIGURE' ? 40 : 16}px)` }, { opacity: 1, offset: .3 }, { opacity: 1, transform: 'none' }], { duration: 640, delay: i * 20, easing: OUT, fill: 'both' }));
     await fa.finished; first.style.opacity = ''; f.remove(); busyAbout = false;
     $('#ab-close').focus({ preventScroll: true });
@@ -857,6 +860,8 @@ const GAME = {
   }), { threshold: .15 });
   $$('[data-rise]').forEach(el => rises.observe(el));
 
+  // the invitation under the hand only animates while it is on screen
+  new IntersectionObserver(([e]) => e.target.classList.toggle('vis', e.isIntersecting)).observe($('#hint'));
   measure(); draw(0); cards.forEach((c, i) => { flight(c, i, 0); Object.assign(c.p, c.t); drawCard(c, i); });
   wide.addEventListener('change', () => { build(); layout(); loadLight(); });
   Promise.race([Promise.all([...[500, 700, 800].map(w => document.fonts.load(w + ' 20px Archivo')), ]), wait(1500)]).then(() => {
