@@ -15,6 +15,8 @@ Left to do:
 - Discord: the server is not open yet. When the owner approves a public invite that never expires, put it in `assets/links.js` and turn the "coming soon" line in the sign-up box (`games/ball-drop/index.html#test`) into a "Join our Discord" button. Open question: does Discord sign-up sit beside email sign-up (suggested) or replace it? Planned there: a #join-the-test channel, a Google Group, then the Google Play opt-in link.
 - BEFORE MERGING: the contact page has been tested with a real message; send one from the problem report and one from the playtest sign-up too, and check that they arrive (the Formspree address is set in `assets/links.js`). In Formspree, restrict the project to `tinycrowngames.github.io`. The free plan takes 50 messages a month; more are kept there but not emailed.
 - Form messages into Discord (owner's request): the Discord session has the field list and is asked to plan staff-only channels and tickets. `privacy.html` on this branch already says so; it must be live (merged) before the Discord side is switched on. Not connected in `assets/contact.js` yet: waiting for the tested request format. Plan: keep sending to Formspree every time and send to Discord as well. Do not change the `topic` values in `contact.html` and `index.html` without telling that side.
+- Royal Supporter role on Discord, with a say in where the game goes (owner's idea, passed to the Discord session). Mention it on the game page only once the role exists and there is a way to prove the purchase.
+- Game name: the owner is leaning towards "Pocket Flippers"; a store and trademark check is running in the game session. Do not rename until the owner confirms.
 - Owner, account security: turn on two-factor sign-in for GitHub and the support Gmail. Worth having too: a rule on `main` against force pushes and deletion, and secret scanning with push protection.
 - Test in real Safari, on real phones and with a screen reader. The scripted walk passed in Chrome, Edge, Firefox and WebKit.
 
@@ -60,7 +62,7 @@ Nothing.
 - The Ball Drop privacy page is a draft (eb4d38d) with CHECK comments in its source. Confirm every item before merge.
 - Privacy CHECK list: `NOTES.md` section 4 ("the single current list": open numbered items and F1 to F11, plus the Data safety form).
 - `NOTES.md` CHECK 13: the game page says all 75 levels can be played and cleared without paying. CHECK 6: does the Starter Pack ship? If so, add it to the game page.
-- Support the Devs: the page says it is a one-time purchase. Confirm that "15 coins every 3rd win" is as shipped.
+- Royal Supporter: the page says it is a one-time purchase. Confirm that "15 coins every 3rd win" is as shipped.
 - Discord and Google Play addresses, for `assets/links.js`. Until then both read "Coming soon".
 - `app-ads.txt`, once the AdMob account exists (`NOTES.md` section 6). Never publish a sample file.
 - Merge approval.
