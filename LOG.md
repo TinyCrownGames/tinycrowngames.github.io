@@ -5,9 +5,9 @@
 - Gold coins (owner's request): three jump out with each click on the empty table, two or three when the ball hits a card hard. The ball is now an orange pinball, so the two are easy to tell apart.
 - The ball could get stuck between two cards (owner's report). Now it opens its eyes, looks around and trembles, and the Ball Drop card sneezes it out with "Achoo!" and five coins. The second time is quicker, the third time it drops through. Coins, and any ball that hardly moves for 1.6 s, also drop through. In the phone-size test the ball did not wedge, so the sneeze did not show there.
 - Forms can also go to the studio's Discord bot. Built and switched off (`discordForm` in `assets/links.js` is empty). Checked with stand-ins only: a message counts as sent if either Formspree or the bot takes it.
-- Checked: Firefox walk through the whole site 21 of 21; 36 quick clicks at phone and computer size in Chrome, no errors, memory steady, table empty afterwards. An earlier run with Chrome and Firefox tests side by side ended with both browsers crashing; the cause was not found, and it did not happen again when each ran alone.
+- Checked: walk through the whole site 21 of 21 in Firefox and WebKit (computer size) and Chrome (phone size); 36 quick clicks at phone and computer size in Chrome, no errors, memory steady, table empty afterwards. An earlier run with Chrome and Firefox tests side by side ended with both browsers crashing; the cause was not found, and it did not happen again when each ran alone.
 - Opera GX, acceleration off, one run each, other programs running: cards 58 fps, 57 with the mouse. While balls and coins fly it drops to about 35 fps; the version before the coins dropped the same way (38 and 29).
-- NOT checked: the other browsers again after this change, real phones.
+- NOT checked: Edge again after this change, real Safari, real phones.
 
 ## 2026-12-26 (night): shine without a graphics card, contact forms, ball physics, security, all browsers (branch site/crown-deck, not merged)
 
