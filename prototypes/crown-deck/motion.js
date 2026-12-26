@@ -101,26 +101,25 @@
   const label = `<g class="banner"><rect x="58" y="366" width="214" height="54" rx="8" fill="#FFB21A" stroke="currentColor" stroke-width="3"/><text x="165" y="403.5" text-anchor="middle">Coming soon</text></g>
     <g class="tag"><path d="M29 74H72V426H29Z M258 74H301V426H258Z" fill="#FFB21A" stroke="currentColor" stroke-width="1.4"/><text transform="translate(61 250) rotate(-90)" text-anchor="middle">Coming soon</text><text transform="translate(269 250) rotate(90)" text-anchor="middle">Coming soon</text></g>`;
   const pips = '<use href="#crown" x="35" y="38" width="31" height="23"/><use href="#crown" x="264" y="38" width="31" height="23"/>';
-  const light = c => `<div class="foil ${c}" aria-hidden="true"><i class="band"></i><i class="spot"></i><i class="sweep"></i></div>`;
-  const edges = '<i class="edge a"></i><i class="edge b"></i>';
-  // foil first, black ink printed over it
-  const backArt = extra => `${light('')}<svg viewBox="0 0 330 500" preserveAspectRatio="none" aria-hidden="true">
+  // the flat print. When WebGL is there, light.js draws the same art as real materials into the canvas on top.
+  const surface = '<canvas class="surf" aria-hidden="true"></canvas>';
+  const backArt = extra => `<svg viewBox="0 0 330 500" preserveAspectRatio="none" aria-hidden="true">
     <clipPath id="fr"><path d="${frameIn}"/></clipPath>
     <path d="M34 20H296A14 14 0 0 1 310 34V466A14 14 0 0 1 296 480H34A14 14 0 0 1 20 466V34A14 14 0 0 1 34 20Z" fill="none" stroke="currentColor" stroke-width="3"/>
     <path d="${frameIn}" fill="none" stroke="currentColor" stroke-width="1.4"/>
     <path d="${rays}" clip-path="url(#fr)" stroke="currentColor" stroke-width="1.5"/>
     <circle cx="165" cy="250" r="96" fill="none" stroke="currentColor" stroke-width="3"/>
-    <use href="#crown" x="101" y="200" width="128" height="96"/>${pips}<g transform="rotate(180 165 250)">${pips}</g>${extra}</svg>`;
+    <use href="#crown" x="101" y="200" width="128" height="96"/>${pips}<g transform="rotate(180 165 250)">${pips}</g>${extra}</svg>${surface}`;
   const putback = '<button class="putback" type="button" aria-label="Put the card back"><svg aria-hidden="true"><use href="#cross"/></svg></button>';
-  const ballFace = `<div class="side face">${light('')}<div class="ink"><div class="art"><img src="../../games/ball-drop/img/shot-1.webp" width="720" height="1280" alt="An orange ball flying through a blue pinball drum." draggable="false"></div>
-    ${light('gloss')}<span class="index" aria-hidden="true"><svg><use href="#crown"/></svg></span>
+  const ballFace = `<div class="side face">${surface}<div class="ink"><div class="art"><img src="../../games/ball-drop/img/shot-1.webp" width="720" height="1280" alt="An orange ball flying through a blue pinball drum." draggable="false"></div>
+    <span class="index" aria-hidden="true"><svg><use href="#crown"/></svg></span>
     <div class="words"><div class="plate"><h3 class="name">Ball Drop</h3><svg aria-hidden="true"><use href="#crown"/></svg></div>
     <div class="more"><p>Pinball inside a drum. 75 levels, 3 worlds.</p>
     <a class="btn" href="../../games/ball-drop/#test" draggable="false">Join the playtest</a><button class="btn ghost" type="button" data-about aria-haspopup="dialog">About the game</button></div></div>${putback}</div>
-    <button class="open" type="button" aria-label="Ball Drop. Open the card."></button>${edges}<i class="shade"></i></div>`;
-  const soonFace = `<div class="side face soon">${light('')}<div class="ink"><svg class="pipc" aria-hidden="true"><use href="#crown"/></svg>${putback}
+    <button class="open" type="button" aria-label="Ball Drop. Open the card."></button><i class="shade"></i></div>`;
+  const soonFace = `<div class="side face soon">${surface}<div class="ink"><svg class="pipc" aria-hidden="true"><use href="#crown"/></svg>${putback}
     <svg class="big" aria-hidden="true"><use href="#crown-line"/></svg>
-    <div><h3 class="name">Coming soon</h3><p>A new game goes here when it is ready to play.</p></div></div>${edges}<i class="shade"></i></div>`;
+    <div><h3 class="name">Coming soon</h3><p>A new game goes here when it is ready to play.</p></div></div><i class="shade"></i></div>`;
 
   /* ---------- the hand ---------- */
   const N = 3, BD = 1; // one game in front, an empty slot either side
@@ -139,6 +138,8 @@
       const s = Math.min(.86, H * .52 / ch, W * .7 / cw);
       G = { W, H, cw, ch, s, s2: s * .87, near: W * .222, far: W * .7, slide: W * .52, turn: 8, drop: ch * s * .04, y: H * .53, lift: 14, pickY: H * .51, push: 60, unit: W * .42 };
     }
+    hand.style.setProperty('--floor', G.y + G.ch * G.s / 2 - H * .055 + 'px');
+    G.wordsH = cards[BD].words.offsetHeight;
     // the crown: where it starts, where it stands to deal, and how large it must be to fill the screen
     let x = 0, y = 0, e = mark; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
     const ks = Math.min(W * .84 / 48, H * (w ? .4 : .34) / 36), base = H * (w ? .945 : .92), full = Math.max(H / 9.4, W / 25);
@@ -163,15 +164,17 @@
     }
     return t;
   }
+  function sway(t, i, k) { const a = performance.now() / 1000; t.ry += Math.sin(a * .72 + i * .9) * 7 * k; t.rx += Math.sin(a * .51 + i * 1.3 + 1) * 4 * k; }
   function aim(c, i) {
     const t = rest(i, c.t);
     if (picked === i) {
       Object.assign(t, { x: 0, y: G.pickY, r: 0, s: 1 });
       if (ptr) { t.ry = clamp((ptr.x - G.W / 2) / 300, -1, 1) * 9; t.rx = clamp(-(ptr.y - G.pickY) / 320, -1, 1) * 7; }
-      return;
+      return; // no breathing here: an open card holds still, so its buttons do not drift under a finger
     }
     if (picked >= 0) { const d = i < picked ? -1 : 1; t.x += d * G.push; t.y += 40; t.r += d * 5; t.sh = .72; return; }
     if (bow) { t.y = G.H + G.ch * c.t.s * (i === BD ? .1 : .16); t.x *= .8; t.rx = -14; return; } // the hand bows
+    if (!ptr && !drag) sway(t, i, 1);
     if (hover === i) { const a = t.r * Math.PI / 180; t.x += Math.sin(a) * G.lift; t.y -= Math.cos(a) * G.lift; t.s *= 1.03; }
     else if (hover >= 0) t.x += (i < hover ? -1 : 1) * 16;
     if (ptr) { // the card leans toward the pointer
@@ -192,37 +195,71 @@
     const g = io(b), h = over(b);
     p.x = lerp(x, p.x, h); p.r = lerp(r0 * e, p.r, h); p.s = geo(s, p.s, g); p.y = lerp(lerp(y0, y1, e), p.y, g);
     p.rx = -26 * a * (1 - a) * 4 * (1 - b) + 10 * Math.sin(b * Math.PI); p.ry = 0;
-    c.turn = side ? 0 : lerp(0, 180, io(seg(a, [.3, .92])));
+    c.turn = side ? 180 * io(c.flip01) : lerp(0, 180, io(seg(a, [.3, .92])));
     c.lift = b; c.seen = a > 0;
   }
-  const lx = c => clamp((c.p.ry + c.spin) * 1.75 - c.p.rx * .9 + c.p.r * .8 + c.p.x / G.W * 14, -33, 33);
   function drawCard(c, i) {
     const p = c.p, st = c.el.style;
     st.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) rotate(${p.r.toFixed(3)}deg) scale(${p.s.toFixed(4)})`;
     st.opacity = c.seen ? '' : 0; // still there for the keyboard
     c.tilt.style.transform = `rotateX(${p.rx.toFixed(2)}deg) rotateY(${(p.ry + c.spin).toFixed(2)}deg)`;
-    if (i === BD) c.flip.style.transform = c.turn >= 180 ? '' : `rotateY(${c.turn.toFixed(1)}deg)`;
-    c.shadow.style.opacity = (c.lift * Math.abs(Math.cos((c.spin + p.ry) * Math.PI / 180))).toFixed(2);
+    c.flip.style.transform = `rotateY(${c.turn.toFixed(1)}deg)`;
+    if (c.words) c.words.style.transform = `translateY(${((1 - c.plate) * (G.wordsH - 86)).toFixed(1)}px)`;
+    c.shadow.style.opacity = (c.lift * Math.abs(Math.cos((c.spin + p.ry + c.turn) * Math.PI / 180))).toFixed(2);
     c.shades.forEach(s => s.style.opacity = p.sh.toFixed(3));
-    // light: the angle slides the two bands, the pointer adds a soft spot, the raised edge flashes
-    const l = lx(c), v = c.vars, flash = Math.min(1, (Math.abs(p.ry) + Math.abs(p.rx)) / 13);
-    st.setProperty('--lx', l.toFixed(2));
-    st.setProperty('--ea', (clamp((p.ry - p.rx) / 14) * .9).toFixed(2)); st.setProperty('--eb', (clamp((p.rx - p.ry) / 14) * .9).toFixed(2));
-    let la = 0;
-    if (ptr && live && !bow && (picked < 0 || picked === i)) {
-      const a = -p.r * Math.PI / 180, dx = ptr.x - G.W / 2 - p.x, dy = ptr.y - p.y, u = (dx * Math.cos(a) - dy * Math.sin(a)) / p.s, w = (dx * Math.sin(a) + dy * Math.cos(a)) / p.s;
-      v.x = clamp(u / G.cw * 100 + 50, -40, 140); v.y = clamp(w / G.ch * 100 + 50, -40, 140);
-      if (Math.abs(v.x - 50) < 85 && Math.abs(v.y - 50) < 85) la = .35 + .5 * flash;
-      st.setProperty('--px', v.x.toFixed(1)); st.setProperty('--py', v.y.toFixed(1));
-    }
-    v.a += (la - v.a) * .16; st.setProperty('--la', v.a.toFixed(3));
-    return Math.abs(la - v.a) > .01;
   }
+  // turning over and the name plate sliding up: plain eased time, so the light always knows the exact angle
+  function turning(c, i, dt) {
+    const up = picked === i ? 1 : 0; let busy = false;
+    if (i !== BD) { const d = up - c.flip01; if (d) { c.flip01 = clamp(c.flip01 + Math.sign(d) * Math.min(Math.abs(d), dt / .52)); busy = true; } c.turn = 180 * io(c.flip01); }
+    else { const d = up - c.plate; if (Math.abs(d) > .001) { c.plate += d * (1 - Math.exp(-dt / .11)); busy = true; } else c.plate = up; }
+    return busy;
+  }
+
+  /* ---------- light on the cards (light.js), when the device can ---------- */
+  let glow = null, glowTry = 0, skip = 0, quality = 1, slow = 0;
+  // too slow on this device? draw the cards smaller, and if that is not enough go back to the flat print
+  function pace(ms) {
+    if (!glow || !live || ms > 1000) return; slow = Math.max(0, slow + (ms > 55 ? 1 : -1)); if (slow < 24) return;
+    slow = 0; quality = quality === 1 ? .6 : 0; if (quality) loadLight(); else { glowTry++; root.classList.remove('lit'); glow.free(); glow = null; }
+  }
+  function shine(force) {
+    if (!glow) return;
+    const quick = cards.some((c, i) => c.spin || Math.abs(c.v.ry) + Math.abs(c.v.rx) > 30 || (picked === i ? 1 : 0) !== (i === BD ? c.plate : c.flip01));
+    if (!force && !quick && !wide.matches && calm() && (skip ^= 1)) return; // half rate on phones while the hand only breathes
+    cards.forEach((c, i) => {
+      if (!c.seen || (MOTION && c.p.y * 1 > G.H + G.ch)) return;
+      const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
+      const key = [front, p.r.toFixed(2), p.rx.toFixed(2), total.toFixed(2), p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(3), c.plate.toFixed(3)].join();
+      if (key === c.key && !force) return; c.key = key;
+      glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: p.rx, ry: total + (front ? 180 : 0), x: p.x, y: p.y - G.H / 2, s: p.s, eye: 1500, plate: c.plate, seed: i * .31 + .1 });
+    });
+  }
+  async function loadLight() { // after the page is up and usable; anything missing leaves the flat print
+    const run = ++glowTry, old = glow; root.classList.remove('lit'); glow = null; if (old) old.free();
+    try {
+      if (!window.WebGL2RenderingContext || !quality) return;
+      if (!window.CardLight) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'light.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+      const soon = $('h3', cards[0].face), ink = $('.ink', cards[0].face), img = $('.art img', cards[BD].face), wd = cards[BD].words; await img.decode();
+      let y = 0; for (let e = soon; e && e !== ink; e = e.offsetParent) y += e.offsetTop;
+      const g = await CardLight.create({
+        cw: G.cw, ch: G.ch, k: Math.min(devicePixelRatio || 1, wide.matches ? 2 : 1.5) * quality, small: !wide.matches, tags: matchMedia('(max-width:1000px)').matches, big: wide.matches, img,
+        name: parseFloat(getComputedStyle($('.name', cards[BD].face)).fontSize), words: wd.offsetHeight, soon: { y, h: soon.offsetHeight }, maps: old && old.small === !wide.matches ? old.maps : null,
+        lost: () => { root.classList.remove('lit'); glow = null; }
+      });
+      if (run !== glowTry) { g && g.free(); return; }
+      if (!g) return; g.small = !wide.matches; glow = g; cards.forEach(c => c.key = '');
+      if (still) stillLight(); else shine(true);
+      root.classList.add('lit'); if (MOTION) wake();
+    } catch (e) { console.warn('card light off:', e); root.classList.remove('lit'); glow = null; }
+  }
+  const stillLight = () => cards.forEach((c, i) => glow.draw(c.surf[1], i === BD ? 'ball' : 'soon', { r: 0, rx: -3, ry: [9, 7, -8][i], x: (i - 1) * 300, y: 0, s: 1, eye: 1500, plate: 1, seed: i * .31 + .1 }));
+
   function springs(dt) {
     let busy = !!(drag && drag.on);
     if (drag) drag.v *= Math.pow(.002, dt);
     cards.forEach((c, i) => {
-      aim(c, i); c.lift = c.seen = 1; c.turn = 180;
+      aim(c, i); c.lift = c.seen = 1; if (i === BD) c.turn = 180; if (turning(c, i, dt)) busy = true;
       const dragging = drag && drag.on, k = dragging ? 420 : 175, z = dragging ? 1 : .86, n = Math.max(1, Math.round(dt * 240)), h = dt / n;
       for (const key of KEYS) {
         const lean = key === 'rx' || key === 'ry', kk = lean ? 92 : key === 'sh' ? 110 : k, cc = 2 * (lean ? .46 : key === 'sh' ? 1 : z) * Math.sqrt(kk); // the lean is the soft one
@@ -234,7 +271,7 @@
         const dir = Math.sign(c.spinTo); c.spin += (c.spinTo - c.spin) * (1 - Math.exp(-dt * 4.2)) + dir * dt * 14;
         if ((c.spinTo - c.spin) * dir <= 0) c.spin = 0; else busy = true;
       }
-      if (drawCard(c, i)) busy = true;
+      drawCard(c, i);
     });
     return busy;
   }
@@ -243,12 +280,12 @@
     hand.textContent = ''; picked = hover = -1; stage.classList.remove('picked'); pos = BD;
     cards = Array.from({ length: N }, (_, i) => {
       const el = document.createElement('div'), game = i === BD;
-      el.className = 'card' + (game ? ' bd' : ''); el.style.setProperty('--sd', [0, .45, .9][i] - .8 + 's');
+      el.className = 'card' + (game ? ' bd' : '');
       el.innerHTML = `<div class="shadow"></div><div class="tilt"><div class="flip">${game
         ? `<div class="side back" aria-hidden="true">${backArt('')}</div>${ballFace}`
-        : `<button class="side back" type="button" aria-label="Coming soon. Turn the card over.">${backArt(label)}${edges}<i class="shade"></i></button>${soonFace}`}</div></div>`;
+        : `<button class="side back" type="button" aria-label="Coming soon. Turn the card over.">${backArt(label)}<i class="shade"></i></button>${soonFace}`}</div></div>`;
       el.style.zIndex = rank(i); hand.append(el);
-      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, vars: { x: 50, y: 50, a: 0 }, spin: 0, turn: 0, lift: 0 };
+      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0 };
       KEYS.forEach(k => { c.p[k] = c.v[k] = c.off[k] = 0; });
       c.locks = game ? [$('.more', el), $('.putback', el)] : [c.face];
       c.locks.forEach(l => l.inert = !still);
@@ -260,14 +297,14 @@
     });
   }
   const dip = c => c.shadow.animate([{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0, offset: .6 }, { opacity: 1 }], 540);
-  let pickedAt = 0;
+  let pickedAt = 0, pickedOn = 0;
   function pick(i, focus = true) {
     const old = cards[picked];
     if (old) {
       old.el.classList.remove('up'); if (picked !== BD) dip(old); old.locks.forEach(l => l.inert = true); old.back.inert = false;
       const j = picked; setTimeout(() => { if (picked !== j) old.el.style.zIndex = rank(j); }, 250);
     }
-    picked = i; hover = -1; bow = 0; pickedAt = scrollY;
+    picked = i; hover = -1; bow = 0; pickedAt = scrollY; pickedOn = performance.now();
     if (i < 0) pos = BD; // the hand always settles with the game in front
     stage.classList.toggle('picked', i >= 0);
     if (i >= 0) {
@@ -288,7 +325,7 @@
   const lock = on => { const g = innerWidth - root.clientWidth; root.style.overflow = on ? 'hidden' : ''; document.body.style.paddingRight = on && g ? g + 'px' : ''; page.inert = on; };
   function geometry() {
     const c = cards[BD];
-    if (MOTION) { c.p.rx = c.p.ry = c.v.rx = c.v.ry = c.spin = 0; ptr = null; drawCard(c, BD); }
+    if (MOTION) { c.p.rx = c.p.ry = c.v.rx = c.v.ry = c.spin = 0; ptr = null; drawCard(c, BD); shine(true); }
     const r = el => el.getBoundingClientRect(), W = root.clientWidth, H = innerHeight;
     const card = r(c.face), ink = r($('.ink', c.face)), words = r($('.words', c.face)), img = r($('.art img', c.face)), name = r($('.name', c.face)), shot = r($('img', shots)), title = r(abT);
     const z = card.width / G.cw || 1;
@@ -329,11 +366,11 @@
       busyAbout = true;
       const c = cards[BD], shot = $('img', shots).getBoundingClientRect();
       stage.classList.add('snap'); if (picked >= 0) pick(-1, false);
-      ptr = null; c.spin = 0; c.el.style.zIndex = 50;
+      ptr = null; c.spin = c.plate = 0; c.el.style.zIndex = 50;
       cards.forEach((c, i) => { rest(i, c.t); KEYS.forEach(k => { c.p[k] = c.t[k]; c.v[k] = 0; }); drawCard(c, i); });
       const img = $('.art img', c.face), at = Math.max(shot.left, -shot.width * 1.2);
       c.p.s *= shot.width / img.getBoundingClientRect().width; drawCard(c, BD);
-      const now = img.getBoundingClientRect(); c.p.x += at - now.left; c.p.y += shot.top - now.top; drawCard(c, BD);
+      const now = img.getBoundingClientRect(); c.p.x += at - now.left; c.p.y += shot.top - now.top; drawCard(c, BD); shine(true);
       const fade = about.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' });
       setTimeout(wake, 70);
       await fade.finished;
@@ -401,6 +438,7 @@
 
   build();
   if (still) {
+    G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; addEventListener('load', () => document.fonts.ready.then(loadLight)); wide.addEventListener('change', () => { build(); G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; loadLight(); });
     openHand = () => { $('#games').scrollIntoView({ behavior: 'instant' }); $('[data-about]').focus({ preventScroll: true }); resetJewels(); };
     return;
   }
@@ -453,7 +491,7 @@
     // the cards stay behind the rim until all three are in the air
     const front = t >= T.open[0];
     set(deal, front, 'front'); deal.style.clipPath = front ? 'none' : `inset(0 0 ${(H - L.base + 2).toFixed(1)}px 0)`;
-    set(table, t > 2.02, 'in'); set(stage, t >= T.hand, 'live');
+    hand.style.setProperty('--pool', seg(t, [1.95, 2.3]).toFixed(2)); set(table, t > 2.02, 'in'); set(stage, t >= T.hand, 'live');
     const d = t > 1.85; if (d !== dark) { dark = d; theme.content = d ? '#0D0D0C' : '#FFB21A'; }
     if (t > lastT) {
       T.rise.forEach(([s], o) => lastT < s + .1 && t >= s + .1 && FX.burst(W / 2, L.base - 14 * C.s, 9, { ink: 1, up: 260, wide: 18 * C.s }));
@@ -592,7 +630,9 @@
   /* ---------- one loop for scroll and cards; sleeps when still ---------- */
   let cur = 0, raf = 0, prev = 0;
   const target = () => clamp(scrollY / U, 0, T.end);
+  let running = false;
   function frame(now) {
+    if (running) pace(now - prev);
     const dt = clamp((now - prev) / 1000, .001, .05); prev = now;
     const to = target(); cur += (to - cur) * (1 - Math.exp(-dt / .07)); if (Math.abs(to - cur) < .0004) cur = to;
     draw(cur);
@@ -601,15 +641,15 @@
     if (live) busy = springs(dt) || busy;
     else {
       if (was) { if (picked >= 0) pick(-1, false); hover = -1; drag = null; ptr = null; bow = 0; pos = BD; cards.forEach((c, i) => { flight(c, i, cur); c.spin = 0; KEYS.forEach(k => { c.off[k] = c.p[k] - c.t[k]; }); }); }
-      cards.forEach((c, i) => { flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); drawCard(c, i); });
+      cards.forEach((c, i) => { flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); if (turning(c, i, dt)) busy = true; drawCard(c, i); });
     }
-    idleLight();
+    shine(); if (live && calm()) busy = true;
     FX.go();
-    raf = 0; if (busy) raf = requestAnimationFrame(frame);
+    raf = 0; running = !!busy; if (busy) raf = requestAnimationFrame(frame);
   }
   function wake() { if (!raf && MOTION) { prev = performance.now() - 16; raf = requestAnimationFrame(frame); } }
-  // the slow sweep of light runs when nobody is steering it and the hand is on screen
-  const idleLight = () => set(root, live && !ptr && picked < 0 && scrollY < T.end * U + G.H * .8 && about.hidden && help.hidden, 'idle');
+  // with nobody steering, the cards breathe a little, so the reflections keep moving. Stops when the hand is off screen or covered.
+  const calm = () => live && !ptr && !drag && !bow && scrollY < T.end * U + G.H * .8 && about.hidden && help.hidden;
   const layout = () => { measure(); FX.size(); cur = lastT = target(); wake(); };
 
   /* ---------- moving the page by itself; the visitor always wins ---------- */
@@ -738,18 +778,18 @@
   $$('[data-rise]').forEach(el => rises.observe(el));
 
   measure(); draw(0); cards.forEach((c, i) => { flight(c, i, 0); Object.assign(c.p, c.t); drawCard(c, i); });
-  wide.addEventListener('change', () => { build(); layout(); });
+  wide.addEventListener('change', () => { build(); layout(); loadLight(); });
   Promise.race([Promise.all([...[500, 700, 800].map(w => document.fonts.load(w + ' 20px Archivo')), ...$$('img', hand).map(i => i.decode().catch(() => { }))]), wait(2500)]).then(() => {
     layout();
     addEventListener('scroll', () => {
-      if (picked >= 0 && about.hidden && help.hidden && Math.abs(scrollY - pickedAt) > 30) pick(-1, false);
+      if (picked >= 0 && about.hidden && help.hidden && Math.abs(scrollY - pickedAt) > 30) { if (performance.now() - pickedOn < 300) pickedAt = scrollY; else pick(-1, false); } // focus may still be bringing the card into view
       wake();
     }, { passive: true });
-    addEventListener('resize', layout);
+    let sized = 0; addEventListener('resize', () => { const a = G.cw, b = G.ch; layout(); if (G.cw !== a || G.ch !== b) { clearTimeout(sized); sized = setTimeout(loadLight, 250); } });
     const to = { '#games': 'games', '#playtest': 'playtest' }[location.hash]; if (to) jump(places[to]());
     requestAnimationFrame(() => requestAnimationFrame(() => {
       hero.classList.add('in');
-      setTimeout(() => hero.classList.add('ready'), 1700); setTimeout(idle, 2150);
+      setTimeout(() => hero.classList.add('ready'), 1700); setTimeout(idle, 2150); setTimeout(loadLight, 900);
       setTimeout(() => $$('img', shots).forEach(i => i.decode && i.decode().catch(() => { })), 2500);
     }));
   });
