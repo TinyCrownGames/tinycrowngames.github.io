@@ -8,6 +8,7 @@
 - Checked: walk through the whole site 21 of 21 in Firefox and WebKit (computer size) and Chrome (phone size); 36 quick clicks at phone and computer size in Chrome, no errors, memory steady, table empty afterwards. An earlier run with Chrome and Firefox tests side by side ended with both browsers crashing; the cause was not found, and it did not happen again when each ran alone.
 - Opera GX, acceleration off, one run each, other programs running: cards 58 fps, 57 with the mouse. While balls and coins fly it drops to about 35 fps; the version before the coins dropped the same way (38 and 29).
 - Privacy pages: the owner's full name is no longer repeated under Contact (owner's request). It stays once at the top of each page, to say who is responsible for the data.
+- The owner sent two real problem reports (topics Purchase and Level): both reached the Formspree inbox, not spam, with subjects starting "[Problem] Ball Drop". The playtest sign-up is still to be tried with a real message.
 - NOT checked: Edge again after this change, real Safari, real phones.
 
 ## 2026-12-26 (night): shine without a graphics card, contact forms, ball physics, security, all browsers (branch site/crown-deck, not merged)
