@@ -116,7 +116,7 @@ li::marker{color:var(--o)}
 .form .tick input[aria-invalid=true]{outline:3px solid var(--k);outline-offset:3px}
 .form .btn{cursor:pointer}.form .btn[aria-disabled]{opacity:.6}
 .form .note{min-height:1.6em;margin:14px 0 0}
-.trap{position:absolute;left:-9999px}
+.trap{position:absolute;left:-9999px}.human{min-height:65px;max-width:420px;margin:16px 0}
 .reach{max-width:calc(760px + var(--pad)*2)}
 .reach h1{font-size:var(--t-3xl);line-height:.95;margin-bottom:18px}
 .reach .form{background:var(--o);color:var(--k);border-radius:var(--block);padding:clamp(24px,5vw,48px) clamp(20px,4.5vw,44px);margin-top:28px}

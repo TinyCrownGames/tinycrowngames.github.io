@@ -1,10 +1,20 @@
 /* Sends the site's forms without a mail app. A form takes part with data-contact="contact", "report" or "playtest".
    They go to Formspree, which emails them to the studio (contactForm in links.js) and, once discordForm is set there,
    also to the studio's Discord bot. A message counts as sent when either one took it.
+   With captchaKey set, every message needs a fresh Cloudflare Turnstile check. Formspree verifies it, so a script that
+   skips this page gets nothing through. Its code loads only when someone starts using a form.
    No email address is stored in this website. */
 (function () {
   var URL_ = (window.TINY_CROWN_LINKS || {}).contactForm || "", ready = /^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(URL_);
   var BOT = (window.TINY_CROWN_LINKS || {}).discordForm || "", bot = /^https:\/\/crownling\.tinycrownsupport\.workers\.dev\/site-form$/.test(BOT);
+  var LOST = "The human check did not go through. Check your connection or ad blocker, then try again.";
+  var KEY = (window.TINY_CROWN_LINKS || {}).captchaKey || "", api;
+  function turnstile() { // loaded once, on first use; a failed load can be tried again
+    return api = api || new Promise(function (yes, no) {
+      var s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+      s.onload = function () { window.turnstile ? yes() : no(); }; s.onerror = no; document.head.appendChild(s);
+    }).catch(function () { api = null; throw 0; });
+  }
   var MAIL = /^[^\s@<>,;:"()\[\]\\]+@[^\s@<>,;:"()\[\]\\]+\.[^\s@<>,;:"()\[\]\\]{2,}$/;
   var TAG = { contact: "Contact", report: "Problem", playtest: "Playtest sign-up" }; // subjects start with [one of these], so Gmail can filter them
   document.querySelectorAll("form[data-contact]").forEach(function (form) {
@@ -13,6 +23,17 @@
     var pick = form.querySelector("select[data-hints]"), hint = pick && document.getElementById(pick.getAttribute("data-hints")), plain = hint && hint.textContent;
     function help() { if (hint) hint.textContent = pick.selectedOptions[0].getAttribute("data-hint") || plain; }
     if (pick) { pick.addEventListener("change", help); help(); } // the browser may bring back an earlier choice
+    var box = null, widget = null, token = "", waiting = false, broken = false, eager = false; // eager: Send was pressed before the check was done
+    function check() { // puts the human check above the button
+      if (!KEY || widget !== null || waiting) return; waiting = true;
+      if (!box) { box = document.createElement("div"); box.className = "human"; send.parentNode.insertBefore(box, send); }
+      turnstile().then(function () {
+        broken = false; widget = window.turnstile.render(box, { sitekey: KEY, theme: "dark", size: box.clientWidth < 300 ? "compact" : "flexible", action: form.getAttribute("data-contact"),
+          callback: function (t) { token = t; broken = false; if (/human check/.test(note.textContent)) say(""); if (eager) { eager = false; form.requestSubmit ? form.requestSubmit() : send.click(); } },
+          "expired-callback": function () { token = ""; }, "error-callback": function () { token = ""; broken = true; if (eager) { eager = false; say(LOST); } return true; } });
+      }).catch(function () { broken = true; if (eager) { eager = false; say(LOST); } }).then(function () { waiting = false; });
+    }
+    form.addEventListener("focusin", check);
     form.noValidate = true; // the messages below replace the browser's own
     form.addEventListener("input", function (e) { e.target.removeAttribute("aria-invalid"); });
     form.addEventListener("submit", function (e) {
@@ -24,6 +45,7 @@
       if (!MAIL.test(email)) return say(email ? "That email address does not look complete." : "Add your email address, so we can reply.", f.email);
       if (f.age && !f.age.checked) return say("The test is for players aged 13 and over. Tick the box if that is you.", f.age);
       if (!ready) return say("Sending is not switched on yet. Please come back soon.");
+      if (KEY && !token) { if (broken && widget !== null) window.turnstile.reset(widget); eager = true; check(); return say("One moment. Your message goes out as soon as the human check above the button is done."); }
       if (f._gotcha.value) return say("Sent."); // a field people cannot see: only robots fill it in
       var data = new FormData(form), about = [data.get("game"), data.get("topic")].filter(Boolean).join(": "); data.set("email", email); data.delete("_gotcha"); data.set("form", form.getAttribute("data-contact"));
       data.set("subject", "[" + TAG[form.getAttribute("data-contact")] + "] " + (about || "Website"));
@@ -44,7 +66,8 @@
           else throw 0;
         })
         .catch(function () { say("That did not go through. Check your connection and try again. Your text is still here."); })
-        .then(function () { clearTimeout(timer); busy = false; send.removeAttribute("aria-disabled"); send.textContent = label; });
+        .then(function () { clearTimeout(timer); busy = false; if (widget !== null) { token = ""; window.turnstile.reset(widget); } // each check is good for one message
+        send.removeAttribute("aria-disabled"); send.textContent = label; });
     });
   });
 })();

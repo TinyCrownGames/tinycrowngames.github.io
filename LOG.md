@@ -11,6 +11,7 @@
 - The owner sent two real problem reports (topics Purchase and Level): both reached the Formspree inbox, not spam, with subjects starting "[Problem] Ball Drop". The playtest sign-up is still to be tried with a real message.
 - `privacy.html`: the Discord line now says that Cloudflare sees the IP address and how the hourly limit works (facts from the Discord session).
 - Game page, Help and the draft Ball Drop policy corrected from the game code: what needs a connection, which analytics events are sent, crash reporting present but off, connections before the consent answer, no in-game note about policy changes, starter pack, and no more claim that every level was shown to be clearable without paying.
+- Human check on every form (owner's request, against robots): Cloudflare Turnstile, loaded when someone starts using a form, one check per message. Off until `captchaKey` in `assets/links.js` is set and the secret key is in Formspree. Tested in Chrome and Firefox with Cloudflare's own test keys and a stand-in for Formspree: pass, fail, blocked, two messages in a row, Send pressed early, phone size. `privacy.html` describes it. Formspree itself refusing a message without a check is NOT tested yet.
 - NOT checked: Edge again after this change, real Safari, real phones.
 
 ## 2026-12-26 (night): shine without a graphics card, contact forms, ball physics, security, all browsers (branch site/crown-deck, not merged)
