@@ -99,6 +99,12 @@ li::marker{color:var(--o)}
 .signup :focus-visible{outline-color:var(--k)}
 .signup .btn:focus-visible{border-radius:999px}
 .signup-main .btn{width:100%}
+/* other ways to send the same email (assets/mail.js). The webmail links are for computers: phones have a mail app */
+.mail-ways:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-bottom:16px}
+.mail-ways p{flex-basis:100%;margin:0;font-size:var(--t-s)}
+.mail-ways .way{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:700 var(--t-m) var(--font);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.mail-ways .said:empty{display:none}
+@media(hover:none){.mail-ways .web{display:none}}
 .signup-other{border-top:2px solid var(--k);padding-top:18px;margin-top:24px;font-size:var(--t-s)}
 .signup-other p:last-child{margin-bottom:0}
 .signup-other a{display:flex;width:fit-content;max-width:100%;align-items:center;min-height:44px;font-weight:700;font-size:var(--t-m);overflow-wrap:anywhere}
