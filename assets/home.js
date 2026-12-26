@@ -34,6 +34,7 @@ const GAME = {
   try { start(); } catch (e) { // whatever happens, leave a page that can be read
     console.error(e); root.className = ''; document.getElementById('track').style.height = ''; document.getElementById('hand').innerHTML = plainHand;
     const h = document.getElementById('help'); h.hidden = false; h.removeAttribute('role'); h.removeAttribute('aria-modal'); document.querySelector('.playtest').after(h);
+    document.querySelectorAll('.qa details').forEach(d => d.open = true); document.querySelectorAll('.jewel').forEach(b => b.disabled = true);
   }
   function start() {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -466,8 +467,9 @@ const GAME = {
     if (location.hash === '#help') history.replaceState(null, '', location.pathname + location.search); // so the same link works again
     if (helpFrom) helpFrom.focus({ preventScroll: true }); wake();
   }
-  const newTab = e => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-  $$('[data-help]').forEach(b => b.addEventListener('click', e => { if (newTab(e)) return; e.preventDefault(); openHelp(b); }));
+  const gone = () => !root.className; // start() failed: links and keys do what the plain page does
+  const native = e => gone() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+  $$('[data-help]').forEach(b => b.addEventListener('click', e => { if (native(e)) return; e.preventDefault(); openHelp(b); }));
   $$('[data-help-close]').forEach(b => b.addEventListener('click', closeHelp));
   report.addEventListener('submit', e => {
     e.preventDefault();
@@ -482,6 +484,7 @@ const GAME = {
   report.elements.what.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 
   addEventListener('keydown', e => {
+    if (gone()) return;
     if (e.key === 'Escape') {
       if (MOTION && !help.hidden) return closeHelp();
       if (!about.hidden) return closeAbout();
@@ -742,7 +745,7 @@ const GAME = {
   const spot = el => () => el.getBoundingClientRect().top + scrollY;
   const places = { top: () => 0, games: () => T.stop * U, playtest: spot(playtest), contact: spot($('#contact')) };
   $$('[data-goto]').forEach(a => a.addEventListener('click', e => {
-    if (newTab(e)) return; e.preventDefault(); const n = a.dataset.goto; if (picked >= 0) pick(-1, false);
+    if (native(e)) return; e.preventDefault(); const n = a.dataset.goto; if (picked >= 0) pick(-1, false);
     if (n === 'games' && scrollY < T.stop * U) openHand(); else travel(places[n](), 1500, () => n === 'playtest' && $('.mega').focus({ preventScroll: true }), io);
   }));
   ['wheel', 'touchmove'].forEach(n => addEventListener(n, cancelOpen, { passive: true }));
@@ -753,10 +756,10 @@ const GAME = {
   hero.addEventListener('focusin', () => { if (cur > .3) jump(0); });
   [table, hand].forEach(el => el.addEventListener('focusin', () => { if (cur < T.hand || scrollY > T.end * U + 60) { jump(T.stop * U); live = true; } }));
 
-  $('#skip').addEventListener('click', e => { e.preventDefault(); jump(T.stop * U); cards[BD].back.focus({ preventScroll: true }); });
+  $('#skip').addEventListener('click', e => { if (gone()) return; e.preventDefault(); jump(T.stop * U); cards[BD].back.focus({ preventScroll: true }); });
   // arriving by address: /#games, /#playtest, /#contact go straight there, /#help opens the panel
   function arrive() {
-    const n = location.hash.slice(1); if (n === 'help') return openHelp(null);
+    const n = location.hash.slice(1); if (gone()) return; if (n === 'help') return openHelp(null);
     if (!Object.hasOwn(places, n)) return closeHelp(); // Back from /#help closes the panel
     if (!help.hidden) { helpFrom = null; help.hidden = true; lock(false); } if (!about.hidden) return;
     if (picked >= 0) pick(-1, false); cancelOpen(); jump(places[n]());
