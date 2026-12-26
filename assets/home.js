@@ -271,20 +271,23 @@ const GAME = {
 
   /* ---------- how much this device can afford ----------
      0 low: flat printed cards, no floating dust, small shadows. 1 middle: the card light at lower resolution, only on
-     the settled hand, less dust. 2 high: everything. Start at 0, step up while frames arrive on time, step down
-     within half a second of late ones, and never climb back to a tier that failed. Nothing is stored. */
+     the settled hand, less dust. 2 high: everything. Start at 0; a device whose first frames all arrive on time goes
+     straight to its best tier, during the opening. Step down within half a second of late frames. A tier that failed
+     twice rests, 15 s at first and then twice as long each time, in case it was another program. Nothing is stored. */
   const hints = () => {
     const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4;
     return (navigator.connection || {}).saveData || cores <= 2 || mem <= 2 ? 0 : cores <= 4 && mem <= 4 ? 1 : 2;
   };
-  let tier = 0, cap = hints(), probed = false, moved1 = 0, building = false, strikes = [0, 0, 0];
+  let tier = 0, cap = hints(), probed = false, moved1 = 0, building = false, strikes = [0, 0, 0], best = cap, pause = 15000, heal = 0;
   root.dataset.tier = 0;
-  const atRest = () => performance.now() - moved1 > 600 && !(drag && drag.on) && !auto && !busyAbout;
+  const atRest = () => performance.now() - moved1 > 300 && !(drag && drag.on) && !auto && !busyAbout;
   const moving = () => performance.now() - moved1 < 250 || !!(drag && drag.on) || !!auto || busyAbout || document.hidden;
   ['scroll', 'wheel', 'touchstart', 'touchmove'].forEach(n => addEventListener(n, () => { moved1 = performance.now(); }, { passive: true }));
   // a software renderer draws the light on the processor: never use it there
   function probe() {
-    if (probed) return; probed = true;
+    if (probed) return; probed = true; look(); best = Math.min(best, cap);
+  }
+  function look() {
     const gl2 = o => document.createElement('canvas').getContext('webgl2', o);
     let gl = gl2({ failIfMajorPerformanceCaveat: true });
     if (!gl) { if (gl2()) cap = 0; return; }
@@ -310,13 +313,16 @@ const GAME = {
     // 8 of the last 90 frames late. Counted, not timed: a few long stalls while something is painted for the first time
     // are not the same as a slow device
     if (lates >= 8) { if (tier) setTier(tier - 1, true); last = []; lates = seen = late = 0; return; }
-    if (seen < 60 || now - since < 900) return;
-    if (late / seen < .04 && fastest <= 18 && tier < cap && atRest()) { probe(); if (tier < cap) setTier(tier + 1); }
+    const fresh = !tier && !strikes[1] && !strikes[2];
+    if (seen < 45 || now - since < (fresh ? 500 : 900)) return;
+    if (late / seen < .04 && fastest <= 18 && tier < cap && atRest()) { probe(); if (tier < cap) setTier(fresh ? cap : tier + 1); }
     seen = late = 0;
   }
   function setTier(n, down) {
     // one more try: the first scroll of a visit stalls while the browser prepares each effect, even on a fast computer
-    if (down && ++strikes[tier] > 1) cap = n;
+    if (down && ++strikes[tier] > 1) {
+      cap = n; if (!heal) { heal = setTimeout(() => { heal = 0; cap = best; strikes = [0, 1, 1]; prove(); }, pause); pause *= 2; }
+    }
     tier = n; if (down) setTimeout(prove, 2500);
     root.dataset.tier = n; settle = performance.now() + 500;
     FX && FX.level();
