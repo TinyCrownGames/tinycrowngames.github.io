@@ -7,7 +7,7 @@ function mailWays(box, href) {
   var s = encodeURIComponent(part.subject), b = encodeURIComponent(part.body), t = encodeURIComponent(to);
   box.textContent = "";
   function add(tag, text) { var el = document.createElement(tag); el.textContent = text; box.appendChild(el); return el; }
-  add("p", "Nothing opened? Write it here instead:");
+  add("p", "Nothing opened? Try this instead:");
   [["Gmail", "https://mail.google.com/mail/?view=cm&fs=1&to=" + t + "&su=" + s + "&body=" + b],
    ["Outlook", "https://outlook.live.com/mail/0/deeplink/compose?to=" + t + "&subject=" + s + "&body=" + b]].forEach(function (w) {
     var a = add("a", w[0]); a.href = w[1]; a.target = "_blank"; a.rel = "noopener noreferrer"; a.className = "way web";
