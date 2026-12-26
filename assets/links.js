@@ -4,7 +4,7 @@
    shows a plain "coming soon" text in its place, never a link.
    ============================================================ */
 var TINY_CROWN_LINKS = {
-  discord: "",          // "/discord/" once the server is open: that page holds the invite and forwards to it
+  discord: "/discord/", // our own page, discord/index.html: it holds the invite and forwards to it
   ballDropPlay: "",     // e.g. "https://play.google.com/store/apps/details?id=com.tinycrown.balldrop"
   contactForm: "https://formspree.io/f/xoewynlv", // the Tiny Crown form on formspree.io. While empty, forms say sending is not switched on
   captchaKey: "",       // the PUBLIC site key of the Cloudflare Turnstile widget. Empty = no human check. The secret key belongs in Formspree's settings only, never in this file
