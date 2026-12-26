@@ -31,6 +31,7 @@
      started after 5 seconds, or cannot be loaded, they come off again and the plain page stays. -->
 <script>(function(d){d.className='js '+(matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'motion');window.homeLate=setTimeout(function(){d.className=''},5000)})(document.documentElement)</script>
 <script src="assets/links.js" defer></script>
+<script src="assets/mail.js" defer></script>
 <script src="assets/home.js" defer onerror="document.documentElement.className=''"></script>
 </head>
 <body>
@@ -162,6 +163,7 @@
       <label class="field"><span>What happened?</span><textarea name="what" rows="4" maxlength="1500" aria-describedby="report-note"></textarea></label>
       <button class="send" type="submit">Write the email</button>
       <p class="note" id="report-note" role="status">This opens your mail app with the details filled in. This page sends and stores nothing.</p>
+      <div class="mail-ways" id="report-ways" hidden></div>
     </form>
     <p class="addr"><span class="needs-js">No mail app? </span>Write to <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a></p>
   </div>

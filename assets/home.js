@@ -482,7 +482,9 @@ const GAME = {
     const subject = `${d.get('game')}: ${d.get('type')}`;
     const body = `What happened:\r\n${what}\r\n\r\nType: ${d.get('type')}\r\nAbout: ${d.get('game')}\r\nPhone or tablet: ${d.get('model').trim() || 'not given'}\r\n`;
     note.textContent = 'Your mail app should open now. Check the email there and press send.';
-    location.href = `mailto:tinycrownsupport@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mail = `mailto:tinycrownsupport@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (window.mailWays) mailWays($('#report-ways'), mail); // mail.js: for browsers where the next line opens nothing
+    location.href = mail;
   });
   report.elements.what.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 
