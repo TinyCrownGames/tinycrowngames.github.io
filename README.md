@@ -11,6 +11,7 @@ Current state, decisions and the release CHECK list: `NOTES.md`. Done log: `LOG.
 - `contact.html` and `assets/contact.js` the contact page, and the sending of all three forms through Formspree. No email address is stored in the site
 - Every page starts with a Content-Security-Policy: a new outside address or inline script must be added there or the browser blocks it
 - `assets/style.css` styles of every other page
+- `discord/index.html` forwards to the Discord invite, which stands only there. The game's Discord button opens this page too, so its address must stay
 - `assets/links.js` the Discord, Google Play and contact form addresses for the whole site (empty = "Coming soon")
 - `assets/fonts/` Archivo with its SIL Open Font License
 - `games/ball-drop/index.html` the game page; its art is in `games/ball-drop/img/`
