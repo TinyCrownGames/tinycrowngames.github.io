@@ -56,6 +56,7 @@ Nothing.
 - Device test: every fresh install touches the Firebase library once before consent. On a phone, record network traffic from the first start and confirm nothing is sent before the consent answer (details in `NOTES.md` section 4, "game findings").
 - Is BigQuery export off for analytics (F9)? Retention is settled at 14 months.
 - Privacy items that depend on the game's code, still open: F2, F4, F10, F11 and CHECK 7, 8, 10, 13. CHECK 3 and 4 are answered in code and need the device tests above. F3 (analytics reads the advertising ID) and F5 (no Firebase crash reporting) are answered from the code: confirm both in the release build. CHECK 1 (effective date): set it to the day the page goes live.
+- B1, bug reports: the "Report a bug" button is planned, not built (game and Discord sessions, 2026-12-26). Confirm fields and route. The live privacy policy must cover bug reports before players get the button, and the Google Play Data safety form must match.
 - Before merging: once the CHECK items are answered, remove the remaining `<!-- CHECK ... -->` comments from `games/ball-drop/privacy.html` (anyone can read them in the page source).
 - Firebase ships in the release: update the Google Play Data safety form and the Advertising ID declaration before release. Analytics reads the advertising ID, so both must show analytics and advertising purposes (`NOTES.md` section 4).
 - Do the feature graphic, store icon and share images match the Blazon style?
