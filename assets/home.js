@@ -308,7 +308,7 @@ const GAME = {
     debt = bad ? debt + Math.min(d, 90) : Math.max(0, debt - d / 8); hits = debt ? hits + bad : 0;
     if (!seen) since = now; seen++; if (bad) late++;
     // several late frames, not one or two long stalls while something is painted for the first time
-    if (debt > 210 && hits >= 5) { if (tier) setTier(tier - 1, true); debt = hits = seen = late = 0; return; }
+    if (debt > 210 && hits >= 7) { if (tier) setTier(tier - 1, true); debt = hits = seen = late = 0; return; }
     if (seen < 60 || now - since < 900) return;
     if (late / seen < .04 && fastest <= 18 && tier < cap && atRest()) { probe(); if (tier < cap) setTier(tier + 1); }
     seen = late = 0;
