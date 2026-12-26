@@ -103,8 +103,8 @@ p{margin:0 0 1em}
 .hero-art{margin:36px 0 var(--gap);border-radius:var(--radius);overflow:hidden;background:#4E8BE8}
 .hero-art img{width:100%}
 /* screenshot row under the feature graphic (see the slot in games/ball-drop/index.html):
-   swipeable row on phones, one row of 3 or 4 from tablet width up. The negative top margin pulls it up under the art. */
-.shots{display:grid;grid-auto-flow:column;grid-auto-columns:62%;gap:16px;align-items:start;overflow-x:auto;scroll-snap-type:x mandatory;margin:calc(16px - var(--gap)) 0 var(--gap);padding:4px}
+   swipeable row on phones (shots are 9:16), one row of 3 or 4 from tablet width up. The negative top margin pulls it up under the art. */
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:min(62%,280px);gap:16px;align-items:start;overflow-x:auto;scroll-snap-type:x mandatory;margin:calc(16px - var(--gap)) 0 var(--gap);padding:4px}
 .shots img{width:100%;border-radius:var(--radius);border:1px solid var(--line);scroll-snap-align:start}
 .two{display:grid;gap:48px}
 .prose{max-width:36em}

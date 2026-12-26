@@ -6,7 +6,7 @@ Current state, decisions and the release CHECK list: `NOTES.md`. Done log: `LOG.
 
 ## Files
 - `index.html` home: the studio in one line, the games, follow and contact
-- `games/ball-drop/index.html` the Ball Drop page; its art is in `games/ball-drop/img/`. The page has a commented-out screenshot slot under the feature graphic, with instructions beside it
+- `games/ball-drop/index.html` the Ball Drop page; its art is in `games/ball-drop/img/`. The page shows four screenshots (`shot-1.webp` to `shot-4.webp`, 720 x 1280) under the feature graphic; replace the files to change them
 - `games/ball-drop/privacy.html` Ball Drop privacy policy. **Keep this address**: Play Console and the game link to it.
 - `privacy.html` studio privacy page: what the website does, and a link to each game's policy
 - `404.html` served by GitHub Pages for any missing address (paths start with `/`)

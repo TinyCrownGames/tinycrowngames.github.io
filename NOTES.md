@@ -123,6 +123,8 @@ What changed in the policy:
 
 ### Update 2026-12-25 (ads consent everywhere)
 
+**History: the "not built" status and some sentences quoted here are replaced by "Update 2026-12-26 (ads consent, game findings)" below.**
+
 Newer than the updates above. The owner's words: "Ads outside consent regions needs to be asked still. US opt-out US players should be asked still and have the option in the privacy option too."
 
 This is about ads only. The analytics behaviour (F7, F8) is unchanged. **Status of A1 and A2: decided by the owner, not built, confirm in the build and on a phone before go-live.** As relayed in the task for this pass (game repo not read here), today's code shows the consent message and "Privacy options" only where the message is required, and has a US opt-out. Each sentence below has its own CHECK A1 or A2 comment directly before it in the page source.
@@ -139,14 +141,46 @@ This is about ads only. The analytics behaviour (F7, F8) is unchanged. **Status 
 - Unchanged, because they already fit: "where you have allowed personalised ads" (sections 3, 4, 4d, 6) and "where you allow that" (section 5 table).
 - CHECK 3 and CHECK 4 now depend on this build work. The AdMob consent message setup must cover the regions where players are asked. How the game asks outside the required regions, and the wording of the question, are not decided here; the policy only says "the game asks you".
 
-### CHECK list (the single current list, updated 2026-12-25)
+### Update 2026-12-26 (ads consent, game findings)
+
+Newer than the updates above. Source: the game session's report, relayed 2026-12-26 by another session (not typed by the owner; it implements the owner's decisions A1 and A2 of 2026-12-25). Finished code at da7969c, being joined to the game's integration branch. The game repo was not read in this pass. **NOT yet run in an APK or on a phone.**
+
+- a. In Europe (where Google's consent message is required), Google's message decides. Ads are not personalised until the player has answered.
+- b. Everywhere else the game asks its own question (titled "PERSONAL ADS?") before play. Ads are not personalised until the player says yes.
+- c. If Google's consent check takes over 4 seconds, level 1 can start before the question is shown. Ads are still not personalised until a yes.
+- d. "Privacy options" shows for every player.
+- e. A US opt-out keeps ads non-personalised even after a yes.
+- f. Analytics collection is unchanged: EEA, UK and Switzerland wait for the answer and stay off on a no; elsewhere on from the start; "Usage data" switch.
+
+**Status of A1 and A2: BUILT in code (da7969c), not confirmed in an APK or on a phone.** Confirm before go-live. The comments in the page source say the same.
+
+What changed in the policy (A1 is asking and personalisation, A2 is the button and the US opt-out):
+
+- Section 4, A1: "Before any ad is requested, the game uses Google's consent tool" is now "When the game starts, it uses Google's consent tool (the User Messaging Platform) to check whether Google's consent message is required where you are." The findings do not say that no ad at all is requested before the check ends, so the policy no longer says it.
+- Section 4, A1: "Where it is required, for example in the European Economic Area, the UK and Switzerland, Google's consent message asks you, and your answer decides whether ads are personalised. Until you have answered it, ads are not personalised."
+- Section 4, A1: "In all other places, including the United States, the game asks its own question about personalised ads, normally before you play. If the check takes more than a few seconds, the first level can start before you see the question. In these places, ads are not personalised until you say yes."
+- Section 4, A2: "The button is there for every player, wherever you play. If you have opted out in the United States, ads stay non-personalised even if you say yes to the question."
+- Section 4d, A1: "Saying no to personalised ads there means ads are not personalised, but it does not turn analytics off." (was "turns ad personalisation off", which read as if it is on before the answer)
+- Section 5 table, A1: Google's row is now "Ads, and Google's consent message where it is required".
+- Section 6, A1: "Wherever you play, including California, you are asked about personalised ads, and ads are not personalised until you allow it." A2, new last sentence: "If you have opted out in the United States, ads stay non-personalised even if you say yes."
+- Section 3, section 8 and all analytics wording: unchanged, they already fit.
+
+**To do, device tests:**
+
+- c: make Google's consent check slow (over 4 seconds) on a fresh install, start level 1 before the question shows, and confirm no personalised ad can show before a yes. Try it inside and outside the required regions.
+- d: "Privacy options" is visible and works for every player, inside and outside the required regions, including the US.
+- e: with a US opt-out set, say yes to the game's question and confirm ads stay non-personalised.
+
+Not covered by the findings: how a player makes the US opt-out, and what happens if the consent check fails completely (for example offline). The policy says nothing about either.
+
+### CHECK list (the single current list, updated 2026-12-26)
 
 **The first 14 items**
 
 1. **STILL OPEN.** "Effective date: December 24, 2026". What day does the page go live? Set the date to that day.
 2. **RESOLVED** by the owner (banners only on menus, the pause screen, and the win and lose pages). The policy names all of them.
-3. **STILL OPEN.** Section 4: "Before any ad is requested, the game uses Google's consent tool ... Where the law requires consent, for example in the European Economic Area, the UK and Switzerland, it shows Google's consent message first." Which regions is the AdMob consent message set up for, and are US state messages on too? **Now depends on the A1 build work:** the setup must cover the regions where players are asked.
-4. **STILL OPEN.** Section 4: the "Privacy options" button in Settings, now described as there "for every player who was asked, including players in the United States". Does it appear and work on a real device? **Now depends on the A2 build work:** test inside and outside the required regions, including the US.
+3. **ANSWERED in code (da7969c, 2026-12-26), needs the device check.** Section 4: where Google's consent message is required, for example in the EEA, the UK and Switzerland, it decides; everywhere else the game asks its own question (A1). On a phone, confirm which of the two shows inside and outside the required regions, and the 4 second case. The message must also be set up in AdMob for the required regions.
+4. **ANSWERED in code (da7969c, 2026-12-26), needs the device check.** Section 4: the "Privacy options" button in Settings "is there for every player, wherever you play" (A2). Confirm that it appears and works on a real device, inside and outside the required regions, including the US.
 5. **RESOLVED** by the owner (Support the Devs removes banner ads and gives 1,500 coins, plus 15 coins every 3rd win). The policy only says it removes the banner ads and gives coins.
 6. **STILL OPEN.** The game page names Support the Devs and says "Coin packs are also on sale." The code also has a `starter_pack` product. Does the Starter Pack ship? If yes, add it to the game page. (Policy section 4c names no products.)
 7. **STILL OPEN.** Section 4c: "After you reinstall, use "Restore Purchases" in the game's Settings." Does it restore Support the Devs, and should the policy say that used coin packs are not restored?
@@ -166,7 +200,7 @@ This is about ads only. The analytics behaviour (F7, F8) is unchanged. **Status 
 - **F4.** Section 2: "Google may use your IP address to give us an approximate location in analytics reports." Is location data collection in Google Analytics left on?
 - **F5.** **ANSWERED: no**, per the game code (ba3db47, 2026-12-25): crash reporting and Remote Config are off in store builds. Confirm in the release build; the comment stays until then. Section 2: "The game does not use Firebase for crash reports." If crash reporting is ever turned on, name it in sections 2, 4d, 5 and 7 (with its own retention).
 - **F6.** **RESOLVED** (owner confirmed 2026-12-25: analytics data can be used to personalise ads). Sections 4 and 4d: "Where you have allowed personalised ads, Google may also use information from analytics to personalise the ads you see." Section 3: "Google may also use information from analytics to personalise ads, where you have allowed personalised ads." Section 5 table: "Analytics: how the game is used. Google may also use it to personalise ads, where you allow that". Section 6: "The shared data includes information from analytics, which Google may use to personalise ads where you have allowed personalised ads." Which Google products are linked is not known, so the policy names none.
-- **F7.** **DECIDED by the owner and BUILT in code (ba3db47, 2026-12-25), not confirmed in an APK or on a phone.** The comments stay until it is confirmed; confirm before go-live. Section 4d: "In the European Economic Area, the UK and Switzerland, analytics waits until you have answered the consent message described in section 4." Then: "If you answer no, analytics stays off." Next paragraph: "In other places, analytics is on from the start, and the game does not ask about analytics first. Saying no to personalised ads there turns ad personalisation off, but it does not turn analytics off." Section 8: "Where the consent message is required, analytics still waits for your answer, even with the switch on. In other places, saying no to personalised ads does not turn analytics off, so use the switch for that." (The ads part of these sentences is A1, not built.) The old sentence "The consent message in section 4 is about ads" is removed. Have someone qualified check the consent design; describing it in the policy does not make it allowed.
+- **F7.** **DECIDED by the owner and BUILT in code (ba3db47, 2026-12-25), not confirmed in an APK or on a phone.** The comments stay until it is confirmed; confirm before go-live. Section 4d: "In the European Economic Area, the UK and Switzerland, analytics waits until you have answered the consent message described in section 4." Then: "If you answer no, analytics stays off." Next paragraph: "In other places, analytics is on from the start, and the game does not ask about analytics first. Saying no to personalised ads there means ads are not personalised, but it does not turn analytics off." Section 8: "Where the consent message is required, analytics still waits for your answer, even with the switch on. In other places, saying no to personalised ads does not turn analytics off, so use the switch for that." (The ads part of these sentences is A1, built in code at da7969c, not confirmed on a phone.) The old sentence "The consent message in section 4 is about ads" is removed. Have someone qualified check the consent design; describing it in the policy does not make it allowed.
 - **F8.** **DECIDED by the owner and BUILT in code (ba3db47, 2026-12-25), not confirmed in an APK or on a phone.** The comments stay until it is confirmed; confirm before go-live. Section 4d: "To turn analytics off, use the "Usage data" switch in the game's Settings." Section 8: "You can turn analytics off with the "Usage data" switch in the game's Settings. The switch is on by default. It works in every country, and your choice is kept when you restart the game." After the two F7 sentences comes "To limit analytics instead, you can delete your advertising ID on your device. This does not turn analytics off. Uninstalling the game stops analytics too. If you install the game again, it gets a new app-instance ID."
 - **F9.** **Retention RESOLVED** (owner confirmed 2026-12-25: 14 months). Section 7: "Analytics data linked to an app-instance ID or advertising ID is kept by Google for 14 months." **BigQuery export STILL OPEN:** is it off? The policy says nothing about it; if it is on, exported data can be kept longer and section 7 must say so.
 - **F10.** Sections 4d and 8: "We do not use them to find out who you are." and "Analytics data does not carry your name or email, so we may not be able to tell which records are yours." Does the game set a user ID or any other personal label in analytics, and can you delete one player's analytics data on request?
