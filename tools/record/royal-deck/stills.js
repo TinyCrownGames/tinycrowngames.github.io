@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const {s,url}=await require('./server')();const b=await chromium.launch();
+for(const [n,w,h,m] of [['p',390,844,1],['d',1440,900,0]]){const c=await b.newContext({viewport:{width:w,height:h},isMobile:!!m,hasTouch:!!m,deviceScaleFactor:1.5});const p=await c.newPage();
+p.on('console',m=>console.log(n,m.type(),m.text()));p.on('pageerror',e=>console.log(n,'ERR',e.message));p.on('request',r=>{if(!r.url().startsWith('http://localhost'))console.log('EXT',r.url())});p.on('response',r=>{if(r.status()>399)console.log(r.status(),r.url())});
+await p.goto(url);const sh=x=>p.screenshot({path:`${n}-${x}.png`});await p.waitForTimeout(1000);await sh(0);await p.waitForTimeout(2600);await sh(1);
+await p.locator('.bd .open').click({position:{x:60,y:100}});await p.waitForTimeout(1300);await sh(2);await p.locator('[data-about]').click();await p.waitForTimeout(1600);await sh(3);await p.locator('#ab-close').click();await p.waitForTimeout(1200);await p.keyboard.press('Escape');await p.waitForTimeout(900);
+await p.locator('.card').last().locator('.back').click({position:{x:n=='p'?205:240,y:150},force:true});await p.waitForTimeout(1200);await sh(4);await p.keyboard.press('Escape');await p.evaluate(()=>scrollTo(0,9999));await p.waitForTimeout(1600);await sh(5);
+const c2=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});const q=await c2.newPage();await q.goto(url);await q.waitForTimeout(500);await q.screenshot({path:`${n}-still.png`,fullPage:true});await q.locator('[data-about]').click();await q.waitForTimeout(300);await q.screenshot({path:`${n}-still-about.png`});}
+await b.close();s.close()})()

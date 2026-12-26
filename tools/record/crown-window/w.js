@@ -1,0 +1,4 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+const f=require('fs').readFileSync('/home/user/TinyCrownGames.github.io/assets/fonts/archivo-800.woff2').toString('base64');
+console.log(await p.evaluate(async f=>{const x=new FontFace('A',`url(data:font/woff2;base64,${f})`);await x.load();document.fonts.add(x);const c=document.createElement('canvas').getContext('2d');c.font='100px A';const o={};for(const t of ['TINY CROWN','TINY','CROWN','Ball Drop','Ball','Drop','Coming','More games are coming.','Join the playtest','Help us test','Ball Drop.']){const m=c.measureText(t);o[t]=[m.width,m.actualBoundingBoxAscent,m.actualBoundingBoxDescent,m.fontBoundingBoxAscent,m.fontBoundingBoxDescent]}return o},f));await b.close()})()

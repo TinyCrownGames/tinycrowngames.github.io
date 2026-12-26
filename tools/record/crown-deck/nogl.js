@@ -1,0 +1,9 @@
+// fallbacks: WebGL disabled, context creation refused, context lost mid-visit, reduced motion lit, no console noise
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');(async()=>{const s=await require('./server')();const url=`http://localhost:${s.address().port}/prototypes/crown-deck/`;
+const go=async(n,args,ctx,init,act)=>{const b=await chromium.launch({args});const c=await b.newContext({viewport:{width:1440,height:900},...ctx});if(init)await c.addInitScript(init);const p=await c.newPage();p.on('pageerror',e=>console.log(n,'ERR',e.message));p.on('console',m=>/Driver Message/.test(m.text())||console.log(n,'CON',m.text()));p.on('request',r=>/^(http:..localhost|data:)/.test(r.url())||console.log('EXT',r.url()));
+await p.goto(url);await p.waitForTimeout(4000);if(!ctx.reducedMotion){await p.evaluate(()=>scrollTo(0,2.44*innerHeight));await p.waitForTimeout(2500)}if(act)await act(p);console.log(n,await p.evaluate(()=>[document.documentElement.className,!!document.createElement('canvas').getContext('webgl2')]));await p.screenshot({path:`N-${n}.png`,fullPage:!!ctx.reducedMotion});
+if(n!='still'){await p.mouse.click(720,480);await p.waitForTimeout(2500);await p.screenshot({path:`N-${n}-open.png`})}await b.close()};
+await go('off',['--disable-gpu','--disable-software-rasterizer','--disable-webgl','--disable-3d-apis'],{});
+await go('refuse',[],{},()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}});
+await go('lost',[],{},()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){const x=g.call(this,t,...a);if(/webgl2/.test(t))window.__gl=x;return x}},async p=>{await p.evaluate(()=>{window.__gl.getExtension('WEBGL_lose_context').loseContext()});await p.waitForTimeout(800)});
+await go('still',[],{reducedMotion:'reduce'});s.close()})()

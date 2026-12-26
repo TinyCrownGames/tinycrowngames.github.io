@@ -1,0 +1,3 @@
+const http=require('http'),fs=require('fs'),p=require('path');const R='/home/user/TinyCrownGames.github.io';
+const T={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',woff2:'font/woff2',ico:'image/x-icon',png:'image/png'};
+module.exports=()=>new Promise(r=>{const s=http.createServer((q,a)=>{let f=p.join(R,decodeURIComponent(q.url.split(/[?#]/)[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){a.writeHead(404);return a.end()}a.writeHead(200,{'content-type':T[f.split('.').pop()]||'text/plain'});a.end(d)})}).listen(0,()=>r({s,url:`http://localhost:${s.address().port}/prototypes/royal-deck/`}))});

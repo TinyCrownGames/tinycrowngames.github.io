@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const {s,url}=await require('./server')();const b=await chromium.launch();let n=0;
+for(const [w,h,t] of [[360,640,1],[1366,768,0],[820,1180,1],[375,667,1]]){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!t,isMobile:!!t});const p=await c.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto(url);await p.waitForTimeout(3500);await p.screenshot({path:`s${n}a.png`});
+if(t)await p.locator('.bd .open').tap({position:{x:50,y:90}});else{await p.keyboard.press('Tab');await p.keyboard.press('Tab');await p.keyboard.press('Tab');await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter')}
+await p.waitForTimeout(1200);await p.screenshot({path:`s${n}b.png`});console.log(w,await p.evaluate(()=>[document.querySelector('.card.up')?.className,document.activeElement.textContent,document.documentElement.scrollWidth]));
+await p.locator('[data-about]').press('Enter');await p.waitForTimeout(1500);await p.screenshot({path:`s${n}c.png`});await p.keyboard.press('Escape');await p.waitForTimeout(1300);console.log(await p.evaluate(()=>[document.querySelector('#about').hidden,document.activeElement.textContent]));n++}
+await b.close();s.close()})()
