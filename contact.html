@@ -41,8 +41,24 @@
 <p>Bugs, questions, ideas, business, or anything about your data. A real person reads it.</p>
 <noscript><p>This form needs JavaScript. Turn it on and reload the page.</p></noscript>
 <form class="form" data-contact="contact" method="dialog" novalidate>
-  <label class="field"><span>What is it about?</span><select name="topic"><option>Question</option><option>Bug</option><option>Purchase</option><option>My data</option><option>Business</option><option>Other</option></select></label>
-  <label class="field"><span>Your message</span><textarea name="message" rows="6" maxlength="4000" required aria-describedby="contact-note"></textarea></label>
+  <!-- The value is the topic in the email subject and in Discord, and decides where a message goes: tell the Discord side before changing one -->
+  <label class="field"><span>What is it about?</span><select name="topic" data-hints="contact-hint" required><option value="">Pick one</option>
+    <optgroup label="Our games">
+      <option value="Bug" data-hint="Which game and level, what happened, and your phone or tablet model.">Something is broken in a game</option>
+      <option value="Purchase" data-hint="What you bought and when. Please leave out card details: Google Play handles payment, we never need them.">A purchase or missing coins</option>
+      <option value="Level" data-hint="Which level, and where it goes wrong for you.">A level feels unfair or stuck</option>
+      <option value="Idea" data-hint="What would you add or change, and why?">An idea for a game</option>
+      <option value="Playtest" data-hint="What you have done so far, and what you see on your screen.">The playtest: invite or trouble joining</option>
+    </optgroup>
+    <optgroup label="Tiny Crown">
+      <option value="Website" data-hint="Which page, what happened, and your browser if you know it.">A problem on this website</option>
+      <option value="Privacy" data-hint="Which game or email address it is about. We reply within 30 days.">My data: see it or have it deleted</option>
+      <option value="Press" data-hint="Your channel or outlet, and what you need from us.">Press, videos or streams</option>
+      <option value="Business" data-hint="Who you are and what you have in mind.">Business or working together</option>
+      <option value="Other" data-hint="Tell us in your own words.">Something else</option>
+    </optgroup>
+  </select></label>
+  <label class="field"><span>Your message</span><small class="hint-line" id="contact-hint">Pick a topic above and we will say what helps us most.</small><textarea name="message" rows="6" maxlength="4000" required aria-describedby="contact-hint contact-note"></textarea></label>
   <label class="field"><span>Your email, for our reply</span><input name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="contact-note"></label>
   <label class="trap" aria-hidden="true">Leave this empty<input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label>
   <button class="btn" type="submit">Send</button>

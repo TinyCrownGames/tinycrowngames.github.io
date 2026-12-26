@@ -8,6 +8,7 @@
 - No email address on any page (owner's request). `contact.html` is new; the problem report and the playtest sign-up are forms that send in place through `assets/contact.js` to Formspree. Subjects start with `[Contact]`, `[Problem]` or `[Playtest sign-up]` for Gmail filters. `assets/mail.js` is gone. Both privacy pages now point to the contact page, and the studio page describes the forms. The old address remains in the git history.
 - Security review: no way found for outside text to run code. Added a Content-Security-Policy and a referrer rule to every page. Open account items are in `TODO.md`.
 - Browsers: a scripted walk through the whole site passed in Chrome, Edge and Firefox (computer size), Chrome and Firefox (phone size), and in Playwright's WebKit, the engine Safari uses. Fixed there: the hidden side of the outer cards showed through as mirrored text. WebKit on Windows is not Safari itself. Opera GX: home page only.
+- Contact topics rewritten in two groups (our games, Tiny Crown), each with a line saying what to include. Every message also carries `form` and `topic`, so Discord can sort it. Forms checked again in Chrome (phone size) and Firefox with a stand-in for Formspree.
 - The owner sent a real message from the contact page: it reached the Formspree inbox, not spam, with the subject "[Contact] Bug". Formspree is set to email the support address. No Formspree setting was changed.
 - NOT checked: the problem report and sign-up forms with a real message, real phones, real Safari, screen readers.
 

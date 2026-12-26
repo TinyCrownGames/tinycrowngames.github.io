@@ -8,24 +8,28 @@
   document.querySelectorAll("form[data-contact]").forEach(function (form) {
     var note = form.querySelector("[role=status]"), send = form.querySelector("[type=submit]"), label = send.textContent, busy = false;
     function say(text, field) { note.textContent = text; if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); } }
+    var pick = form.querySelector("select[data-hints]"), hint = pick && document.getElementById(pick.getAttribute("data-hints")), plain = hint && hint.textContent;
+    function help() { if (hint) hint.textContent = pick.selectedOptions[0].getAttribute("data-hint") || plain; }
+    if (pick) { pick.addEventListener("change", help); help(); } // the browser may bring back an earlier choice
     form.noValidate = true; // the messages below replace the browser's own
     form.addEventListener("input", function (e) { e.target.removeAttribute("aria-invalid"); });
     form.addEventListener("submit", function (e) {
       e.preventDefault(); if (busy) return;
       var f = form.elements, email = f.email.value.trim();
       form.querySelectorAll("[aria-invalid]").forEach(function (x) { x.removeAttribute("aria-invalid"); });
+      if (pick && !pick.value) return say("Pick what it is about first.", pick);
       if (f.message && f.message.required && !f.message.value.trim()) return say("Write your message first, in a line or two.", f.message);
       if (!MAIL.test(email)) return say(email ? "That email address does not look complete." : "Add your email address, so we can reply.", f.email);
       if (f.age && !f.age.checked) return say("The test is for players aged 13 and over. Tick the box if that is you.", f.age);
       if (!ready) return say("Sending is not switched on yet. Please come back soon.");
       if (f._gotcha.value) return say("Sent."); // a field people cannot see: only robots fill it in
-      var data = new FormData(form), about = [data.get("game"), data.get("topic")].filter(Boolean).join(": "); data.set("email", email); data.delete("_gotcha");
+      var data = new FormData(form), about = [data.get("game"), data.get("topic")].filter(Boolean).join(": "); data.set("email", email); data.delete("_gotcha"); data.set("form", form.getAttribute("data-contact"));
       data.set("subject", "[" + TAG[form.getAttribute("data-contact")] + "] " + (about || "Website"));
       var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (stop) stop.abort(); }, 25000);
       busy = true; send.setAttribute("aria-disabled", "true"); send.textContent = "Sending"; say("");
       fetch(URL_, { method: "POST", body: data, headers: { Accept: "application/json" }, credentials: "omit", referrerPolicy: "strict-origin", signal: stop ? stop.signal : undefined })
         .then(function (r) {
-          if (r.ok) { form.reset(); say("Sent. We will reply to " + email + "."); }
+          if (r.ok) { form.reset(); help(); say("Sent. We will reply to " + email + "."); }
           else if (r.status === 429) say("A lot of messages came in just now. Please try again later. Your text is still here.");
           else if (r.status === 422) say("Please check your email address and try again.", f.email);
           else throw 0;
