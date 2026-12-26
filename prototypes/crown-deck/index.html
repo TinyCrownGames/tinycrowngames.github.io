@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFB21A">
+<title>Tiny Crown: mobile games</title>
+<meta name="description" content="Tiny Crown is a small independent mobile game studio. Our first game, Ball Drop, is coming to Google Play.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/archivo-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../games/ball-drop/img/shot-1.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js',matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'motion')</script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="crown" viewBox="0 0 48 36">
+    <path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/>
+    <circle cx="6" cy="10" r="3.5"/><circle cx="24" cy="5" r="3.5"/><circle cx="42" cy="10" r="3.5"/>
+  </symbol>
+  <symbol id="crown-line" viewBox="-1 0 50 37">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/>
+    <circle cx="6" cy="10" r="3"/><circle cx="24" cy="5" r="3"/><circle cx="42" cy="10" r="3"/></g>
+  </symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></symbol>
+</svg>
+
+<div id="page">
+<main>
+  <div id="track">
+  <div id="stage">
+
+    <!-- 1. Studio -->
+    <section class="hero" id="top" aria-labelledby="studio">
+      <header class="bar">
+        <p>Independent <span class="wide">mobile </span>game studio</p>
+        <nav aria-label="Main">
+          <a class="link wide" href="#games" data-goto="games">Games</a>
+          <a class="link" href="#playtest" data-goto="playtest">Playtest</a>
+          <button class="link" type="button" data-help aria-haspopup="dialog">Help</button>
+        </nav>
+      </header>
+      <div class="mark" id="mark">
+        <p class="pill" id="pill" aria-live="polite"><span>Tap the jewels</span></p>
+        <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/></svg>
+        <button class="jewel j1" type="button" aria-pressed="false" aria-label="Left jewel, 1 of 3"><i></i></button>
+        <button class="jewel j2" type="button" aria-pressed="false" aria-label="Middle jewel, 2 of 3"><i></i></button>
+        <button class="jewel j3" type="button" aria-pressed="false" aria-label="Right jewel, 3 of 3"><i></i></button>
+      </div>
+      <div class="hero-foot">
+        <div class="hero-meta">
+          <p>We make games for your phone.</p>
+          <a class="link cue" href="#games" data-goto="games">Look inside</a>
+        </div>
+        <h1 id="studio" aria-label="Tiny Crown">
+          <span class="w w1" aria-hidden="true"><span class="mask"><span class="line">TINY</span></span></span>
+          <span class="w w2" aria-hidden="true"><span class="mask"><span class="line">CROWN</span></span></span>
+        </h1>
+      </div>
+    </section>
+
+    <!-- the three jewels while they jump into the crown -->
+    <i class="gem g1" aria-hidden="true"></i><i class="gem g2" aria-hidden="true"></i><i class="gem g3" aria-hidden="true"></i>
+
+    <!-- 2. The table: a black layer cut out by the crown, until the crown is the whole room -->
+    <section class="table" id="games" aria-labelledby="fresh">
+      <header class="bar">
+        <button class="brand" id="logo" type="button" aria-label="Tiny Crown logo"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/><circle cx="6" cy="10" r="3.5"/><circle cx="24" cy="5" r="3.5"/><circle cx="42" cy="10" r="3.5"/></svg>Tiny Crown</button>
+        <nav aria-label="Main, on black">
+          <a class="link" href="#playtest" data-goto="playtest">Playtest</a>
+          <button class="link" type="button" data-help aria-haspopup="dialog">Help</button>
+        </nav>
+      </header>
+      <h2 class="fresh" id="fresh"><span class="mask"><span class="line">Small games, dealt fresh.</span></span></h2>
+      <p class="hint" id="hint" aria-live="polite"><span class="tip fine">Move the light. Click a card.</span><span class="tip coarse">Swipe the hand. Tap a card.</span><span class="found" id="found"></span></p>
+    </section>
+
+    <div class="veil" id="veil"></div>
+    <div class="deal" id="deal"><div class="hand" id="hand"></div></div>
+  </div>
+  </div>
+
+  <noscript><p class="nojs"><a href="../../games/ball-drop/">Ball Drop, our first game</a></p></noscript>
+
+  <!-- 3. Playtest -->
+  <section class="playtest" id="playtest" aria-label="Playtest">
+    <div class="playtest-in">
+      <p class="lede" data-rise>Ball Drop is in testing on Android now, and you can join.</p>
+      <a class="mega" data-rise href="../../games/ball-drop/#test"><span>Join the playtest</span>
+        <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/><circle cx="6" cy="10" r="3.5"/><circle cx="24" cy="5" r="3.5"/><circle cx="42" cy="10" r="3.5"/></svg></a>
+    </div>
+    <footer>
+      <p>&copy; 2026 Tiny Crown</p>
+      <a class="link up" href="#top" data-goto="top">Back to top</a>
+      <button class="link" type="button" data-help aria-haspopup="dialog">Help</button>
+      <a class="link" href="../../privacy.html">Privacy</a>
+      <a class="link" href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a>
+    </footer>
+  </section>
+</main>
+<canvas id="dust" aria-hidden="true"></canvas>
+</div>
+
+<!-- the game, full screen -->
+<div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="ab-title" hidden>
+  <div class="ab-orange"></div>
+  <div class="ab-black"></div>
+  <div class="ab-scroll">
+    <div class="ab-bar"><span class="brand" data-in><svg aria-hidden="true"><use href="#crown"/></svg>Tiny Crown</span>
+      <button class="ab-close" id="ab-close" type="button" data-in><span>Close</span><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <div class="ab-head">
+      <h2 id="ab-title">Ball Drop</h2>
+      <div class="ab-side">
+        <p data-in>Pinball inside a drum, for Android phones and tablets. 75 short levels in 3 worlds, coming to Google Play.</p>
+        <div class="ab-btns" data-in><a class="btn" href="../../games/ball-drop/#test">Join the playtest</a><a class="btn ghost" href="../../games/ball-drop/">Game page</a></div>
+      </div>
+    </div>
+    <div class="ab-shots" id="ab-shots" tabindex="0" role="group" aria-label="Screenshots of Ball Drop">
+      <img src="../../games/ball-drop/img/shot-1.webp" width="720" height="1280" alt="A level in The Keep: the orange ball in a blue drum on a red field, with a castle below.">
+      <img src="../../games/ball-drop/img/shot-2.webp" width="720" height="1280" alt="A boss level in The Crossing: a black bumper guards a locked exit above the sea." data-in>
+      <img src="../../games/ball-drop/img/shot-3.webp" width="720" height="1280" alt="A level in The Crossing with three orange balls in play." data-in>
+      <img src="../../games/ball-drop/img/shot-4.webp" width="720" height="1280" alt="A level in Dawnpeak: a gold drum on a purple field with snowy peaks below." data-in>
+    </div>
+  </div>
+</div>
+
+<!-- help desk -->
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="help-veil" data-help-close></div>
+  <div class="sheet">
+    <div class="help-top"><h2 id="help-title">Help</h2>
+      <button class="ab-close" id="help-close" type="button" data-help-close><span>Close</span><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <div class="qa">
+      <details><summary>Is Ball Drop out yet?</summary><p>Not yet. It is in testing, and it is coming to Google Play.</p></details>
+      <details><summary>How do I join the playtest?</summary><p><a href="../../games/ball-drop/#test">Sign up by email</a> and we will reply with an invite link. Players aged 13 and over only.</p></details>
+      <details><summary>Will it run on my device?</summary><p>Ball Drop is for Android phones and tablets. It needs no account and plays offline. Only the daily reward needs a connection.</p></details>
+      <details><summary>What does it cost?</summary><p>It is free to download, and all 75 levels can be cleared without paying. There are no forced ads and no ads during play. Purchases are optional and go through Google Play.</p></details>
+      <details><summary>Where is the privacy policy?</summary><p>The game has <a href="../../games/ball-drop/privacy.html">its own policy</a>, and there is one for <a href="../../privacy.html">this website</a>.</p></details>
+    </div>
+    <form id="report" novalidate>
+      <h3>Report a problem</h3>
+      <fieldset><legend>What is it about?</legend>
+        <div class="chips">
+          <label><input type="radio" name="type" value="Bug" checked><span>Bug</span></label>
+          <label><input type="radio" name="type" value="Purchase"><span>Purchase</span></label>
+          <label><input type="radio" name="type" value="Account or data"><span>Account or data</span></label>
+          <label><input type="radio" name="type" value="Other"><span>Other</span></label>
+        </div>
+      </fieldset>
+      <div class="two">
+        <label class="field"><span>Game</span><select name="game"><option>Ball Drop</option></select></label>
+        <label class="field"><span>Phone or tablet model</span><input name="model" type="text" autocomplete="off" maxlength="80"></label>
+      </div>
+      <label class="field"><span>What happened?</span><textarea name="what" rows="4" maxlength="1500" aria-describedby="report-note"></textarea></label>
+      <button class="send" type="submit">Write the email</button>
+      <p class="note" id="report-note" role="status">This opens your mail app with the details filled in. This page sends and stores nothing.</p>
+      <p class="addr">No mail app? Write to<br><strong>tinycrownsupport@gmail.com</strong></p>
+    </form>
+  </div>
+</div>
+<script src="motion.js" defer></script>
+</body>
+</html>
