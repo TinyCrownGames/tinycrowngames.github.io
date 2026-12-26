@@ -233,7 +233,7 @@ footer .link{min-width:44px;text-align:left}
 .ab-btns .btn{height:58px;border-radius:29px;font-size:18px;flex:1 1 auto}
 .ab-shots{display:flex;gap:12px;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:var(--pad);scrollbar-width:none;flex:none}
 .ab-shots:focus-visible{outline-offset:-3px;color:var(--o)}
-.ab-shots::-webkit-scrollbar{display:none}
+.ab-shots::-webkit-scrollbar{display:none}.ab-shots figure:only-child{margin:0 auto}
 .ab-shots figure{flex:none;scroll-snap-align:start}
 .ab-shots img{height:max(240px,min(50svh,480px,100svh - 390px));width:auto;border-radius:14px}
 .ab-shots figcaption{padding-top:8px;font-weight:700;font-size:16px;color:var(--w)}

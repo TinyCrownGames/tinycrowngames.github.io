@@ -1,5 +1,13 @@
 # Site log
 
+## 2026-12-26 (late night): early launch version (branch site/early-launch, off site/crown-deck, not merged)
+
+- Made so the website can go live before the game is ready (owner's yes to preparing it; publishing needs a separate yes).
+- The four Blazon screenshots and the "Blazon by default" row are out: store builds use the old look and the art is not decided. A new orange and black drawing (`games/ball-drop/img/art.webp`), labelled as a drawing, stands in.
+- `games/ball-drop/privacy.html` keeps the text that is live today; only the contact details changed (contact page instead of the email address, name once). The new policy waits on site/crown-deck until its promises are confirmed on a phone.
+- Checked: the whole site 21 of 21 in Chrome (phone size), Firefox and WebKit (computer size); the human check with Cloudflare's test keys. Two test browser pages crashed today while a Unity build was failing on the same computer; nine visits in a row afterwards were fine. NOT checked: real phones, real Safari.
+- Known, as live today: the old policy names ad services the game no longer uses (AppLovin, Mintegral, Unity LevelPlay) and says a purchase removes ads, while Royal Supporter removes banners only.
+
 ## 2026-12-26 (late night): gold coins, a sneezing card, Discord connection built and off (branch site/crown-deck, not merged)
 
 - Gold coins (owner's request): three jump out with each click on the empty table, two or three when the ball hits a card hard. The ball is now an orange pinball, so the two are easy to tell apart.

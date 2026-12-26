@@ -42,7 +42,7 @@ All of it is in `games/ball-drop/img/`. Overwrite files under the same names and
 
 | File | Used by |
 |---|---|
-| `shot-1.webp` to `shot-4.webp` (720 x 1280) | home cards, jewels and full game view (listed in `GAME.shots`); game page screenshot row; `shot-1` is also the plain game card in `index.html` |
+| `art.webp` (720 x 1280) | a drawing, not a screenshot: home card, jewels, full game view (`GAME.shots`) and the plain game card in `index.html`. Real screenshots return once the store art is chosen |
 | `feature-640.webp`, `feature-1024.webp` | game page, the wide picture |
 | `icon-256.webp` | game page, next to the title |
 | `share.jpg` (1200 x 630) | share image of the game page and its privacy page; type only, rendered from `share.html` |

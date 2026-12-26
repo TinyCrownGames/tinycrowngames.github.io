@@ -11,15 +11,12 @@ const GAME = {
   test: 'games/ball-drop/#test',
   line: 'Pinball inside a drum. 75 levels, 3 worlds.', // on the opened card
   about: 'Pinball inside a drum, for Android phones and tablets. 75 short levels in 3 worlds, coming to Google Play.', // full game view
-  shots: [ // the first one is also the picture on the card. `world` is the caption
-    { src: 'games/ball-drop/img/shot-1.webp', world: 'The Keep', alt: 'A level in The Keep: the orange ball in a blue drum on a red field, with grey balls, two bumpers, a star and a small castle.' },
-    { src: 'games/ball-drop/img/shot-2.webp', world: 'The Crossing', alt: 'A boss level in The Crossing: a horned black boss in the middle of a cream drum with a locked exit, on a green field with a ship and the sea below.' },
-    { src: 'games/ball-drop/img/shot-3.webp', world: 'The Crossing', alt: 'Multiball in The Crossing: three orange balls in play at once in a cream drum on a green field.' },
-    { src: 'games/ball-drop/img/shot-4.webp', world: 'Dawnpeak', alt: 'A level in Dawnpeak: the orange ball in a gold drum on a purple field, with grey balls, red stars and mountain peaks below.' }
+  shots: [ // a drawing stands in until the store art is chosen: then list the real screenshots here, first one = the picture on the card
+    { src: 'games/ball-drop/img/art.webp', world: 'A drawing. Screenshots will follow.', alt: 'A drawing in orange and black: an orange pinball above two flippers in a round drum, with two crown bumpers, two stars and an exit at the top.' }
   ],
-  crop: .176, // how much of the picture's height is cut off above the card
+  crop: .125, // how much of the picture's height is cut off above the card
   jewels: [ // what shows inside a tapped jewel: a shot (0 is the first) and the spot in it, as a CSS background position
-    { shot: 0, at: '28.2% 35%' }, { shot: 1, at: '50% 37.5%' }, { shot: 3, at: '32.1% 40%' }
+    { shot: 0, at: '28% 36.5%' }, { shot: 0, at: '50% 25.1%' }, { shot: 0, at: '23.6% 23.8%' }
   ]
 };
 
@@ -162,7 +159,7 @@ const GAME = {
 
   // the full game view
   $('#ab-title').textContent = GAME.name; $('#ab-text').textContent = GAME.about; $('#ab-test').href = GAME.test; $('#ab-page').href = GAME.page;
-  $('#ab-shots').setAttribute('aria-label', 'Screenshots of ' + GAME.name);
+  $('#ab-shots').setAttribute('aria-label', 'Pictures of ' + GAME.name);
   $('#ab-shots').innerHTML = GAME.shots.map((s, i) => `<figure${i ? ' data-in' : ''}><img data-src="${s.src}" width="720" height="1280" alt="${s.alt}"><figcaption${i ? '' : ' data-in'}>${s.world}</figcaption></figure>`).join('');
   const loadShots = () => $$('#ab-shots img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); }); // only once the page is in use
   function loadJewels() {
