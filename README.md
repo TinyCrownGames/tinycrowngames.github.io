@@ -7,10 +7,11 @@ Current state, decisions and the release CHECK list: `NOTES.md`. Done log: `LOG.
 ## Files
 - `index.html` home page: the studio opening, the game cards, playtest sign-up, help, contact. It is a complete page without JavaScript
 - `assets/home.css` and `assets/home.js` styles and behaviour of the home page only. What the cards say about the game is in `GAME` at the top of `home.js`
-- `assets/light.js` the WebGL card lighting. `home.js` loads it only on devices that prove fast enough (`data-tier` on `<html>`: 0 flat cards, 1 middle, 2 full); without it the cards stay flat
-- `assets/mail.js` "Gmail", "Outlook" and "Copy the email" beside the prepared emails, for browsers without a mail app
+- `assets/light.js` the WebGL card lighting. `home.js` loads it only on devices that prove fast enough (`data-tier` on `<html>`: 0 pictures of the light drawn ahead, 1 middle, 2 full); without WebGL the cards stay flat
+- `contact.html` and `assets/contact.js` the contact page, and the sending of all three forms through Formspree. No email address is stored in the site
+- Every page starts with a Content-Security-Policy: a new outside address or inline script must be added there or the browser blocks it
 - `assets/style.css` styles of every other page
-- `assets/links.js` the Discord and Google Play addresses for the whole site (empty = "Coming soon")
+- `assets/links.js` the Discord, Google Play and contact form addresses for the whole site (empty = "Coming soon")
 - `assets/fonts/` Archivo with its SIL Open Font License
 - `games/ball-drop/index.html` the game page; its art is in `games/ball-drop/img/`
 - `games/ball-drop/privacy.html` the game's privacy policy. **Keep this address**: Play Console and the game link to it.
@@ -29,12 +30,12 @@ The folder `games/ball-drop/` keeps its name, because Google Play links to it. C
 
 1. `assets/home.js`: `name` in `GAME`.
 2. `index.html`: the descriptions in `<head>`, the plain game card, the help answers and the "Where" list in the report form.
-3. `games/ball-drop/index.html`: title, meta tags, image `alt` and `aria-label` texts, headings, body text, footer, and the playtest email subject, where it is written `Ball%20Drop` (twice). Keep the `[Playtest sign-up]` tag before it: the owner's Gmail filter uses it.
+3. `games/ball-drop/index.html`: title, meta tags, image `alt` and `aria-label` texts, headings, body text, footer, and the hidden `game` field of the sign-up form. Keep the `[Playtest sign-up]` tag in `assets/contact.js`: the owner's Gmail filter uses it.
 4. `games/ball-drop/privacy.html`: title, meta tags and the policy text.
 5. `privacy.html` and `404.html`: the links to the game.
 6. `assets/brand/share.html`: `GAME`, then render the game share image again (below).
 
-Then search for what is left: `git grep -nE "Ball( |%20)Drop" -- "*.html" "*.js"`. The `ballDropPlay` key in `links.js` is internal and can stay.
+Then search for what is left: `git grep -nE "Ball Drop" -- "*.html" "*.js"`. The `ballDropPlay` key in `links.js` is internal and can stay.
 
 ## Changing the game art
 All of it is in `games/ball-drop/img/`. Overwrite files under the same names and sizes.

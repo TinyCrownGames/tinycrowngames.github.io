@@ -1,11 +1,12 @@
 /* ============================================================
-   OWNER: the two outside links for the whole site live here and nowhere else.
+   OWNER: the outside addresses for the whole site live here and nowhere else.
    Paste the full address between the quotes. While a value is empty, every page
    shows a plain "coming soon" text in its place, never a link.
    ============================================================ */
 var TINY_CROWN_LINKS = {
   discord: "",          // e.g. "https://discord.gg/yourcode"
-  ballDropPlay: ""      // e.g. "https://play.google.com/store/apps/details?id=com.tinycrown.balldrop"
+  ballDropPlay: "",     // e.g. "https://play.google.com/store/apps/details?id=com.tinycrown.balldrop"
+  contactForm: ""       // the Tiny Crown form on formspree.io, e.g. "https://formspree.io/f/abcdefgh". While empty, forms say sending is not switched on
 };
 
 /* Turns each <span data-link="name" data-label="..." data-class="..."> into a link once its address is set.

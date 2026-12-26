@@ -1,0 +1,37 @@
+/* Sends the site's forms without a mail app. A form takes part with data-contact="contact", "report" or "playtest".
+   They go to Formspree, which emails them to the studio; the form's address is contactForm in links.js.
+   No email address is stored in this website. */
+(function () {
+  var URL_ = (window.TINY_CROWN_LINKS || {}).contactForm || "", ready = /^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(URL_);
+  var MAIL = /^[^\s@<>,;:"()\[\]\\]+@[^\s@<>,;:"()\[\]\\]+\.[^\s@<>,;:"()\[\]\\]{2,}$/;
+  var TAG = { contact: "Contact", report: "Problem", playtest: "Playtest sign-up" }; // subjects start with [one of these], so Gmail can filter them
+  document.querySelectorAll("form[data-contact]").forEach(function (form) {
+    var note = form.querySelector("[role=status]"), send = form.querySelector("[type=submit]"), label = send.textContent, busy = false;
+    function say(text, field) { note.textContent = text; if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); } }
+    form.noValidate = true; // the messages below replace the browser's own
+    form.addEventListener("input", function (e) { e.target.removeAttribute("aria-invalid"); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); if (busy) return;
+      var f = form.elements, email = f.email.value.trim();
+      form.querySelectorAll("[aria-invalid]").forEach(function (x) { x.removeAttribute("aria-invalid"); });
+      if (f.message && f.message.required && !f.message.value.trim()) return say("Write your message first, in a line or two.", f.message);
+      if (!MAIL.test(email)) return say(email ? "That email address does not look complete." : "Add your email address, so we can reply.", f.email);
+      if (f.age && !f.age.checked) return say("The test is for players aged 13 and over. Tick the box if that is you.", f.age);
+      if (!ready) return say("Sending is not switched on yet. Please come back soon.");
+      if (f._gotcha.value) return say("Sent."); // a field people cannot see: only robots fill it in
+      var data = new FormData(form), about = [data.get("game"), data.get("topic")].filter(Boolean).join(": "); data.set("email", email); data.delete("_gotcha");
+      data.set("subject", "[" + TAG[form.getAttribute("data-contact")] + "] " + (about || "Website"));
+      var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (stop) stop.abort(); }, 25000);
+      busy = true; send.setAttribute("aria-disabled", "true"); send.textContent = "Sending"; say("");
+      fetch(URL_, { method: "POST", body: data, headers: { Accept: "application/json" }, credentials: "omit", referrerPolicy: "strict-origin", signal: stop ? stop.signal : undefined })
+        .then(function (r) {
+          if (r.ok) { form.reset(); say("Sent. We will reply to " + email + "."); }
+          else if (r.status === 429) say("A lot of messages came in just now. Please try again later. Your text is still here.");
+          else if (r.status === 422) say("Please check your email address and try again.", f.email);
+          else throw 0;
+        })
+        .catch(function () { say("That did not go through. Check your connection and try again. Your text is still here."); })
+        .then(function () { clearTimeout(timer); busy = false; send.removeAttribute("aria-disabled"); send.textContent = label; });
+    });
+  });
+})();

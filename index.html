@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only this site's own files may load. The hashes are of the inline script and the onerror text below: change either and the browser console shows the new hash -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KpHExJ1cjmNw1mkpxGwbLyKFfV9ZQRo/KoRIPKhKtu4=' 'unsafe-hashes' 'sha256-L6y9lGrBzc6l1E8etKlbSjkzkE6tlJ7S/yK/QjoKMOc='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://formspree.io">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tiny Crown: small games for Android</title>
 <meta name="description" content="Tiny Crown is a small independent game studio making mobile games for Android. Our first game, Ball Drop, is coming to Google Play.">
@@ -31,7 +34,7 @@
      started after 5 seconds, or cannot be loaded, they come off again and the plain page stays. -->
 <script>(function(d){d.className='js '+(matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'motion');window.homeLate=setTimeout(function(){d.className=''},5000)})(document.documentElement)</script>
 <script src="assets/links.js" defer></script>
-<script src="assets/mail.js" defer></script>
+<script src="assets/contact.js" defer></script>
 <script src="assets/home.js" defer onerror="document.documentElement.className=''"></script>
 </head>
 <body>
@@ -141,31 +144,32 @@
       <button class="ab-close" id="help-close" type="button" data-help-close><span>Close</span><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
     <div class="qa">
       <details open><summary>Is Ball Drop out yet?</summary><p>Not yet. It is in testing, and it is coming to Google Play.</p></details>
-      <details open><summary>How do I join the playtest?</summary><p><a href="games/ball-drop/#test">Sign up by email</a> and we will reply with an invite link. Players aged 13 and over only.</p></details>
+      <details open><summary>How do I join the playtest?</summary><p><a href="games/ball-drop/#test">Sign up here</a> and we will reply with an invite link. Players aged 13 and over only.</p></details>
       <details open><summary>Will it run on my device?</summary><p>Ball Drop is for Android phones and tablets. It needs no account and plays offline. Only the daily reward needs a connection.</p></details>
       <details open><summary>What does it cost?</summary><p>It is free to download, and all 75 levels can be cleared without paying. There are no forced ads and no ads during play. Purchases are optional and go through Google Play.</p></details>
       <details open><summary>Where is the privacy policy?</summary><p>The game has <a href="games/ball-drop/privacy.html">its own policy</a>, and there is one for <a href="privacy.html">this website</a>.</p></details>
     </div>
-    <form id="report" class="needs-js" novalidate>
+    <form id="report" class="needs-js" data-contact="report" method="dialog" novalidate>
       <h3>Report a problem</h3>
       <fieldset><legend>What is it about?</legend>
         <div class="chips">
-          <label><input type="radio" name="type" value="Bug" checked><span>Bug</span></label>
-          <label><input type="radio" name="type" value="Purchase"><span>Purchase</span></label>
-          <label><input type="radio" name="type" value="Account or data"><span>Account or data</span></label>
-          <label><input type="radio" name="type" value="Other"><span>Other</span></label>
+          <label><input type="radio" name="topic" value="Bug" checked><span>Bug</span></label>
+          <label><input type="radio" name="topic" value="Purchase"><span>Purchase</span></label>
+          <label><input type="radio" name="topic" value="Account or data"><span>Account or data</span></label>
+          <label><input type="radio" name="topic" value="Other"><span>Other</span></label>
         </div>
       </fieldset>
       <div class="two">
         <label class="field"><span>Where</span><select name="game"><option>Ball Drop</option><option>This website</option></select></label>
-        <label class="field"><span>Phone or tablet model</span><input name="model" type="text" autocomplete="off" maxlength="80"></label>
+        <label class="field"><span>Phone or tablet model</span><input name="device" type="text" autocomplete="off" maxlength="80"></label>
       </div>
-      <label class="field"><span>What happened?</span><textarea name="what" rows="4" maxlength="1500" aria-describedby="report-note"></textarea></label>
-      <button class="send" type="submit">Write the email</button>
-      <p class="note" id="report-note" role="status">This opens your mail app with the details filled in. This page sends and stores nothing.</p>
-      <div class="mail-ways" id="report-ways" hidden></div>
+      <label class="field"><span>What happened?</span><textarea name="message" rows="4" maxlength="4000" required aria-describedby="report-note"></textarea></label>
+      <label class="field"><span>Your email, for our reply</span><input name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="report-note"></label>
+      <label class="trap" aria-hidden="true">Leave this empty<input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label>
+      <button class="send" type="submit">Send</button>
+      <p class="note" id="report-note" role="status">We use your email address only to reply.</p>
     </form>
-    <p class="addr"><span class="needs-js">No mail app? </span>Write to <a href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a></p>
+    <p class="addr">Something else? <a href="contact.html">Contact us</a></p>
   </div>
   </section>
 
@@ -173,7 +177,7 @@
   <section class="contact" id="contact" aria-labelledby="contact-h">
     <h2 id="contact-h">Follow and contact</h2>
     <ul>
-      <li><span class="k">Email</span><a class="link" href="mailto:tinycrownsupport@gmail.com">tinycrownsupport@gmail.com</a><span class="why">Bug reports, ideas, business, or a place in the next test.</span></li>
+      <li><span class="k">Contact</span><a class="link" href="contact.html">Write to us</a><span class="why">Bug reports, ideas, business, or a place in the next test.</span></li>
       <li><span class="k">Discord</span><span class="soon" data-link="discord" data-label="Join the Tiny Crown Discord" data-class="link">Coming soon</span></li>
       <li><span class="k">Google Play</span><span class="soon" data-link="ballDropPlay" data-label="Get it on Google Play" data-class="link">Coming soon</span></li>
     </ul>

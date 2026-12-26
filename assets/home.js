@@ -259,6 +259,7 @@ const GAME = {
     c.flip.style.transform = `rotateY(${c.turn.toFixed(1)}deg)`;
     if (c.words) c.words.style.transform = `translateY(${((1 - c.plate) * (G.wordsH - 86)).toFixed(1)}px)`;
     c.shadow.style.opacity = (c.lift * Math.abs(Math.cos((c.spin + p.ry + c.turn) * Math.PI / 180))).toFixed(2);
+    const far = Math.cos((p.ry + c.spin + c.turn) * Math.PI / 180) < 0; if (far !== c.far) { c.far = far; c.sides[0].style.opacity = far ? 0 : ''; c.sides[1].style.opacity = far ? '' : 0; } // Safari's engine shows the far side through; still there for the keyboard
     c.shades.forEach(s => s.style.opacity = p.sh.toFixed(3));
   }
   // turning over and the name plate sliding up: plain eased time, so the light always knows the exact angle
@@ -270,7 +271,7 @@ const GAME = {
   }
 
   /* ---------- how much this device can afford ----------
-     0 low: flat printed cards, no floating dust, small shadows. 1 middle: the card light at lower resolution, only on
+     0 low: the light is drawn ahead at a few angles and blended (bake), no floating dust, small shadows. 1 middle: the card light at lower resolution, only on
      the settled hand, less dust. 2 high: everything. Start at 0; a device whose first frames all arrive on time goes
      straight to its best tier, during the opening. Step down within half a second of late frames. A tier that failed
      twice rests, 15 s at first and then twice as long each time, in case it was another program. Nothing is stored. */
@@ -326,7 +327,11 @@ const GAME = {
     tier = n; if (down) setTimeout(prove, 2500);
     root.dataset.tier = n; settle = performance.now() + 500;
     FX && FX.level();
-    if (!n) { root.classList.remove('lit'); setTimeout(dropLight, 500); }
+    if (!n) {
+      if (pics && !still) { keep(pics); if (pics.whole) root.classList.add('whole'); setTimeout(dropLight, 500); } // drawn before: straight back to them
+      else if (glow && !still) { const g = glow; glow = null; building = true; bake(g, ++glowTry); } // the light is there: keep pictures of it
+      else setTimeout(dropLight, 500);
+    }
     else if (!glow) wantLight();
     else { glow.size(n > 1 ? 1 : .6); cards.forEach(c => c.key = ''); wake(); }
   }
@@ -342,10 +347,11 @@ const GAME = {
     wanted = setTimeout(() => { if (!still && !tier) return; if (atRest()) loadLight(); else wantLight(); }, 200);
   }
   function shine(force) {
+    if (!tier || baked && !glow) return blend(force);
     if (!glow) return;
-    if (!tier || (tier < 2 && !live)) return root.classList.remove('lit'); // the middle tier lights only the settled hand
+    if (tier < 2 && !live) return root.classList.remove('lit'); // the middle tier lights only the settled hand
     const quick = cards.some((c, i) => c.spin || Math.abs(c.v.ry) + Math.abs(c.v.rx) > 30 || (picked === i ? 1 : 0) !== (i === BD ? c.plate : c.flip01));
-    if (!force && !quick && (tier < 2 || !wide.matches && calm()) && (skip ^= 1)) return; // half rate on phones while the hand only breathes
+    if (!force && !quick && (tier < 2 || !wide.matches) && calm() && (skip ^= 1)) return; // half rate on lesser machines, only while the hand just breathes
     cards.forEach((c, i) => {
       if (!c.seen || (MOTION && c.p.y * 1 > G.H + G.ch)) return;
       const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
@@ -355,29 +361,87 @@ const GAME = {
     });
     root.classList.add('lit');
   }
-  async function loadLight() { // after the page is up and usable; anything missing leaves the flat print
-    const run = ++glowTry, old = glow; root.classList.remove('lit'); glow = null; if (old) old.free();
+  // low tier: the real light, drawn ahead at nine leans of the card, in strips, while the page is still. After that a
+  // moving card only blends two of those pictures, which any machine can do
+  const REACH = 16, LEANS = [0, -8, 8, -16, 16, -4, 4, -12, 12]; // wide steps first, so the shine moves early and gets finer
+  let baked = null, pics = null; // in use now; the finished set, kept for the next time
+  const keep = set => {
+    // fresh canvases: these have see-through corners, the live light's are opaque
+    if (!!set !== !!baked) cards.forEach(c => { c.surf = c.surf.map(old => { const s = old.cloneNode(); s.removeAttribute('style'); old.replaceWith(s); return s; }); $('.ink', c.face).style.visibility = ''; });
+    baked = set; root.classList.toggle('baked', !!set); root.classList.remove('whole'); root.classList.toggle('lit', !!set); cards.forEach(c => c.key = ''); wake(); };
+  async function bake(g, run) {
+    const SHARP = 1, STRIPS = 20, set = {}, side = { slot: 0, back: BD, ball: BD, soon: 0 };
+    for (const kind of ['ball', 'slot', 'soon', 'back']) set[kind] = [];
+    const one = async (kind, lean) => {
+      const to = document.createElement('canvas'), i = side[kind];
+      for (let k = 0; k < STRIPS; k++) {
+        while (moving()) await wait(120);
+        if (run !== glowTry) return false;
+        g.draw(to, kind, { r: (i - 1) * 9, rx: -3, ry: lean, x: (i - 1) * 300, y: 0, s: 1, eye: 1500, plate: 0, face: 1, seed: i * .31 + .1, band: [k / STRIPS, (k + 1) / STRIPS] });
+        await new Promise(requestAnimationFrame);
+      }
+      // the round corners and the dark rim go into the picture once, so the browser need not cut them out of a moving card
+      const cut = document.createElement('canvas'), pen = cut.getContext('2d'), W = cut.width = Math.round(G.cw * SHARP), H = cut.height = Math.round(G.ch * SHARP), q = SHARP, r = 20 * q;
+      pen.beginPath(); pen.moveTo(r, 0); pen.arcTo(W, 0, W, H, r); pen.arcTo(W, H, 0, H, r); pen.arcTo(0, H, 0, 0, r); pen.arcTo(0, 0, W, 0, r); pen.closePath();
+      pen.save(); pen.clip(); pen.imageSmoothingQuality = 'high'; pen.drawImage(to, 0, 0, W, H); pen.strokeStyle = '#0D0D0C'; pen.lineWidth = 3 * q; pen.stroke(); pen.restore();
+      set[kind].push([lean, cut]); set[kind].sort((a, b) => a[0] - b[0]); return true;
+    };
+    for (const kind in set) if (!await one(kind, 0)) return g.free();
+    if (!tier) keep(set); // shining from here on, moving as soon as the other leans are there
+    for (const lean of LEANS.slice(1)) for (const kind of ['ball', 'slot']) if (!await one(kind, lean)) return g.free();
+    g.free(); building = false; set.whole = true; pics = set; root.classList.add('whole'); wake();
+  }
+  function blend(force) {
+    root.classList.toggle('lit', !!baked);
+    if (!baked) return;
+    cards.forEach((c, i) => {
+      if (!c.seen) return;
+      const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
+      if (c.front !== front || !c.key) { c.front = front; c.surf[front ? 1 : 0].style.visibility = ''; c.surf[front ? 0 : 1].style.visibility = 'hidden'; $('.ink', c.face).style.visibility = front ? '' : 'hidden'; } // the far side is not painted
+      // which two pictures, and how much of each. Beyond the last lean the shine slows down, it never stops
+      const all = baked[kind], v = REACH * Math.tanh((p.ry * 1.1 + p.rx * .8 + c.ly + c.spin) / REACH);
+      let n = 0; while (n < all.length - 2 && v > all[n + 1][0]) n++;
+      const next = all[n + 1], mix = next ? Math.round(clamp((v - all[n][0]) / (next[0] - all[n][0])) * 50) / 50 : 0;
+      const key = kind + n + ' ' + mix + ' ' + all.length; if (key === c.key) return; c.key = key;
+      const to = c.surf[front ? 1 : 0], first = all[n][1], pen = to.pen || (to.pen = to.getContext('2d'));
+      if (to.width !== first.width || to.height !== first.height) { to.width = first.width; to.height = first.height; }
+      pen.globalAlpha = 1; pen.clearRect(0, 0, to.width, to.height); pen.drawImage(first, 0, 0);
+      if (mix) { pen.globalAlpha = mix; pen.drawImage(next[1], 0, 0); pen.globalAlpha = 1; }
+    });
+  }
+  // no better tier in reach: at once when there is no graphics card, else after a few seconds without a step up
+  function wantBake(tries = 12) {
+    if (tier || baked || still) return;
+    if (!atRest() || building) return void setTimeout(wantBake, 300, tries);
+    probe();
+    if (cap && tries) return void setTimeout(wantBake, 400, tries - 1);
+    loadLight(true);
+  }
+  async function loadLight(once) { // after the page is up and usable; anything missing leaves the flat print
+    const run = ++glowTry, old = glow; if (!baked) root.classList.remove('lit'); glow = null; if (old) old.free();
     try {
       probe();
-      if (!window.WebGL2RenderingContext || !(still ? cap : tier)) return;
+      if (!window.WebGL2RenderingContext || !(still || once || tier)) return;
       building = true;
       if (!window.CardLight) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/light.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
       const soon = $('h3', cards[0].face), ink = $('.ink', cards[0].face), img = $('.art img', cards[BD].face), wd = cards[BD].words; await img.decode();
       let y = 0; for (let e = soon; e && e !== ink; e = e.offsetParent) y += e.offsetTop;
       const g = await CardLight.create({
-        cw: G.cw, ch: G.ch, k: Math.min(devicePixelRatio || 1, wide.matches ? 2 : 1.5), small: !wide.matches, tags: matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
+        // drawn larger than shown on ordinary screens and shrunk by the browser: thin lines on a leaning card stay whole
+        cw: G.cw, ch: G.ch, k: wide.matches ? (once ? 1.5 : 2) : clamp(devicePixelRatio || 1, 1.25, 1.5), small: !wide.matches, tags: matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
         name: parseFloat(getComputedStyle($('.name', cards[BD].face)).fontSize), words: wd.offsetHeight, soon: { y, h: soon.offsetHeight }, maps: old && old.small === !wide.matches ? old.maps : null,
         lost: () => { root.classList.remove('lit'); glow = null; }
       });
       if (run !== glowTry) { g && g.free(); return; }
       if (!g) return void (building = false); g.small = !wide.matches;
+      if (once) return bake(g, run);
       if (still) { glow = g; stillLight(); root.classList.add('lit'); }
       else {
         g.size(tier > 1 ? 1 : .6);
         // the first draw of each face is the slow one: get it over with now, not during a scroll
         for (const [i, c] of cards.entries()) for (const front of [0, 1]) { g.draw(c.surf[front], front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot'), { r: 0, rx: 0, ry: 0, x: 0, y: 0, s: 1, eye: 1500, plate: 0, seed: i * .31 + .1 }); await new Promise(requestAnimationFrame); }
         if (run !== glowTry) return g.free();
-        glow = g; cards.forEach(c => c.key = ''); shine(true); wake();
+        if (baked) keep(null); glow = g; cards.forEach(c => c.key = ''); shine(true); wake();
       }
       building = false; settle = performance.now() + 500;
     } catch (e) { if (run === glowTry) { console.warn('card light off:', e); root.classList.remove('lit'); glow = null; building = false; } }
@@ -414,7 +478,7 @@ const GAME = {
         ? `<div class="side back" aria-hidden="true">${backArt('')}</div>${ballFace}`
         : `<button class="side back" type="button" aria-label="Coming soon. Turn the card over.">${backArt(label)}<i class="shade"></i></button>${soonFace}`}</div></div>`;
       el.style.zIndex = rank(i); hand.append(el);
-      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0 };
+      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), sides: $$('.side', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0 };
       KEYS.forEach(k => { c.p[k] = c.v[k] = c.off[k] = 0; });
       c.locks = game ? [$('.more', el), $('.putback', el)] : [c.face];
       c.locks.forEach(l => l.inert = !still);
@@ -520,7 +584,7 @@ const GAME = {
   $('#ab-close').addEventListener('click', closeAbout);
 
   /* ---------- help desk ---------- */
-  const help = $('#help'), sheet = $('.sheet'), qa = $$('.qa details'), report = $('#report'), note = $('#report-note');
+  const help = $('#help'), sheet = $('.sheet'), qa = $$('.qa details');
   let helpFrom, busyHelp = false;
   // moving version: the help section leaves the page and becomes a panel. With reduced motion it stays where it is.
   if (MOTION) { qa.forEach(d => d.open = false); help.hidden = true; help.setAttribute('role', 'dialog'); help.setAttribute('aria-modal', 'true'); document.body.append(help); }
@@ -550,19 +614,6 @@ const GAME = {
   const native = e => gone() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
   $$('[data-help]').forEach(b => b.addEventListener('click', e => { if (native(e)) return; e.preventDefault(); openHelp(b); }));
   $$('[data-help-close]').forEach(b => b.addEventListener('click', closeHelp));
-  report.addEventListener('submit', e => {
-    e.preventDefault();
-    const d = new FormData(report), what = d.get('what').trim().replace(/\r?\n/g, '\r\n'), box = report.elements.what;
-    box.toggleAttribute('aria-invalid', false);
-    if (!what) { box.setAttribute('aria-invalid', 'true'); note.textContent = 'Tell us what happened first, in a line or two.'; box.focus(); return; }
-    const subject = `${d.get('game')}: ${d.get('type')}`;
-    const body = `What happened:\r\n${what}\r\n\r\nType: ${d.get('type')}\r\nAbout: ${d.get('game')}\r\nPhone or tablet: ${d.get('model').trim() || 'not given'}\r\n`;
-    note.textContent = 'Your mail app should open now. Check the email there and press send.';
-    const mail = `mailto:tinycrownsupport@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    if (window.mailWays) mailWays($('#report-ways'), mail); // mail.js: for browsers where the next line opens nothing
-    location.href = mail;
-  });
-  report.elements.what.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 
   addEventListener('keydown', e => {
     if (gone()) return;
@@ -690,22 +741,56 @@ const GAME = {
       }
       go();
     }
-    // solid things: headline and cards
-    function hit(b, r, bounce, nudge) {
-      if (headline && !b.past && b.y + r > headline.t && b.y - r < headline.b && b.x > headline.l && b.x < headline.r && b.vy > 0 && b.y < headline.b) {
-        b.y = headline.t - r; b.vy *= -bounce; b.vx += rnd(-70, 70); if (b.crown) b.past = 1; // little crowns bounce off the headline once
-        if (nudge) { $('.fresh').animate([{ transform: 'none' }, { transform: `translateY(7px) rotate(${(b.x / W - .5) * 3}deg)`, offset: .25 }, { transform: 'translateY(-2px)', offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); burst(b.x, b.y + r, 6, { up: 60 }); }
+    // solid things: side walls, headline, cards and other balls. A ball is a solid sphere: it keeps its own spin, grips
+    // what it touches, and stops bouncing once it is slow
+    const G0 = 1900, SPHERE = 2.5; // gravity in px/s2; a sphere's resistance to turning, 1 / .4
+    // n points out of the solid, (sx, sy) is how fast that spot of the solid moves. Returns the speed of the impact
+    function contact(b, nx, ny, push, sx, sy, bounce, grip) {
+      b.x += nx * push; b.y += ny * push;
+      const vx = b.vx - sx, vy = b.vy - sy, vn = vx * nx + vy * ny; if (vn >= 0) return 0;
+      const j = -(1 + (vn < -80 ? bounce : 0)) * vn, slip = -vx * ny + vy * nx - b.w * b.r, t = clamp(-slip / (1 + SPHERE), -grip * j, grip * j);
+      b.vx += j * nx - t * ny; b.vy += j * ny + t * nx; b.w -= SPHERE * t / b.r;
+      return -vn;
+    }
+    // nearest way out of a turned rectangle, or nothing. Its top is very slightly rounded, so nothing balances there for ever
+    function out2(b, r, cx, cy, hw, hh, a) {
+      const cs = Math.cos(a), sn = Math.sin(a), dx = b.x - cx, dy = b.y - cy, u = dx * cs + dy * sn, v = -dx * sn + dy * cs;
+      const ex = u - clamp(u, -hw, hw), ey = v - clamp(v, -hh, hh), d = Math.hypot(ex, ey); if (d >= r) return;
+      let nx, ny, push;
+      if (d > .01) { nx = ex / d; ny = ey / d; push = r - d; }
+      else if (hh - Math.abs(v) < hw - Math.abs(u)) { nx = 0; ny = Math.sign(v) || -1; push = hh - Math.abs(v) + r; }
+      else { nx = Math.sign(u) || 1; ny = 0; push = hw - Math.abs(u) + r; }
+      if (ny < -.99) { nx = (u < 0 ? -1 : 1) * (.03 + .05 * Math.abs(u) / hw); ny = -Math.sqrt(1 - nx * nx); }
+      return { nx: nx * cs - ny * sn, ny: nx * sn + ny * cs, push, u: u / hw, dx, dy };
+    }
+    function hit(b, r, bounce, grip) {
+      const nudge = !b.crown;
+      if (b.x < r) contact(b, 1, 0, r - b.x, 0, 0, bounce, grip); else if (b.x > W - r) contact(b, -1, 0, b.x - W + r, 0, 0, bounce, grip);
+      if (!live || picked >= 0) return;
+      if (headline && !b.past) {
+        const h = out2(b, r, (headline.l + headline.r) / 2, (headline.t + headline.b) / 2, (headline.r - headline.l) / 2, (headline.b - headline.t) / 2, 0);
+        if (h) {
+          const v = contact(b, h.nx, h.ny, h.push, 0, 0, bounce, grip); if (b.crown) b.past = 1; // little crowns bounce off the headline once
+          if (nudge && v > 160 && h.ny < 0) { const k = Math.min(1, v / 900); $('.fresh').animate([{ transform: 'none' }, { transform: `translateY(${7 * k}px) rotate(${h.u * 1.2 * k}deg)`, offset: .25 }, { transform: `translateY(${-2 * k}px)`, offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); burst(b.x, b.y + r, 2 + 5 * k, { up: 60 }); }
+        }
       }
-      const h = onCard(b.x, b.y, r); if (!h) return;
-      const vn = b.vx * h.nx + b.vy * h.ny; b.x += h.nx * h.push; b.y += h.ny * h.push;
-      if (vn < 0) {
-        b.vx -= (1 + bounce) * vn * h.nx; b.vy -= (1 + bounce) * vn * h.ny;
-        if (vn > -60) b.vx += (h.u || .2) * 60;
-        if (nudge && vn < -90) { const k = clamp(-vn / 900, .15, 1); h.c.v.y += 260 * k; h.c.v.r += h.u * 60 * k; h.c.v.rx -= 150 * k; h.c.v.ry += h.u * 190 * k; burst(b.x - h.nx * r, b.y - h.ny * r, 4 + 8 * k, { up: 40 }); wake(); }
+      const top = tableTop;
+      for (const c of cards) {
+        if (!c.seen) continue;
+        const p = c.p, h = out2(b, r, W / 2 + p.x, top + p.y, G.cw * p.s / 2, G.ch * p.s / 2, p.r * Math.PI / 180); if (!h) continue;
+        const om = c.v.r * Math.PI / 180, v = contact(b, h.nx, h.ny, h.push, clamp(c.v.x - om * h.dy, -900, 900), clamp(c.v.y + om * h.dx, -900, 900), bounce, grip);
+        if (nudge && v > 120) { const k = clamp(v / 1100, .1, 1); c.v.y -= 260 * k * h.ny; c.v.x -= 160 * k * h.nx; c.v.r += h.u * 50 * k; c.v.rx -= 130 * k; c.v.ry += h.u * 170 * k; burst(b.x - h.nx * r, b.y - h.ny * r, 2 + 7 * k, { up: 40 }); wake(); }
       }
     }
-    function solids() { const r = $('.fresh .line').getBoundingClientRect(); headline = live && r.bottom > 0 ? { l: r.left - 4, r: r.right + 4, t: r.top + r.height * .16, b: r.bottom - r.height * .2 } : null; }
-    function ball(x, y, vx = 0) { solids(); if (balls.length > 4) balls.shift(); balls.push({ x, y, vx: vx || rnd(-90, 90), vy: 0, r: small ? 12 : 15, a: 0, l: 9 }); burst(x, y, 6); }
+    function knock(a, b) { // two balls of the same weight
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, over = a.r + b.r + 3 - d; if (over <= 0) return;
+      const nx = d > .1 ? dx / d : 1, ny = d > .1 ? dy / d : 0, vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      a.x -= nx * over / 2; a.y -= ny * over / 2; b.x += nx * over / 2; b.y += ny * over / 2;
+      if (vn < 0) { const j = -(1 + (vn < -80 ? .75 : 0)) * vn / 2; a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny; }
+    }
+    let tableTop = 0;
+    function solids() { tableTop = stage.getBoundingClientRect().top; const r = $('.fresh .line').getBoundingClientRect(); headline = live && r.bottom > 0 ? { l: r.left - 4, r: r.right + 4, t: r.top + r.height * .16, b: r.bottom - r.height * .2 } : null; }
+    function ball(x, y, vx = 0) { solids(); if (balls.length > 4) balls.shift(); balls.push({ x, y, vx: vx || rnd(-30, 30), vy: 0, r: small ? 12 : 15, a: 0, w: 0, l: 12 }); burst(x, y, 6); }
     function rain() {
       solids(); const n = small ? 26 : 46;
       for (let i = 0; i < n; i++) balls.push({ crown: 1, x: rnd(0, W), y: rnd(-H * .9, -30), vx: rnd(-40, 40), vy: rnd(0, 160), r: rnd(9, small ? 17 : 23), a: rnd(-.5, .5), w: rnd(-3, 3), l: 5 });
@@ -751,12 +836,14 @@ const GAME = {
       }
       g.globalAlpha = 1;
       if (balls.length) solids();
+      const steps = balls.length ? Math.max(1, Math.round(dt * (tier ? 240 : 150))) : 0, h = dt / steps, solid = balls.filter(b => !b.crown);
+      for (const b of balls) { b.y -= df; b.l -= dt; b.idle = Math.hypot(b.vx, b.vy) < 30 ? (b.idle || 0) + dt : 0; if (b.idle > 1.2) b.l = Math.min(b.l, .35); } // stuck: it goes
+      for (let i = 0; i < steps; i++) {
+        for (const b of balls) { b.vy += (b.crown ? 900 : G0) * h; b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; hit(b, b.r * (b.crown ? .7 : 1), b.crown ? .3 : .58, b.crown ? .1 : .25); }
+        for (let m = 0; m < solid.length; m++) for (let k = m + 1; k < solid.length; k++) knock(solid[m], solid[k]);
+      }
       for (const b of balls) {
-        const steps = 3, h = dt / steps, bounce = b.crown ? .34 : .74;
-        b.y -= df; b.l -= dt;
-        for (let i = 0; i < steps; i++) { b.vy += (b.crown ? 900 : 1500) * h; b.x += b.vx * h; b.y += b.vy * h; if (live && picked < 0 && b.y > 0) hit(b, b.r * (b.crown ? .7 : 1), bounce, !b.crown); if (b.x < b.r && b.vx < 0 || b.x > W - b.r && b.vx > 0) b.vx *= -.8; }
-        b.a += b.crown ? b.w * dt : b.vx / b.r * dt;
-        g.save(); g.translate(b.x, b.y); g.rotate(b.a);
+        g.save(); g.translate(b.x, b.y); g.rotate(b.a); const gone = clamp(b.l / .35); g.scale(gone, gone); // shrinks away at the end of its time
         if (b.crown) { const s = b.r * 2 / 48; g.scale(s, s); g.translate(-24, -18); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#0D0D0C'; g.stroke(shape); g.fillStyle = '#FFB21A'; g.fill(shape); }
         else { g.fillStyle = '#0D0D0C'; dot(0, 0, b.r + 3.5); g.fillStyle = '#FFB21A'; dot(0, 0, b.r); const s = b.r * 1.25 / 48; g.scale(s, s); g.translate(-24, -19); g.fillStyle = '#0D0D0C'; g.fill(shape); }
         g.restore();
@@ -948,21 +1035,21 @@ const GAME = {
   new IntersectionObserver(([e]) => e.target.classList.toggle('vis', e.isIntersecting)).observe($('#hint'));
   $$('.art img', hand).forEach(i => i.decode().catch(() => { }));
   measure(); draw(0); cards.forEach((c, i) => { flight(c, i, 0); Object.assign(c.p, c.t); drawCard(c, i); });
-  wide.addEventListener('change', () => { build(); layout(); wantLight(); });
+  wide.addEventListener('change', () => { build(); layout(); wantLight(); pics = null; if (baked) keep(null); wantBake(0); });
   Promise.race([Promise.all([...[500, 700, 800].map(w => document.fonts.load(w + ' 20px Archivo')), ]), wait(1500)]).then(() => {
     layout();
     addEventListener('scroll', () => {
       if (picked >= 0 && about.hidden && help.hidden && Math.abs(scrollY - pickedAt) > 30) { if (performance.now() - pickedOn < 300) pickedAt = scrollY; else pick(-1, false); } // focus may still be bringing the card into view
       wake();
     }, { passive: true });
-    let sized = 0; addEventListener('resize', () => { const a = G.cw, b = G.ch; layout(); if (G.cw !== a || G.ch !== b) { clearTimeout(sized); sized = setTimeout(wantLight, 250); } });
+    let sized = 0; addEventListener('resize', () => { const a = G.cw, b = G.ch; layout(); if (G.cw !== a || G.ch !== b) { clearTimeout(sized); sized = setTimeout(() => { wantLight(); pics = null; if (baked) keep(null); wantBake(0); }, 250); } });
     arrive();
     // the browser does its own scrolling to the address once everything is loaded: put it right again
     let steered = false; const mine = () => { steered = true; }; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(n => addEventListener(n, mine, { once: true, passive: true }));
     if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(() => { if (!steered && help.hidden) arrive(); }, 60), { once: true });
     requestAnimationFrame(() => requestAnimationFrame(() => {
       hero.classList.add('in');
-      setTimeout(() => hero.classList.add('ready'), 1700); setTimeout(idle, 2150); setTimeout(prove, 700);
+      setTimeout(() => hero.classList.add('ready'), 1700); setTimeout(idle, 2150); setTimeout(prove, 700); setTimeout(wantBake, 1300);
       setTimeout(loadJewels, 1200); // pictures are fetched and decoded ahead of time and off the main thread, once the visitor pauses
       const later = () => { if (!atRest()) return setTimeout(later, 400); loadShots(); $$('img', shots).forEach(i => i.decode().catch(() => { })); };
       setTimeout(later, 2500);

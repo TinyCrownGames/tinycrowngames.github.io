@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://formspree.io">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ball Drop: pinball for Android | Tiny Crown</title>
 <meta name="description" content="Ball Drop is a pinball game for Android phones and tablets by Tiny Crown: 75 short levels in 3 worlds. Free, with no ads during play and optional purchases. Coming to Google Play.">
@@ -26,7 +28,7 @@
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <link rel="stylesheet" href="../../assets/style.css">
 <script src="../../assets/links.js" defer></script>
-<script src="../../assets/mail.js" defer></script>
+<script src="../../assets/contact.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -92,13 +94,19 @@
     <h2 id="test-h">Help us test it</h2>
     <div class="signup-main">
     <p>A small group is testing Ball Drop now, and you can join. Before a new game can be released, Google Play asks for a closed test with real players.</p>
-    <p><a class="btn" id="signup-mail" href="mailto:tinycrownsupport@gmail.com?subject=%5BPlaytest%20sign-up%5D%20Ball%20Drop&amp;body=Hi,%20I%20would%20like%20to%20join%20the%20Ball%20Drop%20playtest.%0D%0A%0D%0AGoogle%20account%20email%20for%20the%20test%20invite%3A%20%0D%0AAndroid%20phone%20or%20tablet%20model%3A%20%0D%0A%0D%0AI%20am%2013%20or%20older.">Sign up by email</a></p>
-    <div class="mail-ways" data-mail-ways="signup-mail" hidden></div>
-    <p>We will reply with an invite link. Players aged 13 and over only.</p>
+    <noscript><p>This form needs JavaScript. Turn it on and reload the page.</p></noscript>
+    <form class="form" data-contact="playtest" method="dialog" novalidate>
+      <input type="hidden" name="game" value="Ball Drop">
+      <label class="field"><span>Email of your Google account</span><input name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="signup-note"></label>
+      <label class="field"><span>Phone or tablet model</span><input name="device" type="text" autocomplete="off" maxlength="80"></label>
+      <label class="tick"><input type="checkbox" name="age" value="yes" required aria-describedby="signup-note"><span>I am 13 or older</span></label>
+      <label class="trap" aria-hidden="true">Leave this empty<input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit">Sign up</button>
+      <p class="note" id="signup-note" role="status">We will reply with an invite link.</p>
+    </form>
     </div>
     <div class="signup-other">
-    <p>Or send the email address of your Google account to:
-      <a href="mailto:tinycrownsupport@gmail.com?subject=%5BPlaytest%20sign-up%5D%20Ball%20Drop&amp;body=Hi,%20I%20would%20like%20to%20join%20the%20Ball%20Drop%20playtest.%0D%0A%0D%0AGoogle%20account%20email%20for%20the%20test%20invite%3A%20%0D%0AAndroid%20phone%20or%20tablet%20model%3A%20%0D%0A%0D%0AI%20am%2013%20or%20older.">tinycrownsupport@gmail.com</a></p>
+    <p>Google Play needs the email of the Google account you use on your device. We use it only for this test. <a href="../../privacy.html">How we handle it</a></p>
     <p>Sign-up will also open on our Discord: <span class="soon" data-link="discord" data-label="join the Tiny Crown Discord">coming soon</span>.</p>
     </div>
   </div>
@@ -116,7 +124,7 @@
 </main>
 
 <footer><div class="wrap">
-  <nav aria-label="Footer"><a href="privacy.html">Ball Drop privacy</a><a href="../../privacy.html">Studio privacy</a><a href="mailto:tinycrownsupport@gmail.com">Email us</a></nav>
+  <nav aria-label="Footer"><a href="privacy.html">Ball Drop privacy</a><a href="../../privacy.html">Studio privacy</a><a href="../../contact.html">Contact us</a></nav>
   <p>&copy; 2026 Tiny Crown. Google Play is a trademark of Google LLC.</p>
 </div></footer>
 </body>

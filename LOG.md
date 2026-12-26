@@ -1,5 +1,15 @@
 # Site log
 
+## 2026-12-26 (night): shine without a graphics card, contact forms, ball physics, security, all browsers (branch site/crown-deck, not merged)
+
+- Shine everywhere. Browsers without hardware acceleration (the owner's Opera GX has it off) got flat cards. The low tier now draws the real light ahead of time at nine leans, corners included, and blends two of those pictures on every frame as a card moves. Opera GX with acceleration off, 1920 wide, one run: cards 52 fps, 50 with the mouse moving over them, 31 during the first 18 s or so while the pictures are being drawn; shine on after about 6 s.
+- Jagged lines: the light is drawn larger than shown and shrunk (2x on computers, 1.5x in the low tier), and the game picture is scaled smoothly.
+- Pinballs (click the empty table): rewritten as solid spheres with spin, grip, collisions between balls, a solid headline and moving cards. A ball that is stuck goes after about a second.
+- No email address on any page (owner's request). `contact.html` is new; the problem report and the playtest sign-up are forms that send in place through `assets/contact.js` to Formspree. Subjects start with `[Contact]`, `[Problem]` or `[Playtest sign-up]` for Gmail filters. `assets/mail.js` is gone. Both privacy pages now point to the contact page, and the studio page describes the forms. The old address remains in the git history.
+- Security review: no way found for outside text to run code. Added a Content-Security-Policy and a referrer rule to every page. Open account items are in `TODO.md`.
+- Browsers: a scripted walk through the whole site passed in Chrome, Edge and Firefox (computer size), Chrome and Firefox (phone size), and in Playwright's WebKit, the engine Safari uses. Fixed there: the hidden side of the outer cards showed through as mirrored text. WebKit on Windows is not Safari itself. Opera GX: home page only.
+- NOT checked: a real message through Formspree (the form's address is not set yet), real phones, real Safari, screen readers.
+
 ## 2026-12-26 (evening): home page finished, made fast, icons redone (branch site/crown-deck, not merged)
 
 - Speed. The owner saw freezes and 6 fps on the way down and 16 fps on the cards. Causes found: the card light was built in blocks of up to 0.4 s about a second after loading, right when people scroll; it ran even where the browser has no graphics card; the blur of the card shadows was repainted every frame. Now `home.js` starts with flat printed cards, measures frame times and steps up to the middle and full look only when there is room, and steps down when frames come late. The light is built only while the page is still, in small slices. Nothing is stored.

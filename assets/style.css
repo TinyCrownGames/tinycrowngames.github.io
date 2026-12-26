@@ -99,12 +99,29 @@ li::marker{color:var(--o)}
 .signup :focus-visible{outline-color:var(--k)}
 .signup .btn:focus-visible{border-radius:999px}
 .signup-main .btn{width:100%}
-/* other ways to send the same email (assets/mail.js). The webmail links are for computers: phones have a mail app */
-.mail-ways:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-bottom:16px}
-.signup .mail-ways p{flex-basis:100%;max-width:none;margin:0;font-size:var(--t-s)}
-.mail-ways .way{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:700 var(--t-m) var(--font);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-.mail-ways .said:empty{display:none}
-@media(hover:none){.mail-ways .web{display:none}}
+/* forms, black on the orange block (assets/contact.js) */
+.form .field{display:block;margin-bottom:18px}
+.form .field>span{display:block;font-weight:700;margin-bottom:6px}
+.form input:not([type=checkbox]),.form select,.form textarea{display:block;width:100%;min-height:52px;padding:0 14px;border:2px solid var(--k);border-radius:12px;background:transparent;color:var(--k);font:500 1.0625rem/1.4 var(--font);appearance:none;-webkit-appearance:none}
+.form select{padding-right:44px;background:linear-gradient(45deg,transparent 50%,var(--k) 50%) calc(100% - 23px) 52%/8px 8px no-repeat,linear-gradient(-45deg,transparent 50%,var(--k) 50%) calc(100% - 15px) 52%/8px 8px no-repeat}
+.form select option{background:var(--o);color:var(--k)}
+.form textarea{min-height:150px;padding:12px 14px;resize:vertical}
+.form :focus-visible{border-radius:12px;outline-offset:2px}
+.form [aria-invalid=true]{border-width:4px}
+.form .tick{display:flex;align-items:center;gap:12px;min-height:48px;margin-bottom:14px;font-weight:700;cursor:pointer}
+.form .tick input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid var(--k);border-radius:7px;background:transparent}
+.form .tick input:checked{background:var(--k) url("tick.svg") center/18px no-repeat}
+.signup .form .tick input:focus-visible{border-radius:7px}
+.form .tick input[aria-invalid=true]{outline:3px solid var(--k);outline-offset:3px}
+.form .btn{cursor:pointer}.form .btn[aria-disabled]{opacity:.6}
+.form .note{min-height:1.6em;margin:14px 0 0}
+.trap{position:absolute;left:-9999px}
+.reach{max-width:calc(760px + var(--pad)*2)}
+.reach h1{font-size:var(--t-3xl);line-height:.95;margin-bottom:18px}
+.reach .form{background:var(--o);color:var(--k);border-radius:var(--block);padding:clamp(24px,5vw,48px) clamp(20px,4.5vw,44px);margin-top:28px}
+.reach .form :focus-visible{outline-color:var(--k)}
+.reach .form .btn{background:var(--k);border-color:var(--k);color:var(--o);min-height:60px;padding:0 40px;font-size:1.125rem;font-weight:800}
+.reach .form .btn:focus-visible{border-radius:999px}
 .signup-other{border-top:2px solid var(--k);padding-top:18px;margin-top:24px;font-size:var(--t-s)}
 .signup-other p:last-child{margin-bottom:0}
 .signup-other a{display:flex;width:fit-content;max-width:100%;align-items:center;min-height:44px;font-weight:700;font-size:var(--t-m);overflow-wrap:anywhere}

@@ -147,7 +147,7 @@ window.CardLight = (() => {
     const lh = 47 * .92; if (o.soon.h > lh * 1.5) { words(g, 'Coming', 32, top + lh / 2, 47, -.05); words(g, 'soon', 32, top + lh * 1.5, 47, -.05); } else words(g, 'Coming soon', 32, top + lh / 2, 47, -.05);
     return c;
   }
-  function artSheet(o) { const [c, g] = sheet(o.cw, o.ch, o.k), w = o.cw - 20, h = w * 16 / 9; g.drawImage(o.img, 10, 10 - h * o.crop, w, h); return c; }
+  function artSheet(o) { const [c, g] = sheet(o.cw, o.ch, o.k), w = o.cw - 20, h = w * 16 / 9; g.imageSmoothingQuality = 'high'; g.drawImage(o.img, 10, 10 - h * o.crop, w, h); return c; }
 
   /* ---------- 4. surface: normal (rg), roughness (b), slow unevenness (a). Tiles. ---------- */
   async function grain(pause) { // red, green: fine brushing and linen height; blue: scuffs; alpha: slow waves
@@ -253,8 +253,14 @@ window.CardLight = (() => {
       // rotateZ * rotateX * rotateY, columns
       m9.set([cz * cy - sz * sx * sy, sz * cy + cz * sx * sy, -cx * sy, -sz * cx, cz * cx, sx, cz * sy + sz * sx * cy, sz * sy - cz * sx * cy, cx * cy]);
       gl.uniformMatrix3fv(u.M, false, m9); gl.uniform3f(u.at, a.x, a.y, 0); gl.uniform1f(u.zoom, a.s); gl.uniform1f(u.eye, a.eye); gl.uniform1f(u.plate, a.plate || 0); gl.uniform1f(u.hasArt, kind === 'ball' ? 1 : 0); gl.uniform1f(u.seed, a.seed || 0); gl.uniform1f(u.face, a.face === undefined ? 1 : a.face);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, masks[kind]); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      (to.pen || (to.pen = to.getContext('2d', { alpha: false }))).drawImage(cv, 0, 0); return true;
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, masks[kind]);
+      const pen = to.pen || (to.pen = to.getContext('2d', { alpha: false }));
+      if (a.band) { // one strip of the card, [from, to] as parts of its height: small pieces for slow machines
+        const y0 = Math.round(a.band[0] * H), h = Math.round(a.band[1] * H) - y0;
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, H - y0 - h, W, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
+        pen.drawImage(cv, 0, y0, W, h, 0, y0, W, h); return true;
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, 3); pen.drawImage(cv, 0, 0); return true;
     }
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     const size = q => { W = cv.width = Math.round(o.cw * o.k * q); H = cv.height = Math.round(o.ch * o.k * q); gl.viewport(0, 0, W, H); };
