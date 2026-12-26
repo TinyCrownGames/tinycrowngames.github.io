@@ -293,7 +293,7 @@ const GAME = {
     const lose = gl.getExtension('WEBGL_lose_context'); lose && lose.loseContext();
   }
   // the meter: frame times, only while something is being drawn, against the screen's own refresh rate
-  let beatRaf = 0, beatLast = 0, beatEnd = 0, fastest = 33.4, recent = [], debt = 0, hits = 0, seen = 0, late = 0, since = 0, settle = 0;
+  let beatRaf = 0, beatLast = 0, beatEnd = 0, fastest = 33.4, recent = [], last = [], lates = 0, seen = 0, late = 0, since = 0, settle = 0;
   function beat(now) {
     const d = now - beatLast;
     if (beatLast && d < 1000 && !document.hidden) judge(d, now);
@@ -305,10 +305,11 @@ const GAME = {
     recent.push(d); if (recent.length === 30) { fastest = Math.max(6, Math.min(fastest, recent.sort((a, b) => a - b)[7])); recent = []; }
     if (now < settle || building && !moving()) return; // our own building, done while nobody is looking for movement
     const bad = d > Math.max(22, fastest * 1.6);
-    debt = bad ? debt + Math.min(d, 90) : Math.max(0, debt - d / 8); hits = debt ? hits + bad : 0;
+    last.push(bad); lates += bad; if (last.length > 90) lates -= last.shift();
     if (!seen) since = now; seen++; if (bad) late++;
-    // several late frames, not one or two long stalls while something is painted for the first time
-    if (debt > 210 && hits >= 7) { if (tier) setTier(tier - 1, true); debt = hits = seen = late = 0; return; }
+    // 8 of the last 90 frames late. Counted, not timed: a few long stalls while something is painted for the first time
+    // are not the same as a slow device
+    if (lates >= 8) { if (tier) setTier(tier - 1, true); last = []; lates = seen = late = 0; return; }
     if (seen < 60 || now - since < 900) return;
     if (late / seen < .04 && fastest <= 18 && tier < cap && atRest()) { probe(); if (tier < cap) setTier(tier + 1); }
     seen = late = 0;
