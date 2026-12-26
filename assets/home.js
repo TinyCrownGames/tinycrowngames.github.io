@@ -718,7 +718,7 @@ const GAME = {
     FX.go();
     raf = 0; running = !!busy; if (busy) raf = requestAnimationFrame(frame);
   }
-  function wake() { if (!raf && MOTION) { prev = performance.now() - 16; raf = requestAnimationFrame(frame); } }
+  function wake() { if (MOTION && !raf) { prev = performance.now() - 16; raf = requestAnimationFrame(frame); } }
   // with nobody steering, the cards breathe a little, so the reflections keep moving. Stops when the hand is off screen or covered.
   const calm = () => live && !ptr && !drag && !bow && scrollY < T.end * U + G.H * .8 && about.hidden && help.hidden;
   const layout = () => { measure(); FX.size(); cur = lastT = target(); wake(); };
