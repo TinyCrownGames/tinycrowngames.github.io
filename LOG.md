@@ -1,5 +1,14 @@
 # Site log
 
+## 2026-12-27 (evening): the early version is live
+
+- Published to `main` with the owner's yes: `site/early-launch` as one merge commit, `9c4cee9`. It replaces the old three-page site (`9b32eb8`). To put the old site back: `git revert -m 1 9c4cee9` and push.
+- Before: panels, animations, forms, captcha and the walk through the whole site passed on the early version in Chrome, Firefox and WebKit. One panel check in Chrome (phone size) failed once and passed 33 times after; cause not found.
+- After: all 35 live files match the published ones; Help and the sign-up open on six live pages in Chrome (phone size) and WebKit; an unknown address shows the 404 page; the captcha box loads at the live address. No form was sent from the live site by a test.
+- The owner sent a message with the replaced captcha key from the preview; it went through.
+- Phone emulation in Playwright (deviceScaleFactor 2 or 3) draws the captcha box cut off. With a real scale factor it is whole.
+- NOT checked: real phones, real Safari, a real message from the live address.
+
 ## 2026-12-27: panels for Help and the sign-up, animations, captcha on (branch site/crown-deck, not merged)
 
 - Animations on the rest of the site.
