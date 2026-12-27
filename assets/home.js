@@ -37,6 +37,7 @@ const GAME = {
   const track = $('#track'), stage = $('#stage'), page = $('#page'), hero = $('.hero'), table = $('.table'), deal = $('#deal'), hand = $('#hand');
   const mark = $('#mark'), w1 = $('.w1'), w2 = $('.w2'), heroMeta = $('.hero-meta'), gems = $$('.gem'), playtest = $('#playtest'), theme = $('meta[name=theme-color]');
   const wide = matchMedia('(min-width:900px)');
+  const phone = matchMedia('(max-width:599px), (max-width:899px) and (max-height:500px)'); // one card in front, a clean edge of the next at each side
 
   /* ---------- small maths, one easing family for everything ---------- */
   const OUT = 'cubic-bezier(.16,1,.3,1)', GROW = 'cubic-bezier(.7,0,.16,1)';
@@ -182,10 +183,17 @@ const GAME = {
     if (w) {
       const s = Math.min(.9, H * .595 / ch), u = Math.min(cw * s, W / 4.2);
       G = { W, H, cw, ch, s, s2: s * .9, near: u * .96, far: u * 1.8, slide: u * .98, turn: 9, drop: ch * s * .07, y: H * .575, lift: 22, pickY: Math.max(ch / 2 + 50, H * .52), push: 70, unit: u };
+    } else if (phone.matches) {
+      // the card takes the room between the title and "Pick a card", less the dots. Neighbours show a narrow edge, or stand whole where there is width
+      const top = $('.fresh').offsetTop + $('.fresh').offsetHeight, foot = $('#hint').offsetTop, from = Math.max(top, 64); // never above the bar, where the title sits when the phone lies down
+      const s = Math.min(.9, W * .7 / cw, (foot - from - 36 - 2 * clamp(H * .025, 6, 24)) / ch), y = (from + foot - 36) / 2, nw = cw * s * .9;
+      const near = Math.min(W / 2 + nw / 2 - clamp(W * .055, 16, 24), (cw * s + nw) / 2 + 40);
+      G = { W, H, cw, ch, s, s2: s * .9, near, far: W / 2 + nw / 2 + 60, slide: near, turn: 3, tip: 3, drop: ch * s * .02, y, lift: 14, pickY: Math.max(ch / 2 + 8, H * .51), push: 60, unit: Math.min(near * .75, W * .48), dots: (y + ch * s / 2 + foot) / 2 };
     } else {
       const s = Math.min(.86, H * .52 / ch, W * .7 / cw);
       G = { W, H, cw, ch, s, s2: s * .87, near: W * .222, far: W * .7, slide: W * .52, turn: 8, drop: ch * s * .04, y: H * .53, lift: 14, pickY: H * .51, push: 60, unit: W * .42 };
     }
+    hand.style.setProperty('--dots', (G.dots || 0) + 'px');
     hand.style.setProperty('--floor', G.y + G.ch * G.s / 2 - H * .055 + 'px');
     G.wordsH = cards[BD].words.offsetHeight;
     G.u = G.ch * G.s; // the light's measure: a card in the hand
@@ -205,7 +213,7 @@ const GAME = {
   function rest(i, t, at = pos) {
     const f = at - BD, m = Math.abs(f), side = i - BD;
     t.rx = t.ry = t.sh = 0;
-    if (!side) { t.x = -f * G.slide; t.y = G.y + m * G.drop; t.r = -f * 8; t.s = lerp(G.s, G.s2, Math.min(1, m)); }
+    if (!side) { t.x = -f * G.slide; t.y = G.y + m * G.drop; t.r = -f * (G.tip || 8); t.s = lerp(G.s, G.s2, Math.min(1, m)); }
     else {
       const g = f * side, a = clamp(g), b = Math.max(0, -g);
       t.x = side * (G.near * (1 - a) + (G.far - G.near) * b); t.y = G.y + G.drop * (1 - a + b * 1.4);
@@ -456,7 +464,7 @@ const GAME = {
       let y = 0; for (let e = soon; e && e !== ink; e = e.offsetParent) y += e.offsetTop;
       const g = await CardLight.create({
         // drawn larger than shown on ordinary screens and shrunk by the browser: thin lines on a leaning card stay whole
-        cw: G.cw, ch: G.ch, k: wide.matches ? (once ? 1.5 : 2) : clamp(devicePixelRatio || 1, 1.25, 1.5), small: !wide.matches, tags: matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
+        cw: G.cw, ch: G.ch, k: wide.matches ? (once ? 1.5 : 2) : clamp(devicePixelRatio || 1, 1.25, 1.5), small: !wide.matches, tags: !phone.matches && matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
         name: parseFloat(getComputedStyle($('.name', cards[BD].face)).fontSize), words: wd.offsetHeight, soon: { y, h: soon.offsetHeight }, maps: old && old.small === !wide.matches ? old.maps : null,
         lost: () => { root.classList.remove('lit'); glow = null; }
       });
@@ -482,6 +490,7 @@ const GAME = {
 
   function springs(dt) {
     let busy = !!(drag && drag.on);
+    mark3();
     if (drag) drag.v *= Math.pow(.002, dt);
     cards.forEach((c, i) => {
       aim(c, i); c.lift = c.seen = 1; c.lx = c.ly = 0; if (i === BD) c.turn = 180; if (turning(c, i, dt)) busy = true;
@@ -503,6 +512,12 @@ const GAME = {
     return busy;
   }
 
+  // phones: three dots under the hand say there are more cards, and which one is in front
+  const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true'); // the cards themselves serve keys and screen readers
+  dots.innerHTML = '<button type="button" tabindex="-1"><i></i></button>'.repeat(N);
+  [...dots.children].forEach((b, i) => b.addEventListener('click', () => { if (!live || picked >= 0) return; pos = i; hover = -1; wake(); }));
+  const mark3 = () => { const at = clamp(Math.round(pos), 0, N - 1); [...dots.children].forEach((b, i) => b.classList.toggle('on', i === at)); };
+
   function build() {
     hand.textContent = ''; picked = hover = -1; stage.classList.remove('picked'); pos = BD;
     cards = Array.from({ length: N }, (_, i) => {
@@ -516,12 +531,13 @@ const GAME = {
       KEYS.forEach(k => { c.p[k] = c.v[k] = c.off[k] = 0; });
       c.locks = game ? [$('.more', el), $('.putback', el)] : [c.face];
       c.locks.forEach(l => l.inert = !still);
-      c.back.addEventListener('click', () => { if (!moved && live) pick(i); });
+      c.back.addEventListener('click', () => { if (moved || !live) return; if (phone.matches && Math.round(pos) !== i) { pos = i; wake(); } else pick(i); }); // on a phone a tap on the edge of a card first brings it forward
       c.back.addEventListener('focus', () => { if (c.back.matches(':focus-visible')) { pos = i; hover = i; wake(); } });
       c.back.addEventListener('blur', () => { if (hover === i) { hover = -1; wake(); } });
       $('.putback', el).addEventListener('click', () => pick(-1));
       return c;
     });
+    hand.append(dots); mark3();
   }
   const dip = c => c.shadow.animate([{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0, offset: .6 }, { opacity: 1 }], 540);
   let pickedAt = 0, pickedOn = 0;
@@ -1057,6 +1073,9 @@ const GAME = {
   let down = 0; stage.addEventListener('pointerdown', () => { down = scrollY; });
   stage.addEventListener('click', e => {
     if (!live || moved || picked >= 0 || bow || Math.abs(scrollY - down) > 8 || e.target.closest('.card,.bar,button,a')) return;
+    if (phone.matches && (e.clientX < 44 || e.clientX > G.W - 44) && Math.abs(local(e).y - G.y) < G.ch * G.s / 2) { // the edge of the next card is narrow: the whole 44 px answer
+      const to = clamp(Math.round(pos) + (e.clientX < G.W / 2 ? -1 : 1), 0, N - 1); if (to !== Math.round(pos)) { pos = to; return wake(); }
+    }
     FX.ball(e.clientX, e.clientY); egg('ball');
   });
   // 2. flick a card hard: it spins
