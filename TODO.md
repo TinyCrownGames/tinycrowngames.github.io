@@ -17,7 +17,7 @@ Left to do:
 - Form messages into Discord (owner's request): the Discord session has the field list and is asked to plan staff-only channels and tickets. `privacy.html` on this branch already says so; it must be live (merged) before the Discord side is switched on. Built in `assets/contact.js` and switched off: every message goes to Formspree, and to the bot as well once `discordForm` is set in `assets/links.js` (the address is in the comment there). Tested on 2026-12-26 from the real pages in Chrome on localhost with made-up details: the bot accepted all three forms. It is switched off outside tests. Fields, topics and length limits compared with its list on 2026-12-26: they match. Nothing in Discord is deleted automatically: the owner decides how long messages are kept, and `privacy.html` must then say so. Do not change the `topic` values in `contact.html` and `index.html` without telling that side.
 - Human check: the public site key is set on both branches, and Formspree refused a message without a check ("Please complete the Turnstile", 27 December 2026). The owner sent a real playtest sign-up with the captcha and then replaced the secret key (owner, 2026-12-27). A second message, sent after that, went through too. Site live since 2026-12-27 (`9c4cee9`); still open there: a look on a real phone and one real message from the live address. The secret goes into Formspree's settings only, never into this repo. Each check works for one service only, so before `discordForm` is switched on the site must run a second check and send it to the bot as `turnstile` (agreed with the Discord session; best with a second widget made by the owner). The site must send it first, then the owner sets the bot's secret. Formspree also takes at most 20 posts a minute.
 - Royal Supporter role on Discord: exists, claimed with the Google Play order number in a private ticket; mentioned on the game page.
-- Game name: the owner is leaning towards "Pocket Flippers"; a store and trademark check is running in the game session. Do not rename until the owner confirms.
+- Game name: the site calls it Pocket Flippers (live since 2026-12-27). Addresses keep `ball-drop`. New art is still needed: `games/ball-drop/img/feature-640.webp` and `feature-1024.webp` show the old name.
 - Owner, account security: two-factor sign-in for GitHub is on (owner, 2026-12-27); the support Gmail still to check. Worth having too: a rule on `main` against force pushes and deletion, and secret scanning with push protection.
 - Test in real Safari, on real phones and with a screen reader. The scripted walk passed in Chrome, Edge, Firefox and WebKit.
 
@@ -29,7 +29,6 @@ Known and left as is:
 
 Open decisions (do not settle; keep easy to swap):
 - Which art style the store release ships. The four screenshots are Blazon editor renders; they should not go live before this is decided. The feature graphic and store icon are still sky blue.
-- The game's final name.
 - The header crown is the prototype's rounded shape, not `assets/brand/crown.svg`.
 - Everything under "Waiting on the owner" below, and the privacy CHECK list in NOTES.md section 4, still stands.
 
@@ -68,7 +67,7 @@ Nothing.
 - The game page says "Plays offline. Only the daily reward needs a connection", and the policy says much the same. Optional ads and purchases also need a connection, as far as we know: reword?
 - The game page says Google Play asks for a closed test before "a new game" can be released. As far as we know the rule is tied to newer personal developer accounts: confirm the wording.
 - Final art verdict.
-- The Ball Drop privacy page is a draft (eb4d38d) with CHECK comments in its source. Confirm every item before merge.
+- The Pocket Flippers privacy page is a draft (eb4d38d) with CHECK comments in its source. Confirm every item before merge.
 - Privacy CHECK list: `NOTES.md` section 4 ("the single current list": open numbered items and F1 to F11, plus the Data safety form).
 - `NOTES.md` CHECK 13: the game page says all 75 levels can be played and cleared without paying. CHECK 6: does the Starter Pack ship? If so, add it to the game page.
 - Royal Supporter: the page says it is a one-time purchase. Confirm that "15 coins every 3rd win" is as shipped.

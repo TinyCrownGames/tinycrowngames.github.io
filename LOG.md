@@ -1,5 +1,20 @@
 # Site log
 
+## 2026-12-27 (late): the next version is live
+
+- Published to `main` with the owner's yes: merge commit `1f3b713`. To go back to the version before: `git revert -m 1 1f3b713` and push. Live check: 38/38 files match, Help and sign-up open on six pages in Chrome (phone size) and WebKit, the captcha box loads, cards lit without errors.
+- Game renamed to Pocket Flippers on every page (owner). Addresses keep `ball-drop`. Privacy policy: name only; the owner does not want a "formerly" line.
+- Studio in full, "Tiny Crown Games", in titles, descriptions and search data (owner), because other games are called Tiny Crown.
+- Cards share one room of light: position counts, one tilt for the whole hand, no bend per card, pictures per place in the low tier. Step between neighbours: from 13 to 41 degrees down to 2 or less.
+- Phones: one card in front, clean edges of the next, dots, title on two lines. Computers unchanged.
+- "Write to us" and Discord are buttons, header and footer links always underlined.
+- Game page: temporary title picture without lettering, until there is new art.
+- Visit counter (Cloudflare Web Analytics): code in, switched off. The privacy text for it waits on `site/visit-counter`.
+- Checks: site walk 23/23 in Chrome (phone size), WebKit (phone size) and Firefox on the final merge; 45 page loads without sideways scroll, errors or old name; panels 243/243, forms, robots check, card extras passed. The captcha script failed at times: it waits 9 s while four windows load Cloudflare at once. Timed alone, 8 of 8 messages went out in 3 to 5 s, on live and new code alike.
+- Speed at 4x slowdown: computer about equal; phone about 12 ms a frame against 9 ms live, still under 16.7; without a graphics card the finished light comes about 1 s later.
+- NOT checked: real phones, real Safari, screen readers.
+
+## 2026-12-26 (late night): early launch version (branch site/early-launch, off site/crown-deck, not merged)
 ## 2026-12-27 (night): links look like links (branch site/clear-links, not published)
 
 - Owner: "Write to us" did not look clickable, and asked for the other clickable texts to be checked too.

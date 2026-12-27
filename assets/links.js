@@ -8,6 +8,7 @@ var TINY_CROWN_LINKS = {
   ballDropPlay: "",     // e.g. "https://play.google.com/store/apps/details?id=com.tinycrown.balldrop"
   contactForm: "https://formspree.io/f/xoewynlv", // the Tiny Crown form on formspree.io. While empty, forms say sending is not switched on
   captchaKey: "0x4AAAAAAHELl1P1TpI8aZxo",       // the PUBLIC site key of the Cloudflare Turnstile widget. Empty = no human check. The secret key belongs in Formspree's settings only, never in this file
+  visitCounter: "",     // the site token of Cloudflare Web Analytics (public, it stands in every page that uses it). Empty = no counting. Switch on only together with the visit counter line in privacy.html
   discordForm: ""       // the Discord bot's address for the same forms. Empty = off. To switch on: "https://crownling.tinycrownsupport.workers.dev/site-form", only once privacy.html with the Discord line is live
 };
 
@@ -30,4 +31,15 @@ var TINY_CROWN_LINKS = {
   }
   }
   window.tinyCrownLinks = apply; apply(document);
+})();
+
+/* Counts visits (Cloudflare Web Analytics). Only on the live address, so previews and tests are not counted. */
+(function () {
+  var token = TINY_CROWN_LINKS.visitCounter;
+  if (!token || location.hostname !== "tinycrowngames.github.io") return;
+  var s = document.createElement("script");
+  s.type = "module";
+  s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  s.setAttribute("data-cf-beacon", JSON.stringify({ token: token }));
+  document.head.appendChild(s);
 })();
