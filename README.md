@@ -39,7 +39,7 @@ The folder `games/ball-drop/` keeps its name, because Google Play links to it. C
 6. `privacy.html`, `404.html` and every footer: the links to the game.
 7. `assets/brand/share.html`: `GAME`, then render the game share image again (below).
 
-Then search for what is left: `git grep -nE "Ball Drop" -- "*.html" "*.js"`. The `ballDropPlay` key in `links.js` is internal and can stay.
+Then search for what is left: `git grep -nE "Pocket Flippers" -- "*.html" "*.js"`. The `ballDropPlay` key in `links.js` is internal and can stay.
 
 ## Changing the game art
 All of it is in `games/ball-drop/img/`. Overwrite files under the same names and sizes.

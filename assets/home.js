@@ -6,7 +6,7 @@
    `alt` and `world` of each shot here, `crop` and the three `jewels`.
    ============================================================ */
 const GAME = {
-  name: 'Ball Drop',
+  name: 'Pocket Flippers',
   page: 'games/ball-drop/',
   test: 'playtest.html',
   line: 'Pinball inside a drum. 75 levels, 3 worlds.', // on the opened card
@@ -54,7 +54,7 @@ const GAME = {
     away: [.03, .56],                                   // the words leave
     grow: [.02, .7],                                    // the crown steps forward
     gem: [[.3, .72], [.38, .8], [.46, .88]],            // three jewels jump into the crown
-    rise: [[.8, 1.3], [.9, 1.4], [1.0, 1.52]],          // three cards jump out: left slot, right slot, Ball Drop
+    rise: [[.8, 1.3], [.9, 1.4], [1.0, 1.52]],          // three cards jump out: left slot, right slot, Pocket Flippers
     open: [1.5, 2.15],                                  // the crown grows until it is the whole table
     settle: [[1.5, 2.16], [1.54, 2.2], [1.6, 2.3]],     // the cards fall into the hand
     hand: 2.32, stop: 2.44, end: 2.78
@@ -760,7 +760,7 @@ const GAME = {
       }
       b.left = left; b.right = right; if (left && left !== cards[BD]) b.side = left; if (right && right !== cards[BD]) b.side = right;
     }
-    // caught between two cards: the ball looks around, starts to tremble, and the Ball Drop card sneezes it out.
+    // caught between two cards: the ball looks around, starts to tremble, and the Pocket Flippers card sneezes it out.
     // The second time goes quicker. A coin, or a ball caught a third time, just drops through
     function wedged(b, h) {
       b.hot -= h; b.tl = b.left ? .2 : b.tl - h; b.tr = b.right ? .2 : b.tr - h;

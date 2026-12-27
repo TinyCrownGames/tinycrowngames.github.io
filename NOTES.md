@@ -65,7 +65,7 @@ After shots, every page at 360, 390, 768, 1280, 1920: `../site-shots/2026-12-23/
 
 Not verified: real phones, Safari or iOS, Firefox, a screen reader (markup audited only: landmarks, heading order, skip link, `lang`, labels), GitHub Pages actually serving `404.html` (the local server does not), how link previews look in real apps (the tags are standard; no scraper was asked, nothing was sent anywhere).
 
-## 4. Ball Drop privacy policy: what changed, and the CHECK list
+## 4. Pocket Flippers privacy policy: what changed, and the CHECK list
 
 Not legal advice. Facts come from the game repo (`docs/store/data-safety.md`, `privacy-policy-review.md`, `logs/CHANGELOG.md` up to 2026-12-23). Have the finished text checked by someone qualified before release.
 
@@ -213,7 +213,7 @@ Not covered by the findings: how a player makes the US opt-out, and what happens
 - **Discord and Google Play addresses:** paste them into `assets/links.js` (two lines). Until then the site says "Coming soon" and links nowhere.
 - **Canonical host:** every canonical, OG URL, `robots.txt` and `sitemap.xml` use `https://tinycrowngames.github.io` (the host already chosen). If a custom domain comes later, replace that host in all `.html` files, `robots.txt` and `sitemap.xml`, and change the Play Console links.
 - **Icon:** the game page uses store icon option A (the one wired into Unity). Swap `games/ball-drop/img/icon-256.webp` if another is chosen.
-- **Screenshots:** the old-look screenshots were removed. When the store screenshots are taken (`docs/store/listing.md` section 4), a row of 3 or 4 of them under the feature graphic on the Ball Drop page would help (720 px wide WebP, `width`/`height` set, `loading="lazy"` after the first).
+- **Screenshots:** the old-look screenshots were removed. When the store screenshots are taken (`docs/store/listing.md` section 4), a row of 3 or 4 of them under the feature graphic on the Pocket Flippers page would help (720 px wide WebP, `width`/`height` set, `loading="lazy"` after the first).
 - **Studio name:** "Tiny Crown Games" is a working name; the site says "Tiny Crown" as before.
 - **Merging:** this branch is not merged; nothing is deployed. Merging into `main` publishes it.
 

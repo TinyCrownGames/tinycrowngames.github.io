@@ -101,7 +101,7 @@ p{margin:0 0 1em}
 .game-head>div:not(.head-side){display:contents}
 .game-head .icon{grid-area:icon;width:56px;height:56px;border-radius:22%}
 .game-head .eyebrow{grid-area:kind;margin:0}
-.game-head h1{grid-area:title;font-size:clamp(3.5rem,21vw,11rem);line-height:.92;letter-spacing:-.055em;margin:14px 0 0 -.04em;white-space:nowrap}
+.game-head h1{grid-area:title;font-size:clamp(3.5rem,21vw,11rem);line-height:.92;letter-spacing:-.055em;margin:14px 0 0 -.04em}
 .head-side{grid-area:side}
 .tagline{font-size:var(--t-l);line-height:1.45;max-width:30em;margin:14px 0 22px}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
@@ -259,7 +259,7 @@ footer p{order:-1;flex:1 1 100%;margin:4px 0}
   .top nav{gap:36px}
   .game-head{grid-template-columns:auto minmax(0,1fr) minmax(0,400px);grid-template-areas:"icon kind side" "title title side";align-content:end}
   .game-head .icon{width:72px;height:72px}
-  .game-head h1{font-size:clamp(8rem,13.6vw,11rem)}
+  .game-head h1{font-size:clamp(6rem,11.5vw,11rem)}
   .head-side{align-self:end;padding-left:24px}
   .tagline{margin-top:0}
   .two{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px}
