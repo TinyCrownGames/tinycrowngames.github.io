@@ -7,7 +7,7 @@
 - In the report form, "Where" is now a pair of chips; the topic list on the contact page is styled. Menus and footers are aligned across the pages.
 - Captcha switched on for all forms.
 - Draft Ball Drop policy: the bug report section (4e) now matches the game and bot code. Reports are still switched off.
-- TESTS: to be filled in by the coordinator
+- Tests of the full version, before the captcha key went in: panels and animations in Chrome (computer and phone size for the panels), Firefox (computer size) and WebKit (phone size); form sending, banner and human check with stand-ins; the walk through the whole site in Chrome (phone size), Firefox and WebKit (computer size). All passed. Real captcha: the owner sent one sign-up from the early version.
 - NOT checked: real phones, real Safari, screen readers.
 
 ## 2026-12-26 (late night): gold coins, a sneezing card, Discord connection built and off (branch site/crown-deck, not merged)
