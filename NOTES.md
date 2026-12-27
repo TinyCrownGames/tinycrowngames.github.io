@@ -214,7 +214,7 @@ Not covered by the findings: how a player makes the US opt-out, and what happens
 - **Canonical host:** every canonical, OG URL, `robots.txt` and `sitemap.xml` use `https://tinycrowngames.github.io` (the host already chosen). If a custom domain comes later, replace that host in all `.html` files, `robots.txt` and `sitemap.xml`, and change the Play Console links.
 - **Icon:** the game page uses store icon option A (the one wired into Unity). Swap `games/ball-drop/img/icon-256.webp` if another is chosen.
 - **Screenshots:** the old-look screenshots were removed. When the store screenshots are taken (`docs/store/listing.md` section 4), a row of 3 or 4 of them under the feature graphic on the Pocket Flippers page would help (720 px wide WebP, `width`/`height` set, `loading="lazy"` after the first).
-- **Studio name:** "Tiny Crown Games" is a working name; the site says "Tiny Crown" as before.
+- **Studio name:** "Tiny Crown Games" in page titles, descriptions and search data (owner, 2026-12-27), because other games are called Tiny Crown. The logo, the big name and the running text stay "Tiny Crown".
 - **Merging:** this branch is not merged; nothing is deployed. Merging into `main` publishes it.
 
 ## 6. app-ads.txt (to do once the AdMob account exists)
