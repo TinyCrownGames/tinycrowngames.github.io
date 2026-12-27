@@ -1,5 +1,15 @@
 # Site log
 
+## 2026-12-27: panels for Help and the sign-up, animations, captcha on (branch site/crown-deck, not merged)
+
+- Animations on the rest of the site.
+- Help and the playtest sign-up open as panels on every page, from `help.html` and `playtest.html`. Typed text is kept, and Back closes them.
+- In the report form, "Where" is now a pair of chips; the topic list on the contact page is styled. Menus and footers are aligned across the pages.
+- Captcha switched on for all forms.
+- Draft Ball Drop policy: the bug report section (4e) now matches the game and bot code. Reports are still switched off.
+- TESTS: to be filled in by the coordinator
+- NOT checked: real phones, real Safari, screen readers.
+
 ## 2026-12-26 (late night): gold coins, a sneezing card, Discord connection built and off (branch site/crown-deck, not merged)
 
 - Gold coins (owner's request): three jump out with each click on the empty table, two or three when the ball hits a card hard. The ball is now an orange pinball, so the two are easy to tell apart.
