@@ -32,10 +32,9 @@ svg{fill:currentColor}
 /* bars and links */
 .bar{display:flex;justify-content:space-between;align-items:center;height:var(--bar);padding:0 var(--pad);font-weight:700;font-size:15px;white-space:nowrap}
 .bar nav{display:flex;gap:20px}
-.link{display:inline-block;padding:12px 0;font-weight:700;line-height:20px;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 2px no-repeat;transition:background-size .35s var(--out)}
-@media(hover:hover){.link:hover{background-size:100% 2px}}
+.link{display:inline-block;padding:12px 0;font-weight:700;line-height:20px;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/100% 2px no-repeat;transition:background-size .35s var(--out)}
+@media(hover:hover){.link:hover{background-size:100% 4px}}
 nav .link.wide,.wide{display:none}
-nav .link:last-child{min-width:44px;text-align:right}
 .brand{display:flex;align-items:center;gap:10px;height:48px;color:var(--o);font-weight:700;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .brand svg{width:30px;height:22.5px;overflow:visible}
 .brand circle,.mega circle{transform-box:fill-box}
@@ -203,14 +202,14 @@ html:not(.js) .fresh{padding:44px var(--pad) 28px}
 .contact ul{list-style:none;border-top:2px solid var(--o)}
 .contact li{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;min-height:50px;border-bottom:1px solid rgba(221,214,200,.22)}
 .contact li:first-child{padding-bottom:12px}
-.contact .link{overflow-wrap:anywhere;justify-self:start}
+.contact .btn{justify-self:start;height:auto;min-height:44px;margin:8px 0;padding:10px 18px;font-size:16px;line-height:20px;white-space:normal}
 .contact .why{grid-column:2;font-size:15px;line-height:1.35}
-.soon{font-weight:700}
+.soon{font-weight:700}.contact .soon{font-weight:400;opacity:.75}
 @keyframes hop{0%,100%{transform:none}35%{transform:translateY(-95%)}70%{transform:translateY(14%)}}
 @media(hover:hover){.motion .mega:hover circle{animation:hop .5s var(--out)}.motion .mega:hover circle:nth-of-type(2){animation-delay:.07s}.motion .mega:hover circle:nth-of-type(3){animation-delay:.14s}}
 footer{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding:10px 0 20px;font-size:15px;color:var(--w)}
 footer p{margin-right:auto;width:100%;padding:8px 0}
-footer .link{min-width:44px;text-align:left}
+footer .link{background-image:linear-gradient(var(--o),var(--o))}
 @media(min-width:900px){
   .playtest{padding:72px 0 44px}
   .lede{font-size:min(5.4vw,9svh)}
@@ -220,7 +219,7 @@ footer .link{min-width:44px;text-align:left}
   .contact h2{font-size:30px;margin-bottom:14px}
   .contact ul{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 40px;padding-top:12px}
   .contact li{display:flex;flex-direction:column;align-items:flex-start;border:0;padding:0!important}
-  .contact .k{font-size:15px}.contact .soon{padding:12px 0;line-height:20px}
+  .contact .k{font-size:15px}.contact .soon{padding:20px 0;line-height:20px}
 }
 
 /* game view */
