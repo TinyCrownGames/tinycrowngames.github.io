@@ -39,7 +39,7 @@ The folder `games/ball-drop/` keeps its name, because Google Play links to it. C
 6. `privacy.html`, `404.html` and every footer: the links to the game.
 7. `assets/brand/share.html`: `GAME`, then render the game share image again (below).
 
-Then search for what is left: `git grep -nE "Ball Drop" -- "*.html" "*.js"`. The `ballDropPlay` key in `links.js` is internal and can stay.
+Then search for what is left: `git grep -nE "Pocket Flippers" -- "*.html" "*.js"`. The `ballDropPlay` key in `links.js` is internal and can stay.
 
 ## Changing the game art
 All of it is in `games/ball-drop/img/`. Overwrite files under the same names and sizes.
@@ -47,7 +47,8 @@ All of it is in `games/ball-drop/img/`. Overwrite files under the same names and
 | File | Used by |
 |---|---|
 | `art.webp` (720 x 1280) | a drawing, not a screenshot: home card, jewels, full game view (`GAME.shots`) and the plain game card in `index.html`. Real screenshots return once the store art is chosen |
-| `feature-640.webp`, `feature-1024.webp` | game page, the wide picture |
+| `feature-plain-640.webp`, `feature-plain-1024.webp` | game page, the wide picture. Temporary: the drum cut from the old feature art, without lettering. When new art exists, add it and point the game page at it |
+| `feature-640.webp`, `feature-1024.webp` | not used: they have the old name in large letters |
 | `icon-256.webp` | game page, next to the title |
 | `share.jpg` (1200 x 630) | share image of the game page and its privacy page; type only, rendered from `share.html` |
 

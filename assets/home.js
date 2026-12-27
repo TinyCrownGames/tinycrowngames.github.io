@@ -6,7 +6,7 @@
    `alt` and `world` of each shot here, `crop` and the three `jewels`.
    ============================================================ */
 const GAME = {
-  name: 'Ball Drop',
+  name: 'Pocket Flippers',
   page: 'games/ball-drop/',
   test: 'playtest.html',
   line: 'Pinball inside a drum. 75 levels, 3 worlds.', // on the opened card
@@ -37,6 +37,7 @@ const GAME = {
   const track = $('#track'), stage = $('#stage'), page = $('#page'), hero = $('.hero'), table = $('.table'), deal = $('#deal'), hand = $('#hand');
   const mark = $('#mark'), w1 = $('.w1'), w2 = $('.w2'), heroMeta = $('.hero-meta'), gems = $$('.gem'), playtest = $('#playtest'), theme = $('meta[name=theme-color]');
   const wide = matchMedia('(min-width:900px)');
+  const phone = matchMedia('(max-width:599px), (max-width:899px) and (max-height:500px)'); // one card in front, a clean edge of the next at each side
 
   /* ---------- small maths, one easing family for everything ---------- */
   const OUT = 'cubic-bezier(.16,1,.3,1)', GROW = 'cubic-bezier(.7,0,.16,1)';
@@ -54,7 +55,7 @@ const GAME = {
     away: [.03, .56],                                   // the words leave
     grow: [.02, .7],                                    // the crown steps forward
     gem: [[.3, .72], [.38, .8], [.46, .88]],            // three jewels jump into the crown
-    rise: [[.8, 1.3], [.9, 1.4], [1.0, 1.52]],          // three cards jump out: left slot, right slot, Ball Drop
+    rise: [[.8, 1.3], [.9, 1.4], [1.0, 1.52]],          // three cards jump out: left slot, right slot, Pocket Flippers
     open: [1.5, 2.15],                                  // the crown grows until it is the whole table
     settle: [[1.5, 2.16], [1.54, 2.2], [1.6, 2.3]],     // the cards fall into the hand
     hand: 2.32, stop: 2.44, end: 2.78
@@ -167,26 +168,41 @@ const GAME = {
   // a longer name than the space allows gets smaller letters
   function fit(el, room) { el.style.fontSize = ''; const w = el.offsetWidth; if (w > room) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * room / w + 'px'; }
 
+  // on a narrow card (phone lying down, smallest phones) the small crown on the name plate gives its room to the name
+  function fitName() {
+    const el = cards[BD].el, nm = $('.name', cards[BD].face), slim = el.offsetWidth < 280;
+    el.classList.toggle('slim', slim); fit(nm, nm.parentElement.clientWidth - (slim ? 0 : 48));
+  }
+
   /* ---------- the hand ---------- */
   const N = 3, BD = 1; // one game in front, an empty slot either side
   const ORDER = [0, 2, 1]; // card -> place in the deal
   const KEYS = ['x', 'y', 'r', 's', 'rx', 'ry', 'sh'];
   const rank = i => i === BD ? 10 : i + 1;
   let cards = [], pos = BD, picked = -1, hover = -1, ptr = null, drag = null, moved = false, live = false, G = {}, L = {}, U = innerHeight, lastW = 0, bow = 0;
+  const room = { x: 0, y: 0 }; // where the pointer is, eased: it carries the light's one room a little, the same for every card
 
   function measure() {
-    const nm = $('.name', cards[BD].face); fit(nm, nm.parentElement.clientWidth - 48);
+    fitName();
     const W = stage.clientWidth, H = stage.clientHeight, w = wide.matches, cw = cards[0].el.offsetWidth, ch = cards[0].el.offsetHeight;
     if (W !== lastW) { U = innerHeight; lastW = W; track.style.height = T.end * U + H + 'px'; }
     if (w) {
       const s = Math.min(.9, H * .595 / ch), u = Math.min(cw * s, W / 4.2);
       G = { W, H, cw, ch, s, s2: s * .9, near: u * .96, far: u * 1.8, slide: u * .98, turn: 9, drop: ch * s * .07, y: H * .575, lift: 22, pickY: Math.max(ch / 2 + 50, H * .52), push: 70, unit: u };
+    } else if (phone.matches) {
+      // the card takes the room between the title and "Pick a card", less the dots. Neighbours show a narrow edge, or stand whole where there is width
+      const top = $('.fresh').offsetTop + $('.fresh').offsetHeight, foot = $('#hint').offsetTop, from = Math.max(top, 64); // never above the bar, where the title sits when the phone lies down
+      const s = Math.min(.9, W * .7 / cw, (foot - from - 36 - 2 * clamp(H * .025, 6, 24)) / ch), y = (from + foot - 36) / 2, nw = cw * s * .9;
+      const near = Math.min(W / 2 + nw / 2 - clamp(W * .055, 16, 24), (cw * s + nw) / 2 + 40);
+      G = { W, H, cw, ch, s, s2: s * .9, near, far: W / 2 + nw / 2 + 60, slide: near, turn: 3, tip: 3, drop: ch * s * .02, y, lift: 14, pickY: Math.max(ch / 2 + 8, H * .51), push: 60, unit: Math.min(near * .75, W * .48), dots: (y + ch * s / 2 + foot) / 2 };
     } else {
       const s = Math.min(.86, H * .52 / ch, W * .7 / cw);
       G = { W, H, cw, ch, s, s2: s * .87, near: W * .222, far: W * .7, slide: W * .52, turn: 8, drop: ch * s * .04, y: H * .53, lift: 14, pickY: H * .51, push: 60, unit: W * .42 };
     }
+    hand.style.setProperty('--dots', (G.dots || 0) + 'px');
     hand.style.setProperty('--floor', G.y + G.ch * G.s / 2 - H * .055 + 'px');
     G.wordsH = cards[BD].words.offsetHeight;
+    G.u = G.ch * G.s; // the light's measure: a card in the hand
     // the crown: where it starts, where it stands to deal, and how large it must be to fill the screen
     let x = 0, y = 0, e = mark; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
     const ks = Math.min(W * .84 / 48, H * (w ? .4 : .34) / 36), base = H * (w ? .945 : .92), full = Math.max(H / 9.4, W / 25);
@@ -200,10 +216,10 @@ const GAME = {
   }
 
   // Where card i rests in the hand, given the drag position.
-  function rest(i, t) {
-    const f = pos - BD, m = Math.abs(f), side = i - BD;
+  function rest(i, t, at = pos) {
+    const f = at - BD, m = Math.abs(f), side = i - BD;
     t.rx = t.ry = t.sh = 0;
-    if (!side) { t.x = -f * G.slide; t.y = G.y + m * G.drop; t.r = -f * 8; t.s = lerp(G.s, G.s2, Math.min(1, m)); }
+    if (!side) { t.x = -f * G.slide; t.y = G.y + m * G.drop; t.r = -f * (G.tip || 8); t.s = lerp(G.s, G.s2, Math.min(1, m)); }
     else {
       const g = f * side, a = clamp(g), b = Math.max(0, -g);
       t.x = side * (G.near * (1 - a) + (G.far - G.near) * b); t.y = G.y + G.drop * (1 - a + b * 1.4);
@@ -342,7 +358,24 @@ const GAME = {
     clearTimeout(wanted);
     wanted = setTimeout(() => { if (!still && !tier) return; if (atRest()) loadLight(); else wantLight(); }, 200);
   }
+  // the tilt the light goes by (c.rx, c.ry): mostly one lean for the whole hand, the average as seen from the stage, plus
+  // a little of each card's own, so the lights stay where they are from card to card while each one breathes and leans.
+  // A card on its own (picked, dragged, spun, being dealt: c.solo) goes by its own tilt, and fades back
+  const OWN = .15;
+  function oneRoom() {
+    let x = 0, y = 0, n = 0;
+    cards.forEach(c => {
+      const a = c.p.r * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), w = 1 - c.solo;
+      c.cs = cs; c.sn = sn; c.tx = cs * c.p.ry + sn * c.p.rx; c.ty = sn * c.p.ry - cs * c.p.rx;
+      x += c.tx * w; y += c.ty * w; n += w;
+    });
+    cards.forEach(c => {
+      const own = c.solo + (1 - c.solo) * OWN, tx = n ? lerp(x / n, c.tx, own) : c.tx, ty = n ? lerp(y / n, c.ty, own) : c.ty;
+      c.rx = c.sn * tx - c.cs * ty; c.ry = c.cs * tx + c.sn * ty;
+    });
+  }
   function shine(force) {
+    oneRoom();
     if (!tier || baked && !glow) return blend(force);
     if (!glow) return;
     if (tier < 2 && !live) return root.classList.remove('lit'); // the middle tier lights only the settled hand
@@ -351,40 +384,51 @@ const GAME = {
     cards.forEach((c, i) => {
       if (!c.seen || (MOTION && c.p.y * 1 > G.H + G.ch)) return;
       const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
-      const key = [front, p.r.toFixed(2), p.rx.toFixed(2), total.toFixed(2), p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(3), c.plate.toFixed(3)].join();
+      const key = [front, p.r.toFixed(2), p.rx.toFixed(2), total.toFixed(2), p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(3), c.plate.toFixed(3), c.rx.toFixed(2), c.ry.toFixed(2), room.x.toFixed(3), room.y.toFixed(3)].join();
       if (key === c.key && !force) return; c.key = key;
-      glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: p.rx + c.lx, ry: total + (front ? 180 : 0) + c.ly, face: Math.abs(Math.cos(total * Math.PI / 180) * Math.cos(p.rx * Math.PI / 180)), x: p.x, y: p.y - G.H / 2, s: p.s, eye: 1500, plate: c.plate, seed: i * .31 + .1 });
+      glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: c.rx + c.lx, ry: total - p.ry + c.ry + (front ? 180 : 0) + c.ly, face: Math.abs(Math.cos(total * Math.PI / 180) * Math.cos(p.rx * Math.PI / 180)), x: p.x, y: p.y - G.H / 2, s: p.s, unit: G.u, mx: room.x, my: room.y, plate: c.plate, seed: i * .31 + .1 });
     });
     root.classList.add('lit');
   }
-  // low tier: the real light, drawn ahead at nine leans of the card, in strips, while the page is still. After that a
-  // moving card only blends two of those pictures, which any machine can do
-  const REACH = 16, LEANS = [0, -8, 8, -16, 16, -4, 4, -12, 12]; // wide steps first, so the shine moves early and gets finer
+  // low tier: the real light, drawn ahead at seven leans of the card, in strips, while the page is still. After that a
+  // moving card only blends two of those pictures, which any machine can do. Each card is drawn for its own place in the
+  // hand, so the three show one room
+  const REACH = 16, LEANS = [0, -10, 10, -16, 16, -5, 5]; // wide steps first, so the shine moves early and gets finer
+  // which card each picture is of. The other two faces are only ever looked at straight on, so one lean does
+  const SHOTS = { ball: BD, slot0: 0, slot2: 2, back: BD, soon: BD }, LEANING = ['ball', 'slot0', 'slot2'];
+  const shotName = (i, front) => front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot' + i);
+  // where on the stage each picture is drawn for: asked of the layout itself, so a new layout needs nothing here. A change
+  // of layout or card size only has to throw the pictures away and draw them again (the resize handler does)
+  function shotPlace(name) {
+    if (name === 'soon') return { r: 0, x: 0, y: G.pickY - G.H / 2, s: 1 }; // a coming-soon face is read when the card is picked
+    const t = rest(SHOTS[name], {}, BD); // the hand as it settles
+    return { r: t.r, x: t.x, y: t.y - G.H / 2, s: t.s };
+  }
   let baked = null, pics = null; // in use now; the finished set, kept for the next time
   const keep = set => {
     // fresh canvases: these have see-through corners, the live light's are opaque
     if (!!set !== !!baked) cards.forEach(c => { c.surf = c.surf.map(old => { const s = old.cloneNode(); s.removeAttribute('style'); old.replaceWith(s); return s; }); $('.ink', c.face).style.visibility = ''; });
     baked = set; root.classList.toggle('baked', !!set); root.classList.remove('whole'); root.classList.toggle('lit', !!set); cards.forEach(c => c.key = ''); wake(); };
   async function bake(g, run) {
-    const SHARP = 1, STRIPS = 20, set = {}, side = { slot: 0, back: BD, ball: BD, soon: 0 };
-    for (const kind of ['ball', 'slot', 'soon', 'back']) set[kind] = [];
-    const one = async (kind, lean) => {
-      const to = document.createElement('canvas'), i = side[kind];
+    const SHARP = 1, STRIPS = 20, set = {};
+    for (const name in SHOTS) set[name] = [];
+    const one = async (name, lean) => {
+      const to = document.createElement('canvas'), i = SHOTS[name], at = shotPlace(name), kind = name.startsWith('slot') ? 'slot' : name;
       for (let k = 0; k < STRIPS; k++) {
         while (moving()) await wait(120);
         if (run !== glowTry) return false;
-        g.draw(to, kind, { r: (i - 1) * 9, rx: -3, ry: lean, x: (i - 1) * 300, y: 0, s: 1, eye: 1500, plate: 0, face: 1, seed: i * .31 + .1, band: [k / STRIPS, (k + 1) / STRIPS] });
+        g.draw(to, kind, { ...at, rx: 0, ry: lean, unit: G.u, plate: 0, face: 1, seed: i * .31 + .1, band: [k / STRIPS, (k + 1) / STRIPS] });
         await new Promise(requestAnimationFrame);
       }
       // the round corners and the dark rim go into the picture once, so the browser need not cut them out of a moving card
       const cut = document.createElement('canvas'), pen = cut.getContext('2d'), W = cut.width = Math.round(G.cw * SHARP), H = cut.height = Math.round(G.ch * SHARP), q = SHARP, r = 20 * q;
       pen.beginPath(); pen.moveTo(r, 0); pen.arcTo(W, 0, W, H, r); pen.arcTo(W, H, 0, H, r); pen.arcTo(0, H, 0, 0, r); pen.arcTo(0, 0, W, 0, r); pen.closePath();
       pen.save(); pen.clip(); pen.imageSmoothingQuality = 'high'; pen.drawImage(to, 0, 0, W, H); pen.strokeStyle = '#0D0D0C'; pen.lineWidth = 3 * q; pen.stroke(); pen.restore();
-      set[kind].push([lean, cut]); set[kind].sort((a, b) => a[0] - b[0]); return true;
+      set[name].push([lean, cut]); set[name].sort((a, b) => a[0] - b[0]); set[name].x = at.x; return true;
     };
-    for (const kind in set) if (!await one(kind, 0)) return g.free();
+    for (const name in SHOTS) if (!await one(name, 0)) return g.free();
     if (!tier) keep(set); // shining from here on, moving as soon as the other leans are there
-    for (const lean of LEANS.slice(1)) for (const kind of ['ball', 'slot']) if (!await one(kind, lean)) return g.free();
+    for (const lean of LEANS.slice(1)) for (const name of LEANING) if (!await one(name, lean)) return g.free();
     g.free(); building = false; set.whole = true; pics = set; root.classList.add('whole'); wake();
   }
   function blend(force) {
@@ -392,13 +436,15 @@ const GAME = {
     if (!baked) return;
     cards.forEach((c, i) => {
       if (!c.seen) return;
-      const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
+      const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, name = shotName(i, front);
       if (c.front !== front || !c.key) { c.front = front; c.surf[front ? 1 : 0].style.visibility = ''; c.surf[front ? 0 : 1].style.visibility = 'hidden'; $('.ink', c.face).style.visibility = front ? '' : 'hidden'; } // the far side is not painted
-      // which two pictures, and how much of each. Beyond the last lean the shine slows down, it never stops
-      const all = baked[kind], v = REACH * Math.tanh((p.ry * 1.1 + p.rx * .8 + c.ly + c.spin) / REACH);
+      // which two pictures, and how much of each. Away from where it was drawn, and as the pointer carries the room,
+      // a card shows what a lean would. Beyond the last lean the shine slows down, it never stops
+      const all = baked[name], { move, shift } = CardLight.lean, away = (p.x - all.x) / G.u * move + room.x * shift;
+      const v = REACH * Math.tanh((c.ry * 1.1 + c.rx * .8 + c.ly + c.spin + away) / REACH);
       let n = 0; while (n < all.length - 2 && v > all[n + 1][0]) n++;
       const next = all[n + 1], mix = next ? Math.round(clamp((v - all[n][0]) / (next[0] - all[n][0])) * 50) / 50 : 0;
-      const key = kind + n + ' ' + mix + ' ' + all.length; if (key === c.key) return; c.key = key;
+      const key = name + n + ' ' + mix + ' ' + all.length; if (key === c.key) return; c.key = key;
       const to = c.surf[front ? 1 : 0], first = all[n][1], pen = to.pen || (to.pen = to.getContext('2d'));
       if (to.width !== first.width || to.height !== first.height) { to.width = first.width; to.height = first.height; }
       pen.globalAlpha = 1; pen.clearRect(0, 0, to.width, to.height); pen.drawImage(first, 0, 0);
@@ -424,7 +470,7 @@ const GAME = {
       let y = 0; for (let e = soon; e && e !== ink; e = e.offsetParent) y += e.offsetTop;
       const g = await CardLight.create({
         // drawn larger than shown on ordinary screens and shrunk by the browser: thin lines on a leaning card stay whole
-        cw: G.cw, ch: G.ch, k: wide.matches ? (once ? 1.5 : 2) : clamp(devicePixelRatio || 1, 1.25, 1.5), small: !wide.matches, tags: matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
+        cw: G.cw, ch: G.ch, k: wide.matches ? (once ? 1.5 : 2) : clamp(devicePixelRatio || 1, 1.25, 1.5), small: !wide.matches, tags: !phone.matches && matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, slim: cards[BD].el.classList.contains('slim'), crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
         name: parseFloat(getComputedStyle($('.name', cards[BD].face)).fontSize), words: wd.offsetHeight, soon: { y, h: soon.offsetHeight }, maps: old && old.small === !wide.matches ? old.maps : null,
         lost: () => { root.classList.remove('lit'); glow = null; }
       });
@@ -435,17 +481,22 @@ const GAME = {
       else {
         g.size(tier > 1 ? 1 : .6);
         // the first draw of each face is the slow one: get it over with now, not during a scroll
-        for (const [i, c] of cards.entries()) for (const front of [0, 1]) { g.draw(c.surf[front], front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot'), { r: 0, rx: 0, ry: 0, x: 0, y: 0, s: 1, eye: 1500, plate: 0, seed: i * .31 + .1 }); await new Promise(requestAnimationFrame); }
+        for (const [i, c] of cards.entries()) for (const front of [0, 1]) { g.draw(c.surf[front], front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot'), { r: 0, rx: 0, ry: 0, x: 0, y: 0, s: 1, unit: G.u, plate: 0, seed: i * .31 + .1 }); await new Promise(requestAnimationFrame); }
         if (run !== glowTry) return g.free();
         if (baked) keep(null); glow = g; cards.forEach(c => c.key = ''); shine(true); wake();
       }
       building = false; settle = performance.now() + 500;
     } catch (e) { if (run === glowTry) { console.warn('card light off:', e); root.classList.remove('lit'); glow = null; building = false; } }
   }
-  const stillLight = () => cards.forEach((c, i) => glow.draw(c.surf[1], i === BD ? 'ball' : 'soon', { r: 0, rx: -3, ry: [9, 7, -8][i], x: (i - 1) * 300, y: 0, s: 1, eye: 1500, plate: 1, face: 1, seed: i * .31 + .1 }));
+  // the still picture: every card where it lies in the row, all turned the same way so that the names catch a light
+  const stillLight = () => {
+    const mid = document.documentElement.clientWidth / 2;
+    cards.forEach((c, i) => { const b = c.el.getBoundingClientRect(); glow.draw(c.surf[1], i === BD ? 'ball' : 'soon', { r: 0, rx: 2, ry: -10, x: clamp(b.left + b.width / 2 - mid, -1.2 * G.ch, 1.2 * G.ch), y: 0, s: 1, unit: G.ch, plate: 1, face: 1, seed: i * .31 + .1 }); });
+  };
 
   function springs(dt) {
     let busy = !!(drag && drag.on);
+    mark3();
     if (drag) drag.v *= Math.pow(.002, dt);
     cards.forEach((c, i) => {
       aim(c, i); c.lift = c.seen = 1; c.lx = c.ly = 0; if (i === BD) c.turn = 180; if (turning(c, i, dt)) busy = true;
@@ -460,10 +511,18 @@ const GAME = {
         const dir = Math.sign(c.spinTo); c.spin += (c.spinTo - c.spin) * (1 - Math.exp(-dt * 4.2)) + dir * dt * 14;
         if ((c.spinTo - c.spin) * dir <= 0) c.spin = 0; else busy = true;
       }
+      const alone = picked === i || (drag && drag.on && drag.card === i) || c.spin || bow ? 1 : 0; // see oneRoom
+      c.solo += (alone - c.solo) * (1 - Math.exp(-dt / .2)); if (Math.abs(alone - c.solo) > .01) busy = true; else c.solo = alone;
       drawCard(c, i);
     });
     return busy;
   }
+
+  // phones: three dots under the hand say there are more cards, and which one is in front
+  const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true'); // the cards themselves serve keys and screen readers
+  dots.innerHTML = '<button type="button" tabindex="-1"><i></i></button>'.repeat(N);
+  [...dots.children].forEach((b, i) => b.addEventListener('click', () => { if (!live || picked >= 0) return; pos = i; hover = -1; wake(); }));
+  const mark3 = () => { const at = clamp(Math.round(pos), 0, N - 1); [...dots.children].forEach((b, i) => b.classList.toggle('on', i === at)); };
 
   function build() {
     hand.textContent = ''; picked = hover = -1; stage.classList.remove('picked'); pos = BD;
@@ -474,16 +533,17 @@ const GAME = {
         ? `<div class="side back" aria-hidden="true">${backArt('')}</div>${ballFace}`
         : `<button class="side back" type="button" aria-label="Coming soon. Turn the card over.">${backArt(label)}<i class="shade"></i></button>${soonFace}`}</div></div>`;
       el.style.zIndex = rank(i); hand.append(el);
-      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), sides: $$('.side', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0 };
+      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), sides: $$('.side', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0, solo: 1, rx: 0, ry: 0 };
       KEYS.forEach(k => { c.p[k] = c.v[k] = c.off[k] = 0; });
       c.locks = game ? [$('.more', el), $('.putback', el)] : [c.face];
       c.locks.forEach(l => l.inert = !still);
-      c.back.addEventListener('click', () => { if (!moved && live) pick(i); });
+      c.back.addEventListener('click', () => { if (moved || !live) return; if (phone.matches && Math.round(pos) !== i) { pos = i; wake(); } else pick(i); }); // on a phone a tap on the edge of a card first brings it forward
       c.back.addEventListener('focus', () => { if (c.back.matches(':focus-visible')) { pos = i; hover = i; wake(); } });
       c.back.addEventListener('blur', () => { if (hover === i) { hover = -1; wake(); } });
       $('.putback', el).addEventListener('click', () => pick(-1));
       return c;
     });
+    hand.append(dots); mark3();
   }
   const dip = c => c.shadow.animate([{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0, offset: .6 }, { opacity: 1 }], 540);
   let pickedAt = 0, pickedOn = 0;
@@ -607,7 +667,7 @@ const GAME = {
 
   build();
   if (still) {
-    const lay = () => { G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; const nm = $('.name', cards[BD].face); fit(nm, nm.parentElement.clientWidth - 48); loadLight(); };
+    const lay = () => { G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; fitName(); loadLight(); };
     addEventListener('load', () => document.fonts.ready.then(() => {
       loadJewels(); lay();
       const at = /^#[a-z]+$/.test(location.hash) && $(location.hash); if (at) at.scrollIntoView({ behavior: 'instant' });
@@ -760,7 +820,7 @@ const GAME = {
       }
       b.left = left; b.right = right; if (left && left !== cards[BD]) b.side = left; if (right && right !== cards[BD]) b.side = right;
     }
-    // caught between two cards: the ball looks around, starts to tremble, and the Ball Drop card sneezes it out.
+    // caught between two cards: the ball looks around, starts to tremble, and the Pocket Flippers card sneezes it out.
     // The second time goes quicker. A coin, or a ball caught a third time, just drops through
     function wedged(b, h) {
       b.hot -= h; b.tl = b.left ? .2 : b.tl - h; b.tr = b.right ? .2 : b.tr - h;
@@ -914,7 +974,11 @@ const GAME = {
     if (live) busy = springs(dt) || busy;
     else {
       if (was) { if (picked >= 0) pick(-1, false); hover = -1; drag = null; ptr = null; bow = 0; pos = BD; cards.forEach((c, i) => { flight(c, i, cur); c.spin = 0; KEYS.forEach(k => { c.off[k] = c.p[k] - c.t[k]; }); }); }
-      cards.forEach((c, i) => { flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); if (turning(c, i, dt)) busy = true; drawCard(c, i); });
+      cards.forEach((c, i) => { c.solo = 1; flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); if (turning(c, i, dt)) busy = true; drawCard(c, i); });
+    }
+    for (const [k, size] of [['x', G.W], ['y', G.H]]) { // the room follows the pointer, and settles back when it leaves
+      const to = ptr ? clamp(ptr[k] / size * 2 - 1, -1, 1) : 0;
+      room[k] += (to - room[k]) * (1 - Math.exp(-dt / .18)); if (Math.abs(to - room[k]) > .004) busy = true; else room[k] = to;
     }
     shine(); if (live && calm()) busy = true;
     FX.go();
@@ -1014,7 +1078,14 @@ const GAME = {
   // 1. tap the empty table: a pinball drops and bounces off the headline and the cards
   let down = 0; stage.addEventListener('pointerdown', () => { down = scrollY; });
   stage.addEventListener('click', e => {
-    if (!live || moved || picked >= 0 || bow || Math.abs(scrollY - down) > 8 || e.target.closest('.card,.bar,button,a')) return;
+    if (!live || moved || picked >= 0 || bow || Math.abs(scrollY - down) > 8 || e.target.closest('.bar,button,a')) return;
+    const el = e.target.closest('.card');
+    if (el) { // the browser sometimes gives a tap on a card to a flat wrapper in front of its button (see .tilt in home.css): answer it here
+      const i = cards.findIndex(c => c.el === el); if (phone.matches && Math.round(pos) !== i) { pos = i; return wake(); } return pick(i);
+    }
+    if (phone.matches && (e.clientX < 44 || e.clientX > G.W - 44) && Math.abs(local(e).y - G.y) < G.ch * G.s / 2) { // the edge of the next card is narrow: the whole 44 px answer
+      const to = clamp(Math.round(pos) + (e.clientX < G.W / 2 ? -1 : 1), 0, N - 1); if (to !== Math.round(pos)) { pos = to; return wake(); }
+    }
     FX.ball(e.clientX, e.clientY); egg('ball');
   });
   // 2. flick a card hard: it spins
