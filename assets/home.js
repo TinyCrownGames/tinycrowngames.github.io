@@ -1,20 +1,20 @@
 /* ============================================================
    GAME: everything this page's cards say about the game, in one place.
    Rename the game: change `name` here, then replace the old name in index.html (descriptions in <head>, the plain
-   game card, the help answers). The folder games/ball-drop/ keeps its address: Google Play links to it.
+   game card), help.html and playtest.html. The folder games/ball-drop/ keeps its address: Google Play links to it.
    New art: overwrite the four files in games/ball-drop/img/ under the same names (720 x 1280), then check
    `alt` and `world` of each shot here, `crop` and the three `jewels`.
    ============================================================ */
 const GAME = {
   name: 'Ball Drop',
   page: 'games/ball-drop/',
-  test: 'games/ball-drop/#test',
+  test: 'playtest.html',
   line: 'Pinball inside a drum. 75 levels, 3 worlds.', // on the opened card
   about: 'Pinball inside a drum, for Android phones and tablets. 75 short levels in 3 worlds, coming to Google Play.', // full game view
   shots: [ // the first one is also the picture on the card. `world` is the caption
     { src: 'games/ball-drop/img/shot-1.webp', world: 'The Keep', alt: 'A level in The Keep: the orange ball in a blue drum on a red field, with grey balls, two bumpers, a star and a small castle.' },
-    { src: 'games/ball-drop/img/shot-2.webp', world: 'The Crossing', alt: 'A boss level in The Crossing: a horned black boss in the middle of a cream drum with a locked exit, on a green field with a ship and the sea below.' },
-    { src: 'games/ball-drop/img/shot-3.webp', world: 'The Crossing', alt: 'Multiball in The Crossing: three orange balls in play at once in a cream drum on a green field.' },
+    { src: 'games/ball-drop/img/shot-2.webp', world: 'The Crossing', alt: 'A boss level: a horned black boss in the middle of a cream drum with a locked exit, grey balls around it and the words Boss 12 left.' },
+    { src: 'games/ball-drop/img/shot-3.webp', world: 'The Crossing', alt: 'Multiball: three orange balls in play at once in a cream drum on a green field, with a counter reading Balls out 0/2.' },
     { src: 'games/ball-drop/img/shot-4.webp', world: 'Dawnpeak', alt: 'A level in Dawnpeak: the orange ball in a gold drum on a purple field, with grey balls, red stars and mountain peaks below.' }
   ],
   crop: .176, // how much of the picture's height is cut off above the card
@@ -33,8 +33,7 @@ const GAME = {
   const plainHand = document.getElementById('hand').innerHTML;
   try { start(); } catch (e) { // whatever happens, leave a page that can be read
     console.error(e); root.className = ''; document.getElementById('track').style.height = ''; document.getElementById('hand').innerHTML = plainHand;
-    const h = document.getElementById('help'); h.hidden = false; h.removeAttribute('role'); h.removeAttribute('aria-modal'); document.querySelector('.playtest').after(h);
-    document.querySelectorAll('.qa details').forEach(d => d.open = true); document.querySelectorAll('.jewel').forEach(b => b.disabled = true);
+    document.querySelectorAll('.jewel').forEach(b => b.disabled = true);
   }
   function start() {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -154,7 +153,7 @@ const GAME = {
     <span class="index" aria-hidden="true"><svg><use href="#crown"/></svg></span>
     <div class="words"><div class="plate"><h3 class="name">${GAME.name}</h3><svg aria-hidden="true"><use href="#crown"/></svg></div>
     <div class="more"><p>${GAME.line}</p>
-    <a class="btn" href="${GAME.test}" draggable="false">Join the playtest</a><button class="btn ghost" type="button" data-about aria-haspopup="dialog">About the game</button></div></div>${putback}</div>
+    <a class="btn" href="${GAME.test}" data-panel-open draggable="false">Join the playtest</a><button class="btn ghost" type="button" data-about aria-haspopup="dialog">About the game</button></div></div>${putback}</div>
     <button class="open" type="button" aria-label="${GAME.name}. Open the card."></button><i class="shade"></i></div>`;
   const soonFace = `<div class="side face soon">${surface}<div class="ink"><svg class="pipc" aria-hidden="true"><use href="#crown"/></svg>${putback}
     <svg class="big" aria-hidden="true"><use href="#crown-line"/></svg>
@@ -539,9 +538,11 @@ const GAME = {
   }
   const fitTitle = () => fit(abT, $('.ab-bar').clientWidth - (wide.matches ? $('.ab-side').offsetWidth + 40 : 0));
   addEventListener('resize', () => about.hidden || fitTitle());
+  let aboutBack = null; // the history entry that lets Back close the view
   async function openAbout(btn) {
     if (busyAbout) return; opener = btn;
-    loadShots(); FX && FX.clear(); about.hidden = false; fitTitle(); abScroll.scrollTop = 0; shots.scrollLeft = 0; lock(true);
+    loadShots(); FX && FX.clear(true); about.hidden = false; fitTitle(); abScroll.scrollTop = 0; shots.scrollLeft = 0; lock(true);
+    if (window.tinyCrownBack) aboutBack = window.tinyCrownBack.push(function back() { if (busyAbout) setTimeout(back, 60); else closeAbout(); });
     if (still) return $('#ab-close').focus();
     busyAbout = true;
     const g = geometry(), first = $('img', shots), f = flyer(g); first.style.opacity = 0;
@@ -562,6 +563,7 @@ const GAME = {
   // the first screenshot is and springs home while the page around it fades, so nothing is ever an empty black panel.
   async function closeAbout() {
     if (busyAbout) return;
+    if (aboutBack) { window.tinyCrownBack.drop(aboutBack); aboutBack = null; }
     if (MOTION) {
       busyAbout = true;
       const c = cards[BD], shot = $('img', shots).getBoundingClientRect();
@@ -583,57 +585,20 @@ const GAME = {
   document.addEventListener('click', e => { const b = e.target.closest('[data-about]'); if (b) openAbout(b); });
   $('#ab-close').addEventListener('click', closeAbout);
 
-  /* ---------- help desk ---------- */
-  const help = $('#help'), sheet = $('.sheet'), qa = $$('.qa details');
-  let helpFrom, busyHelp = false;
-  // moving version: the help section leaves the page and becomes a panel. With reduced motion it stays where it is.
-  if (MOTION) { qa.forEach(d => d.open = false); help.hidden = true; help.setAttribute('role', 'dialog'); help.setAttribute('aria-modal', 'true'); document.body.append(help); }
-  // the answers unfold and fold away; a second click on the way turns them round
-  if (MOTION) qa.forEach(d => {
-    const p = $('p', d); let a;
-    $('summary', d).addEventListener('click', e => {
-      e.preventDefault(); const open = !d.open || d.classList.contains('shut'), at = d.open ? p.offsetHeight : 0, see = d.open ? getComputedStyle(p).opacity : 0; if (a) a.cancel();
-      d.open = true; d.classList.toggle('shut', !open); p.style.overflow = 'hidden'; const full = p.offsetHeight, up = { height: '0px', paddingBottom: '0px', opacity: 0 };
-      a = p.animate([at ? { height: at + 'px', opacity: see } : up, open ? { height: full + 'px', opacity: 1 } : up], { duration: open ? 380 : 220, easing: open ? OUT : 'ease-in' });
-      a.onfinish = () => { a = null; p.style.overflow = ''; if (!open) d.open = false; d.classList.remove('shut'); };
-    });
-  });
-  function openHelp(btn) {
-    if (still) { help.scrollIntoView({ behavior: 'instant' }); return $('#help-title').focus({ preventScroll: true }); }
-    if (!help.hidden || busyAbout) return;
-    helpFrom = btn; help.hidden = false; sheet.scrollTop = 0; lock(true);
-    if (MOTION) {
-      $('.help-veil').animate([{ opacity: 0 }, { opacity: .86 }], { duration: 300, fill: 'backwards' });
-      sheet.animate([{ transform: wide.matches ? 'translateX(108%) rotate(5deg)' : 'translateY(104%) rotate(4deg)' }, { transform: 'none' }], { duration: 620, easing: OUT });
-    }
-    $('#help-close').focus({ preventScroll: true });
-  }
-  async function closeHelp() {
-    if (busyHelp || help.hidden) return;
-    if (MOTION) {
-      busyHelp = true;
-      $('.help-veil').animate([{ opacity: .86 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
-      const a = sheet.animate([{ transform: 'none' }, { transform: wide.matches ? 'translateX(108%) rotate(4deg)' : 'translateY(104%) rotate(3deg)' }], { duration: 340, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
-      await a.finished; help.getAnimations({ subtree: true }).forEach(x => x.cancel()); busyHelp = false;
-    }
-    help.hidden = true; if (about.hidden) lock(false);
-    if (location.hash === '#help') history.replaceState(null, '', location.pathname + location.search); // so the same link works again
-    if (helpFrom) helpFrom.focus({ preventScroll: true }); wake();
-  }
+  // help and the sign-up are panels (assets/panel.js): the page behind rests while one is open
+  const covered = () => !!(window.tinyCrownPanel && window.tinyCrownPanel.isOpen());
+  document.addEventListener('panelclose', () => wake());
   const gone = () => !root.className; // start() failed: links and keys do what the plain page does
   const native = e => gone() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-  $$('[data-help]').forEach(b => b.addEventListener('click', e => { if (native(e)) return; e.preventDefault(); openHelp(b); }));
-  $$('[data-help-close]').forEach(b => b.addEventListener('click', closeHelp));
 
   addEventListener('keydown', e => {
     if (gone()) return;
     if (e.key === 'Escape') {
-      if (MOTION && !help.hidden) return closeHelp();
       if (!about.hidden) return closeAbout();
       if (picked >= 0) return pick(-1);
     }
-    // keep Tab inside an open dialog
-    const box = MOTION && !help.hidden ? help : !about.hidden ? about : null;
+    // keep Tab inside the open game view
+    const box = !about.hidden ? about : null;
     if (box && e.key === 'Tab') {
       const f = $$('a[href],button,summary,input,select,textarea,[tabindex="0"]', box).filter(x => x.offsetParent && !(x.type === 'radio' && !x.checked));
       const at = document.activeElement, end = e.shiftKey ? f[0] : f[f.length - 1];
@@ -648,7 +613,7 @@ const GAME = {
     const lay = () => { G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; const nm = $('.name', cards[BD].face); fit(nm, nm.parentElement.clientWidth - 48); loadLight(); };
     addEventListener('load', () => document.fonts.ready.then(() => {
       loadJewels(); lay();
-      const at = /^#[a-z]+$/.test(location.hash) && $(location.hash); if (at) { at.scrollIntoView({ behavior: 'instant' }); if (at === help) $('#help-title').focus({ preventScroll: true }); }
+      const at = /^#[a-z]+$/.test(location.hash) && $(location.hash); if (at) at.scrollIntoView({ behavior: 'instant' });
     }));
     wide.addEventListener('change', () => { build(); lay(); });
     openHand = () => { $('#games').scrollIntoView({ behavior: 'instant' }); $('[data-about]').focus({ preventScroll: true }); resetJewels(); };
@@ -668,13 +633,14 @@ const GAME = {
 
   /* ---------- draw one moment ---------- */
   const set = (el, on, c = 'off') => el.classList.toggle(c, on);
-  let dark = false, lastT = 0;
+  let dark = false, lastT = 0, spelling = false, unspell = 0;
+  const hint = $('#hint');
   const LAND = T.settle.map(([, b]) => b - .1);
   function draw(t) {
     const { W, H } = G;
     const heroOn = t < T.open[1], moving = t > .002;
     set(hero, !heroOn); set(table, !moving, 'away');
-    mark.style.visibility = moving ? 'hidden' : '';
+    set(mark, moving, 'gone');
     if (!heroOn && jewels.some(isLit)) { gems.forEach(g => g.classList.remove('lit')); resetJewels(); }
     if (heroOn) {
       const a = Math.pow(seg(t, T.away), 1.7) * W * 1.06;
@@ -704,6 +670,7 @@ const GAME = {
     const front = t >= T.open[0];
     set(deal, front, 'front'); deal.style.clipPath = front ? 'none' : `inset(0 0 ${(H - L.base + 2).toFixed(1)}px 0)`;
     hand.style.setProperty('--pool', seg(t, [1.95, 2.3]).toFixed(2)); set(table, t > 2.02, 'in'); set(stage, t >= T.hand, 'live');
+    if (spelling !== t >= T.hand) { spelling = !spelling; clearTimeout(unspell); if (spelling) set(hint, true, 'spelled'); else unspell = setTimeout(() => set(hint, false, 'spelled'), 460); }
     const d = t > 1.85; if (d !== dark) { dark = d; theme.content = d ? '#0D0D0C' : '#FFB21A'; }
     if (t > lastT) {
       T.rise.forEach(([s], o) => lastT < s + .1 && t >= s + .1 && FX.burst(W / 2, L.base - 14 * C.s, 9, { ink: 1, up: 260, wide: 18 * C.s }));
@@ -891,12 +858,12 @@ const GAME = {
       }
       g.globalAlpha = 1;
       if (balls.length) solids();
-      const steps = balls.length ? Math.max(1, Math.round(dt * (tier ? 240 : 150))) : 0, h = dt / steps, solid = balls.filter(b => !b.crown && !b.coin);
+      const steps = balls.length ? Math.max(1, Math.round(dt * (tier ? 240 : 150))) : 0, h = dt / steps, solid = balls.filter(b => !b.crown && !b.coin && !b.out);
       for (const b of balls) { b.y -= df; b.l -= dt; if (b.coin) { b.f += b.fs * dt; b.fs *= Math.exp(-dt * .5); }
         if (b.eyes > 0 && !b.gag) b.eyes -= dt; if (b.say && (b.say.t += dt) > 1.1) b.say = 0;
         if (b.gag || !b.at || Math.hypot(b.x - b.at.x, b.y - b.at.y) > 14) b.at = { x: b.x, y: b.y, t: 0 }; else if ((b.at.t += dt) > 1.6) b.thru = 1; } // hardly moved for a while, whatever holds it: let it drop
       for (let i = 0; i < steps; i++) {
-        for (const b of balls) { if (b.gag) { sneeze(b, h); continue; } b.vy += (b.crown ? 900 : G0) * h; b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; hit(b, b.r * (b.crown ? .7 : 1), b.crown ? .3 : b.coin ? .46 : .58, b.crown ? .1 : .25); if (!b.crown) wedged(b, h); }
+        for (const b of balls) { if (b.out) continue; if (b.gag) { sneeze(b, h); continue; } b.vy += (b.crown ? 900 : G0) * h; b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; hit(b, b.r * (b.crown ? .7 : 1), b.crown ? .3 : b.coin ? .46 : .58, b.crown ? .1 : .25); if (!b.crown) wedged(b, h); }
         for (let m = 0; m < solid.length; m++) for (let k = m + 1; k < solid.length; k++) knock(solid[m], solid[k]);
       }
       for (const b of balls) {
@@ -929,12 +896,12 @@ const GAME = {
       if (show > 0 && tier || sparks.length || balls.length || stars.length) go(); // nothing to draw, nothing to run
       else if (!tier) cv.hidden = true;
     }
-    const go = () => { if (!raf && !document.hidden && about.hidden && help.hidden && (tier || sparks.length || balls.length || stars.length)) { cv.hidden = false; raf = requestAnimationFrame(frame); } };
+    const go = () => { if (!raf && !document.hidden && about.hidden && !covered() && (tier || sparks.length || balls.length || stars.length)) { cv.hidden = false; raf = requestAnimationFrame(frame); } };
     const level = () => { size(); cv.hidden = !tier; go(); };
     cv.hidden = true;
     addEventListener('visibilitychange', () => { last = performance.now(); go(); });
     size();
-    return { burst, ball, rain, gather, size, level, go, clear: () => { balls = []; stars = []; }, point: p => { mouse = p; } };
+    return { burst, ball, rain, gather, size, level, go, clear: now => { stars = []; if (now) balls = []; else balls.forEach(b => { b.out = 1; b.l = Math.min(b.l, .35); }); }, point: p => { mouse = p; } }; // clear: balls stop where they are and shrink out; with now they go at once
   })();
 
   /* ---------- one loop for scroll and cards; sleeps when still ---------- */
@@ -958,7 +925,7 @@ const GAME = {
   }
   function wake() { if (MOTION && !raf) { prev = performance.now() - 16; raf = requestAnimationFrame(frame); } }
   // with nobody steering, the cards breathe a little, so the reflections keep moving. Stops when the hand is off screen or covered.
-  const calm = () => live && !ptr && !drag && !bow && scrollY < T.end * U + G.H * .8 && about.hidden && help.hidden;
+  const calm = () => live && !ptr && !drag && !bow && scrollY < T.end * U + G.H * .8 && about.hidden && !covered();
   const layout = () => { measure(); FX.size(); cur = lastT = target(); wake(); };
 
   /* ---------- moving the page by itself; the visitor always wins ---------- */
@@ -995,11 +962,9 @@ const GAME = {
   [table, hand].forEach(el => el.addEventListener('focusin', () => { if (cur < T.hand || scrollY > T.end * U + 60) { jump(T.stop * U); live = true; } }));
 
   $('#skip').addEventListener('click', e => { if (gone()) return; e.preventDefault(); jump(T.stop * U); cards[BD].back.focus({ preventScroll: true }); });
-  // arriving by address: /#games, /#playtest, /#contact go straight there, /#help opens the panel
+  // arriving by address: /#games, /#playtest, /#contact go straight there; panel.js opens Help for /#help
   function arrive() {
-    const n = location.hash.slice(1); if (gone()) return; if (n === 'help') return openHelp(null);
-    if (!Object.hasOwn(places, n)) return closeHelp(); // Back from /#help closes the panel
-    if (!help.hidden) { helpFrom = null; help.hidden = true; lock(false); } if (!about.hidden) return;
+    const n = location.hash.slice(1); if (gone() || !Object.hasOwn(places, n) || !about.hidden) return;
     if (picked >= 0) pick(-1, false); cancelOpen(); jump(places[n]());
   }
   addEventListener('hashchange', arrive);
@@ -1079,7 +1044,7 @@ const GAME = {
   }
   let typed = '';
   addEventListener('keydown', e => {
-    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || !about.hidden || !help.hidden || e.target.closest('input,textarea,select')) return;
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || !about.hidden || covered() || e.target.closest('input,textarea,select')) return;
     typed = (typed + e.key.toLowerCase()).slice(-5); if (typed === 'crown') { typed = ''; if (cur < .1) jewels.forEach((_, k) => setTimeout(() => hop(k), k * 90)); else royal(); }
   });
 
@@ -1091,12 +1056,17 @@ const GAME = {
   }
 
   /* ---------- start ---------- */
-  const rises = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('in'); rises.unobserve(e.target);
+  // [data-rise] comes in on scroll and goes out once well out of sight, to come in again. The margin is wider than the shift, so no flicker at the edge
+  let together = 0;
+  const rises = new IntersectionObserver(es => es.forEach((e, n) => {
+    if (!n) together = 0;
+    if (!e.isIntersecting || e.target.classList.contains('in')) return;
+    if (e.target.dataset.rise) e.target.style.setProperty('--d', together++ * 70 + 'ms'); // those arriving at once follow one another
+    e.target.classList.add('in');
     $$('circle', e.target).forEach((c, k) => c.animate([{ transform: 'none', easing: UP }, { transform: 'translateY(-95%)', offset: .4, easing: DOWN }, { transform: 'translateY(8%)', offset: .75 }, { transform: 'none' }], { duration: 520, delay: 480 + k * 80 }));
   }), { threshold: .15 });
-  $$('[data-rise]').forEach(el => rises.observe(el));
+  const sinks = new IntersectionObserver(es => es.forEach(e => e.isIntersecting || e.target.classList.remove('in')), { rootMargin: '60px 0px' });
+  $$('[data-rise]').forEach(el => { rises.observe(el); sinks.observe(el); });
 
   // the invitation under the hand only animates while it is on screen
   new IntersectionObserver(([e]) => e.target.classList.toggle('vis', e.isIntersecting)).observe($('#hint'));
@@ -1106,14 +1076,14 @@ const GAME = {
   Promise.race([Promise.all([...[500, 700, 800].map(w => document.fonts.load(w + ' 20px Archivo')), ]), wait(1500)]).then(() => {
     layout();
     addEventListener('scroll', () => {
-      if (picked >= 0 && about.hidden && help.hidden && Math.abs(scrollY - pickedAt) > 30) { if (performance.now() - pickedOn < 300) pickedAt = scrollY; else pick(-1, false); } // focus may still be bringing the card into view
+      if (picked >= 0 && about.hidden && !covered() && Math.abs(scrollY - pickedAt) > 30) { if (performance.now() - pickedOn < 300) pickedAt = scrollY; else pick(-1, false); } // focus may still be bringing the card into view
       wake();
     }, { passive: true });
     let sized = 0; addEventListener('resize', () => { const a = G.cw, b = G.ch; layout(); if (G.cw !== a || G.ch !== b) { clearTimeout(sized); sized = setTimeout(() => { wantLight(); pics = null; if (baked) keep(null); wantBake(0); }, 250); } });
     arrive();
     // the browser does its own scrolling to the address once everything is loaded: put it right again
     let steered = false; const mine = () => { steered = true; }; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(n => addEventListener(n, mine, { once: true, passive: true }));
-    if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(() => { if (!steered && help.hidden) arrive(); }, 60), { once: true });
+    if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(() => { if (!steered && !covered()) arrive(); }, 60), { once: true });
     requestAnimationFrame(() => requestAnimationFrame(() => {
       hero.classList.add('in');
       setTimeout(() => hero.classList.add('ready'), 1700); setTimeout(idle, 2150); setTimeout(prove, 700); setTimeout(wantBake, 1300);

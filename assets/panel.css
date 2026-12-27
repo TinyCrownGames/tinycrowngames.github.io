@@ -1,0 +1,104 @@
+/* Help and the playtest sign-up: one orange card, on their own pages (main > .pn) and in the panel (assets/panel.js).
+   Loaded after style.css or home.css, which both use some of these class names: keep every rule under .pn or .pn-. */
+
+.pn{font:500 16px/1.45 Archivo,system-ui,sans-serif;color:#0D0D0C;letter-spacing:normal}
+.pn *{box-sizing:border-box;margin:0;padding:0}
+main>.pn{max-width:760px;margin:0 auto;padding:24px 20px 28px;border-radius:24px;background:#FFB21A}
+.pn h1,.pn h2{color:#0D0D0C;font-weight:800;letter-spacing:-.045em;line-height:1;text-wrap:balance}
+.pn p{font-size:16px}
+.pn a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;overflow-wrap:anywhere}
+.pn :focus-visible{outline:3px solid #0D0D0C;outline-offset:3px;border-radius:4px}
+.pn .pn-title{font-size:52px;letter-spacing:-.05em}
+.pn #join-title{font-size:40px}
+.pn .pn-title:focus{outline:none}
+.pn .lead{margin-top:16px;font-size:17px}
+
+/* answers */
+.pn .qa{margin:14px 0 34px;border-bottom:2px solid #0D0D0C}
+.pn details{border-top:2px solid #0D0D0C}
+.pn summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:10px 0;font-weight:700;font-size:18px;line-height:1.25;cursor:pointer;list-style:none}
+.pn summary::-webkit-details-marker{display:none}
+.pn summary::after{content:"";width:16px;height:16px;flex:none;margin-right:3px;background:linear-gradient(#0D0D0C,#0D0D0C) 50%/100% 3px no-repeat,linear-gradient(#0D0D0C,#0D0D0C) 50%/3px 100% no-repeat}
+.pn [open]:not(.shut) summary::after{transform:rotate(45deg)}
+.pn details p{padding:0 30px 18px 0;font-size:17px;line-height:1.42}
+.pn details p a{display:inline-block;padding:11px 0;margin:-11px 0}
+
+/* forms (assets/contact.js) */
+.pn form h2{font-size:34px;margin-bottom:18px}
+.pn form{margin-top:18px}
+.pn fieldset{border:0;margin-bottom:18px}
+.pn legend,.pn .field>span{display:block;font-weight:700;font-size:16px;margin-bottom:7px}
+.pn .chips{display:flex;flex-wrap:wrap;gap:8px}
+.pn .chips label{position:relative;cursor:pointer}
+.pn .chips input{position:absolute;z-index:1;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pn .chips span{display:block;height:46px;line-height:46px;padding:0 18px;border-radius:23px;box-shadow:inset 0 0 0 2px #0D0D0C;font-weight:700}
+.pn .chips input:checked+span{background:#0D0D0C;color:#FFB21A}
+.pn .chips input:focus-visible+span{outline:3px solid #0D0D0C;outline-offset:3px}
+.pn .field{display:block;margin-bottom:18px}
+.pn .field input,.pn .field textarea{display:block;width:100%;height:52px;padding:0 14px;border:2px solid #0D0D0C;border-radius:12px;background:transparent;color:#0D0D0C;font:500 17px/1.4 Archivo,sans-serif;resize:vertical;appearance:none;-webkit-appearance:none}
+.pn .field textarea{height:112px;padding:12px 14px}
+.pn .field :focus-visible{outline:3px solid #0D0D0C;outline-offset:1px;border-radius:12px}
+.pn .field [aria-invalid=true]{border-width:4px}
+.pn .tick{display:flex;align-items:center;gap:12px;min-height:48px;margin-bottom:14px;font-weight:700;cursor:pointer}
+.pn .tick input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;border:2px solid #0D0D0C;border-radius:7px;background:transparent}
+.pn .tick input:checked{background:#0D0D0C url("tick.svg") center/18px no-repeat}
+.pn .tick input[aria-invalid=true]{outline:3px solid #0D0D0C;outline-offset:3px}
+.pn .send{display:block;width:100%;height:62px;border:0;border-radius:31px;background:#0D0D0C;color:#FFB21A;font:800 21px Archivo,system-ui,sans-serif;letter-spacing:-.02em;cursor:pointer}
+.pn .send:focus-visible{border-radius:31px}
+.pn .send[aria-disabled]{opacity:.6}
+.pn .trap{position:absolute;left:-9999px}
+.pn .human{min-height:65px;max-width:420px;margin:16px 0}
+.pn .note{margin:14px 0 0;font-size:16px}
+/* what the form says back: a banner when it is sent, a frame when something is wrong */
+.pn .note.sent{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;margin-top:18px;padding:14px 20px 14px 16px;border-radius:20px;background:#0D0D0C;color:#FFB21A;font-weight:800;font-size:20px;line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere;scroll-margin:24px}
+.pn .note.sent::before{content:"";flex:none;width:42px;height:42px;border-radius:50%;background:#FFB21A;-webkit-mask:url("tick.svg") center/24px no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask:url("tick.svg") center/24px no-repeat exclude,linear-gradient(#000,#000)}
+.pn .note.sent i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#FFD873;border:2px solid #0D0D0C;box-shadow:0 0 0 1.5px #9A5F00;opacity:0;pointer-events:none}
+.pn .note.oops{padding:12px 16px;border:3px solid #0D0D0C;border-radius:14px;font-weight:700}
+
+.pn .addr{margin-top:14px;line-height:1.3}
+.pn .addr a{display:block;width:max-content;max-width:100%;padding:10px 0;font-size:18px;line-height:24px}
+.pn .other{border-top:2px solid #0D0D0C;margin-top:24px;padding-top:18px}
+.pn .other p{font-size:15px;margin-bottom:14px}
+.pn .other p:last-child{margin-bottom:0}
+.pn .other a{display:inline-block;padding:11px 0;margin:-11px 0;font-size:17px}
+
+/* ---- the panel ---- */
+.pn-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#0D0D0C;overflow:hidden;overflow:clip}
+.pn-dialog:not([open]){display:none}
+.pn-dialog::backdrop{background:transparent}
+.pn-guard{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;outline:0}
+.pn-veil{position:absolute;inset:0;background:#0D0D0C;opacity:.86}
+.pn-sheet{position:absolute;inset:10px;top:28px;padding:12px 20px 28px;border-radius:24px;background:#FFB21A;overflow:hidden auto;overscroll-behavior:contain;scrollbar-color:#0D0D0C transparent}
+.pn-close{position:absolute;z-index:1;top:12px;right:20px;display:flex;align-items:center;gap:10px;height:48px;margin:0;padding:0 0 0 12px;border:0;background:none;color:#0D0D0C;font:700 17px Archivo,system-ui,sans-serif;cursor:pointer}
+.pn-close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+.pn-close:focus-visible{outline:3px solid #0D0D0C;outline-offset:3px;border-radius:4px}
+.pn-sheet .pn-title{min-height:52px;padding:2px 110px 0 0}
+.pn-sheet #join-title{padding-top:6px}
+
+@media (min-width:900px){
+  main>.pn{padding:32px 36px 36px;border-radius:32px}
+  .pn-sheet{inset:20px 20px 20px auto;width:560px;padding:20px 36px 32px;border-radius:32px}
+  .pn-close{top:24px;right:36px}
+  .pn .pn-title{font-size:76px}
+  .pn #join-title{font-size:56px}
+}
+
+/* ---- motion ---- */
+@media (prefers-reduced-motion:no-preference){
+  .pn summary::after{transition:transform .35s cubic-bezier(.16,1,.3,1)}
+  .pn .chips span{transition:background-color .2s,color .2s,scale .35s cubic-bezier(.34,1.56,.64,1)}
+  .pn .chips label:active span{scale:.92}
+  .pn .chips input:checked+span,.pn .human{animation:pn-chip .35s cubic-bezier(.34,1.56,.64,1)}
+  .pn .send{transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .2s}
+  .pn .send:active{transform:scale(.98)}
+  .pn-close svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .pn .note.sent{animation:pn-sent .6s cubic-bezier(.34,1.56,.64,1)}
+  .pn .note.sent::before{animation:pn-sent .55s cubic-bezier(.34,1.56,.64,1) .18s backwards}
+  .pn .note.sent i{animation:pn-coin 1.05s linear calc(.2s + var(--d))}
+  .pn .note.oops{animation:pn-oops .4s ease-in-out}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover){.pn-close:hover svg{transform:rotate(90deg)}}
+@keyframes pn-chip{from{scale:.88}}
+@keyframes pn-sent{from{opacity:0;scale:.5}}
+@keyframes pn-coin{0%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}45%{opacity:1;transform:translate(calc(var(--x)*.6),var(--y)) scaleX(.2);animation-timing-function:cubic-bezier(.6,0,.9,.5)}70%{opacity:1;transform:translate(calc(var(--x)*.85),calc(var(--y)*.4)) scaleX(1)}100%{opacity:0;transform:translate(var(--x),90px) scaleX(.3)}}
+@keyframes pn-oops{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}

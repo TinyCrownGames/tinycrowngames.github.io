@@ -61,11 +61,36 @@ p{margin:0 0 1em}
   .pops{scale:.55;opacity:0}
   .pops.in{scale:1;opacity:1;transition:scale .5s var(--pop) var(--wait),opacity .2s var(--wait),transform .35s var(--pop),background-color .25s,border-color .25s,color .25s}
   .lost .btn{animation:pop .5s var(--pop) .1s backwards}
-  .human{animation:pop .35s ease-out backwards}
   .tick input:checked{animation:pop .3s var(--pop,ease-out)}
+  /* blocks rise into view (assets/pop.js). .was: it has been seen, so it may fade out again */
+  .rises{--pop:cubic-bezier(.34,1.56,.64,1);--wait:0ms;--dy:24px;opacity:0;translate:0 var(--dy)}
+  .shots img.rises{translate:none;scale:.92}
+  .rises.was{transition:translate .2s ease-in,scale .2s ease-in,opacity .2s}
+  .rises.in{opacity:1;translate:none;transition:translate .55s var(--pop) var(--wait),scale .55s var(--pop) var(--wait),opacity .3s var(--wait)}
+  .shots img.rises.in{scale:1}
+  .rises:focus-within,.shots:focus img.rises{opacity:1;translate:none;scale:1}
+  .pops:focus{opacity:1;scale:1}
+  html{scroll-behavior:smooth} /* jumps within a page, as to #test */
+  .form [aria-invalid=true]{animation:oops .4s ease-in-out} /* a field that needs another look */
+  /* links give a small hop */
+  .brand,.top nav a,footer nav a,.facts dd a,.rows a{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 }
-@media (prefers-reduced-motion:no-preference) and (hover:hover){.btn:hover{transform:scale(1.05)}}
+@media screen and (prefers-reduced-motion:no-preference){
+  /* the header drops in; not on the privacy pages, which hold still */
+  body:has(>main :is(.game-head,.lost,[data-panel]),>main.reach) .top :is(.brand,nav a){animation:drop .45s cubic-bezier(.34,1.56,.64,1) backwards}
+  body:has(>main :is(.game-head,.lost,[data-panel]),>main.reach) .top nav a:nth-child(1){animation-delay:70ms}
+  body:has(>main :is(.game-head,.lost,[data-panel]),>main.reach) .top nav a:nth-child(2){animation-delay:140ms}
+  body:has(>main :is(.game-head,.lost,[data-panel]),>main.reach) .top nav a:nth-child(3){animation-delay:210ms}
+  /* 404 and Discord: in on load, no script */
+  .lost>:is(.eyebrow,h1,p),.lost .rows li{animation:rise .55s cubic-bezier(.34,1.56,.64,1) backwards}
+  .lost>h1{animation-delay:60ms}.lost>p{animation-delay:120ms}.lost>p~p{animation-delay:180ms}
+  .lost .rows li{animation-delay:360ms}.lost .rows li:nth-child(1){animation-delay:200ms}.lost .rows li:nth-child(2){animation-delay:240ms}.lost .rows li:nth-child(3){animation-delay:280ms}.lost .rows li:nth-child(4){animation-delay:320ms}
+  .lost .btn{animation-delay:.24s}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover){.btn:hover{transform:scale(1.05)}:is(.brand,.top nav a,footer nav a,.facts dd a,.rows a):hover{transform:translateY(-2px)}}
 @keyframes pop{from{opacity:0;scale:.55}}
+@keyframes drop{from{opacity:0;translate:0 -14px}}
+@keyframes rise{from{opacity:0;translate:0 24px}}
 
 /* sections */
 .section{padding-bottom:var(--gap)}
@@ -84,7 +109,7 @@ p{margin:0 0 1em}
 .hero-art img{width:100%}
 /* screenshot row under the feature graphic (see the slot in games/ball-drop/index.html):
    swipeable row on phones (shots are 9:16), one row of 4 from tablet width up. The negative top margin pulls it up under the art. */
-.shots{display:grid;grid-auto-flow:column;grid-auto-columns:min(68%,280px);gap:12px;align-items:start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);scrollbar-width:none;margin:calc(12px - var(--gap)) calc(var(--pad)*-1) var(--gap);padding:4px var(--pad)}
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:min(68%,280px);gap:12px;align-items:start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);scrollbar-width:none;overflow-y:hidden;margin:calc(12px - var(--gap)) calc(var(--pad)*-1) var(--gap);padding:4px var(--pad)}
 .shots::-webkit-scrollbar{display:none}
 .shots:focus-visible{outline-offset:-3px}
 .shots img{width:100%;border-radius:var(--radius);scroll-snap-align:start}
@@ -111,12 +136,35 @@ li::marker{color:var(--o)}
 .signup :focus-visible{outline-color:var(--k)}
 .signup .btn:focus-visible{border-radius:999px}
 .signup-main .btn{width:100%}
+.signup-main p:last-child{margin-bottom:0}
 /* forms, black on the orange block (assets/contact.js) */
 .form .field{display:block;margin-bottom:18px}
 .form .field>span{display:block;font-weight:700;margin-bottom:6px}
 .form input:not([type=checkbox]),.form select,.form textarea{display:block;width:100%;min-height:52px;padding:0 14px;border:2px solid var(--k);border-radius:12px;background:transparent;color:var(--k);font:500 1.0625rem/1.4 var(--font);appearance:none;-webkit-appearance:none}
 .form select{padding-right:44px;background:linear-gradient(45deg,transparent 50%,var(--k) 50%) calc(100% - 23px) 52%/8px 8px no-repeat,linear-gradient(-45deg,transparent 50%,var(--k) 50%) calc(100% - 15px) 52%/8px 8px no-repeat}
-.form select option{background:var(--o);color:var(--k)}
+.form select{color-scheme:dark}
+.form select option,.form select optgroup{background:var(--k);color:var(--w);font-family:var(--font)} /* the browser's own list */
+/* where the browser lets a page draw the open list (the topic choice on contact.html) */
+@supports (appearance:base-select){
+  .reach .form select,.reach .form select::picker(select){appearance:base-select}
+  .reach .form select{display:flex;align-items:center;gap:13px;padding-right:13px;background:transparent;white-space:nowrap;overflow:hidden;cursor:pointer}
+  .reach .form select:hover,.reach .form select:open{background:transparent}
+  .reach .form select::picker-icon{content:"";flex:none;width:16px;height:8px;margin-left:auto;background:var(--k);clip-path:polygon(0 0,100% 0,50% 100%)}
+  .reach .form select:open::picker-icon{rotate:180deg}
+  .reach .form select::picker(select){box-sizing:border-box;width:anchor-size(width);min-width:0;max-width:calc(100vw - 16px);margin:6px 0;padding:8px;border:2px solid var(--o);border-radius:var(--radius);background:var(--k);color:var(--w);box-shadow:0 14px 34px #0009;overflow:hidden auto;overscroll-behavior:contain;scrollbar-color:var(--line) var(--k)}
+  .reach .form select optgroup{margin-top:6px;border-top:1px solid var(--line);color:var(--o);font-size:var(--t-s);font-weight:700;line-height:2.4;padding:0}
+  .reach .form select option{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;font:500 1.0625rem/1.35 var(--font);white-space:normal;outline:0;cursor:pointer}
+  .reach .form select option::checkmark{order:1;margin-left:auto}
+  .reach .form select option:hover,.reach .form select option:focus{background:var(--line);color:var(--w)}
+  .reach .form select option:checked{background:var(--o);color:var(--k);font-weight:700}
+  .reach .form select option:focus-visible{outline:2px solid var(--w);outline-offset:-4px;border-radius:10px}
+  @media (prefers-reduced-motion:no-preference){
+    .reach .form select::picker-icon{transition:rotate .2s}
+    .reach .form select::picker(select){opacity:0;translate:0 -8px;transition:opacity .18s,translate .18s,overlay .18s allow-discrete,display .18s allow-discrete}
+    .reach .form select:open::picker(select){opacity:1;translate:none}
+    @starting-style{.reach .form select:open::picker(select){opacity:0;translate:0 -8px}}
+  }
+}
 .form .hint-line{display:block;font-size:var(--t-s);margin:-2px 0 8px}
 .form textarea{min-height:150px;padding:12px 14px;resize:vertical}
 .form :focus-visible{border-radius:12px;outline-offset:2px}
@@ -149,9 +197,6 @@ li::marker{color:var(--o)}
 .reach .form :focus-visible{outline-color:var(--k)}
 .reach .form .btn{background:var(--k);border-color:var(--k);color:var(--o);min-height:60px;padding:0 40px;font-size:1.125rem;font-weight:800}
 .reach .form .btn:focus-visible{border-radius:999px}
-.signup-other{border-top:2px solid var(--k);padding-top:18px;margin-top:24px;font-size:var(--t-s)}
-.signup-other p:last-child{margin-bottom:0}
-.signup-other a{display:flex;width:fit-content;max-width:100%;align-items:center;min-height:44px;font-weight:700;font-size:var(--t-m);overflow-wrap:anywhere}
 
 .cost{display:grid;gap:28px}
 .cost div{border-top:2px solid var(--o);padding-top:18px}
@@ -221,8 +266,7 @@ footer p{order:-1;flex:1 1 100%;margin:4px 0}
   .signup{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:56px;align-items:end}
   .signup h2{grid-column:1/-1}
   .signup-main p:last-child{margin-bottom:0}
-  .signup-other{margin-top:0}
-  .cost{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+    .cost{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
   footer p{order:0;flex:0 1 auto;margin-right:auto}
 }
 @media (max-width:380px){
@@ -244,7 +288,7 @@ footer p{order:-1;flex:1 1 100%;margin:4px 0}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media print{
-  .pops{opacity:1;scale:1}
+  .pops,.rises,.shots img.rises{opacity:1!important;scale:1!important;translate:none!important;transition:none!important}
   body{background:#fff;color:#000}
   h1,h2,h3,a,.legal th,.legal td:first-child,.legal .meta{color:#000}
 }

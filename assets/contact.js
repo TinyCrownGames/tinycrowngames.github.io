@@ -17,12 +17,18 @@
   }
   var MAIL = /^[^\s@<>,;:"()\[\]\\]+@[^\s@<>,;:"()\[\]\\]+\.[^\s@<>,;:"()\[\]\\]{2,}$/;
   var TAG = { contact: "Contact", report: "Problem", playtest: "Playtest sign-up" }; // subjects start with [one of these], so Gmail can filter them
-  document.querySelectorAll("form[data-contact]").forEach(function (form) {
+  function play(el, from, to, ms, ease) { // a short entrance, where the browser can and motion is welcome
+    if (el.animate && !matchMedia("(prefers-reduced-motion:reduce)").matches) el.animate([from, to], { duration: ms, easing: ease || "ease-out", fill: "backwards" });
+  }
+  function rise(el) { play(el, { opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }, 250); }
+  function setup(form) { // once per form; also window.tinyCrownForm, for a form added after the page loaded
+    if (form.tinyCrownSet) return; form.tinyCrownSet = true;
     var note = form.querySelector("[role=status]"), send = form.querySelector("[type=submit]"), label = send.textContent, busy = false;
     var base = note.className;
     function say(text, field, look) { // look: "sent" is the big banner, "wait" is plain, anything else said is a problem
       note.textContent = ""; note.className = base; void note.offsetWidth; // so the entrance plays every time
       note.textContent = text; if (text && look !== "wait") note.className = base + (look === "sent" ? " sent" : " oops");
+      if (text && look === "wait") rise(note);
       if (look === "sent") {
         for (var i = 0; i < 12; i++) { var c = document.createElement("i"), a = (i + .5) / 12 * Math.PI; c.setAttribute("aria-hidden", "true"); c.style.setProperty("--x", Math.round(-Math.cos(a) * (70 + i % 3 * 35)) + "px"); c.style.setProperty("--y", Math.round(-Math.sin(a) * (60 + i % 4 * 22) - 20) + "px"); c.style.setProperty("--d", i % 5 * 35 + "ms"); note.appendChild(c); }
         note.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
@@ -30,16 +36,24 @@
       if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
     }
     var pick = form.querySelector("select[data-hints]"), hint = pick && document.getElementById(pick.getAttribute("data-hints")), plain = hint && hint.textContent;
-    function help() { if (hint) hint.textContent = pick.selectedOptions[0].getAttribute("data-hint") || plain; }
-    if (pick) { pick.addEventListener("change", help); help(); } // the browser may bring back an earlier choice
+    function help() {
+      if (!hint) return;
+      var text = pick.selectedOptions[0].getAttribute("data-hint") || plain, news = text !== hint.textContent;
+      hint.textContent = text; if (news) rise(hint);
+    }
+    if (pick) { pick.addEventListener("change", help); if (hint) hint.textContent = pick.selectedOptions[0].getAttribute("data-hint") || plain; } // the browser may bring back an earlier choice
+    function name(text) { // the button's new label fades in; the button itself stays
+      var s = document.createElement("span"); s.textContent = text; send.textContent = ""; send.appendChild(s); play(s, { opacity: 0 }, { opacity: 1 }, 250);
+    }
     var box = null, widget = null, token = "", waiting = false, broken = false, eager = false; // eager: Send was pressed before the check was done
     function check() { // puts the human check above the button
       if (!KEY || widget !== null || waiting) return; waiting = true;
-      if (!box) { box = document.createElement("div"); box.className = "human"; send.parentNode.insertBefore(box, send); }
+      if (!box) { box = document.createElement("div"); box.className = "human"; box.style.animation = "none"; send.parentNode.insertBefore(box, send); } // it pops once it has something in it
       turnstile().then(function () {
         broken = false; widget = window.turnstile.render(box, { sitekey: KEY, theme: "dark", size: box.clientWidth < 300 ? "compact" : "flexible", action: form.getAttribute("data-contact"),
           callback: function (t) { token = t; broken = false; if (/human check/.test(note.textContent)) say(""); if (eager) { eager = false; form.requestSubmit ? form.requestSubmit() : send.click(); } },
           "expired-callback": function () { token = ""; }, "error-callback": function () { token = ""; broken = true; if (eager) { eager = false; say(LOST); } return true; } });
+        play(box, { opacity: 0, scale: ".55" }, { opacity: 1, scale: "1" }, 350, "cubic-bezier(.34,1.56,.64,1)");
       }).catch(function () { broken = true; if (eager) { eager = false; say(LOST); } }).then(function () { waiting = false; });
     }
     form.addEventListener("focusin", check);
@@ -59,7 +73,7 @@
       var data = new FormData(form), about = [data.get("game"), data.get("topic")].filter(Boolean).join(": "); data.set("email", email); data.delete("_gotcha"); data.set("form", form.getAttribute("data-contact"));
       data.set("subject", "[" + TAG[form.getAttribute("data-contact")] + "] " + (about || "Website"));
       var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (stop) stop.abort(); }, 25000);
-      busy = true; send.setAttribute("aria-disabled", "true"); send.textContent = "Sending"; say("");
+      busy = true; send.setAttribute("aria-disabled", "true"); send.style.minWidth = send.offsetWidth + "px"; name("Sending"); say("");
       var opts = { method: "POST", credentials: "omit", referrerPolicy: "strict-origin", signal: stop ? stop.signal : undefined }, extra = Promise.resolve(false);
       if (bot) { // the bot refuses unknown fields, so only these go
         var out = {}; ["form", "topic", "game", "device", "message", "email", "age"].forEach(function (k) { var v = String(data.get(k) || "").trim(); if (v) out[k] = v; });
@@ -76,7 +90,9 @@
         })
         .catch(function () { say("That did not go through. Check your connection and try again. Your text is still here."); })
         .then(function () { clearTimeout(timer); busy = false; if (widget !== null) { token = ""; window.turnstile.reset(widget); } // each check is good for one message
-        send.removeAttribute("aria-disabled"); send.textContent = label; });
+        send.removeAttribute("aria-disabled"); send.style.minWidth = ""; name(label); });
     });
-  });
+  }
+  window.tinyCrownForm = setup;
+  document.querySelectorAll("form[data-contact]").forEach(setup);
 })();
