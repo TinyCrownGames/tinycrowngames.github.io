@@ -148,6 +148,7 @@ h1 .mask{padding:.03em .04em;margin:0 -.04em}
 .plate svg{width:36px;height:27px;flex:none}
 .bd .name{font-size:54px}
 @media(max-width:380px){.bd .name{font-size:46px}}
+.slim .plate svg{display:none}.slim .face .name{letter-spacing:-.02em}
 @media(min-width:900px){.index{width:76px;height:66px}.index svg{width:46px;height:34.5px}}
 .more{opacity:0;transition:opacity .3s}
 .bd.up .more{opacity:1;transition:opacity .45s .12s}
@@ -277,6 +278,13 @@ footer .link{background-image:linear-gradient(var(--o),var(--o))}
   .ab-shots figure{width:calc((100% - 60px)/4);max-width:calc((100svh - 24svh - 178px)*.5625)}
   .ab-shots img{height:auto;width:100%;border-radius:16px}
 }
+/* phone lying down: the title leaves the pictures their room */
+@media(max-height:500px) and (orientation:landscape){
+  #ab-title{font-size:min(22.2vw,17svh)}
+  .ab-shots figure{max-width:calc((100svh - 170px)*.5625)}
+}
+/* the narrowest phones: the two lines of the opening screen stay inside it */
+@media(max-width:359px){.hero .bar,.hero-meta{font-size:13px}.hero .bar nav{gap:14px}}
 .fly{position:absolute;z-index:5;transform-origin:0 0;will-change:transform;pointer-events:none;border-radius:14px}
 .about>.index{z-index:5}
 

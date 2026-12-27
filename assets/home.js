@@ -168,6 +168,12 @@ const GAME = {
   // a longer name than the space allows gets smaller letters
   function fit(el, room) { el.style.fontSize = ''; const w = el.offsetWidth; if (w > room) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * room / w + 'px'; }
 
+  // on a narrow card (phone lying down, smallest phones) the small crown on the name plate gives its room to the name
+  function fitName() {
+    const el = cards[BD].el, nm = $('.name', cards[BD].face), slim = el.offsetWidth < 280;
+    el.classList.toggle('slim', slim); fit(nm, nm.parentElement.clientWidth - (slim ? 0 : 48));
+  }
+
   /* ---------- the hand ---------- */
   const N = 3, BD = 1; // one game in front, an empty slot either side
   const ORDER = [0, 2, 1]; // card -> place in the deal
@@ -177,7 +183,7 @@ const GAME = {
   const room = { x: 0, y: 0 }; // where the pointer is, eased: it carries the light's one room a little, the same for every card
 
   function measure() {
-    const nm = $('.name', cards[BD].face); fit(nm, nm.parentElement.clientWidth - 48);
+    fitName();
     const W = stage.clientWidth, H = stage.clientHeight, w = wide.matches, cw = cards[0].el.offsetWidth, ch = cards[0].el.offsetHeight;
     if (W !== lastW) { U = innerHeight; lastW = W; track.style.height = T.end * U + H + 'px'; }
     if (w) {
@@ -464,7 +470,7 @@ const GAME = {
       let y = 0; for (let e = soon; e && e !== ink; e = e.offsetParent) y += e.offsetTop;
       const g = await CardLight.create({
         // drawn larger than shown on ordinary screens and shrunk by the browser: thin lines on a leaning card stay whole
-        cw: G.cw, ch: G.ch, k: wide.matches ? (once ? 1.5 : 2) : clamp(devicePixelRatio || 1, 1.25, 1.5), small: !wide.matches, tags: !phone.matches && matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
+        cw: G.cw, ch: G.ch, k: wide.matches ? (once ? 1.5 : 2) : clamp(devicePixelRatio || 1, 1.25, 1.5), small: !wide.matches, tags: !phone.matches && matchMedia('(max-width:1000px)').matches, big: wide.matches, img, title: GAME.name, slim: cards[BD].el.classList.contains('slim'), crop: GAME.crop, moving: () => { if (run !== glowTry) throw 'superseded'; return !still && moving(); },
         name: parseFloat(getComputedStyle($('.name', cards[BD].face)).fontSize), words: wd.offsetHeight, soon: { y, h: soon.offsetHeight }, maps: old && old.small === !wide.matches ? old.maps : null,
         lost: () => { root.classList.remove('lit'); glow = null; }
       });
@@ -661,7 +667,7 @@ const GAME = {
 
   build();
   if (still) {
-    const lay = () => { G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; const nm = $('.name', cards[BD].face); fit(nm, nm.parentElement.clientWidth - 48); loadLight(); };
+    const lay = () => { G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; fitName(); loadLight(); };
     addEventListener('load', () => document.fonts.ready.then(() => {
       loadJewels(); lay();
       const at = /^#[a-z]+$/.test(location.hash) && $(location.hash); if (at) at.scrollIntoView({ behavior: 'instant' });
@@ -1072,7 +1078,11 @@ const GAME = {
   // 1. tap the empty table: a pinball drops and bounces off the headline and the cards
   let down = 0; stage.addEventListener('pointerdown', () => { down = scrollY; });
   stage.addEventListener('click', e => {
-    if (!live || moved || picked >= 0 || bow || Math.abs(scrollY - down) > 8 || e.target.closest('.card,.bar,button,a')) return;
+    if (!live || moved || picked >= 0 || bow || Math.abs(scrollY - down) > 8 || e.target.closest('.bar,button,a')) return;
+    const el = e.target.closest('.card');
+    if (el) { // the browser sometimes gives a tap on a card to a flat wrapper in front of its button (see .tilt in home.css): answer it here
+      const i = cards.findIndex(c => c.el === el); if (phone.matches && Math.round(pos) !== i) { pos = i; return wake(); } return pick(i);
+    }
     if (phone.matches && (e.clientX < 44 || e.clientX > G.W - 44) && Math.abs(local(e).y - G.y) < G.ch * G.s / 2) { // the edge of the next card is narrow: the whole 44 px answer
       const to = clamp(Math.round(pos) + (e.clientX < G.W / 2 ? -1 : 1), 0, N - 1); if (to !== Math.round(pos)) { pos = to; return wake(); }
     }

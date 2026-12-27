@@ -47,7 +47,8 @@ All of it is in `games/ball-drop/img/`. Overwrite files under the same names and
 | File | Used by |
 |---|---|
 | `art.webp` (720 x 1280) | a drawing, not a screenshot: home card, jewels, full game view (`GAME.shots`) and the plain game card in `index.html`. Real screenshots return once the store art is chosen |
-| `feature-640.webp`, `feature-1024.webp` | game page, the wide picture |
+| `feature-plain-640.webp`, `feature-plain-1024.webp` | game page, the wide picture. Temporary: the drum cut from the old feature art, without lettering. When new art exists, add it and point the game page at it |
+| `feature-640.webp`, `feature-1024.webp` | not used: they have the old name in large letters |
 | `icon-256.webp` | game page, next to the title |
 | `share.jpg` (1200 x 630) | share image of the game page and its privacy page; type only, rendered from `share.html` |
 

@@ -144,7 +144,7 @@ window.CardLight = (() => {
     crown(g, 9 + (w - 5 - cr) / 2, 9 + (h - 5 - ch) / 2, cr, INK); g.restore(); return c;
   }
   function plateMask(o) { // the name plate, which slides up when the card opens
-    const w = o.cw - 20, [c, g] = sheet(w, 90, o.k); g.fillStyle = GOLD; g.fillRect(0, 0, w, 4); words(g, o.title, 16, 45, o.name, -.05); crown(g, w - 52, 31.5, 36, GOLD); return c;
+    const w = o.cw - 20, [c, g] = sheet(w, 90, o.k); g.fillStyle = GOLD; g.fillRect(0, 0, w, 4); words(g, o.title, 16, 45, o.name, o.slim ? -.02 : -.05); if (!o.slim) crown(g, w - 52, 31.5, 36, GOLD); return c;
   }
   function soonMask(o) {
     const [c, g] = sheet(o.cw, o.ch, o.k), iw = o.cw - 20; g.fillStyle = GOLD; g.fillRect(0, 0, o.cw, o.ch); round(g, 10, 10, iw, o.ch - 20, 11); g.fillStyle = INK; g.fill();
