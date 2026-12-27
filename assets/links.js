@@ -7,7 +7,7 @@ var TINY_CROWN_LINKS = {
   discord: "/discord/", // our own page, discord/index.html: it holds the invite and forwards to it
   ballDropPlay: "",     // e.g. "https://play.google.com/store/apps/details?id=com.tinycrown.balldrop"
   contactForm: "https://formspree.io/f/xoewynlv", // the Tiny Crown form on formspree.io. While empty, forms say sending is not switched on
-  captchaKey: "",       // the PUBLIC site key of the Cloudflare Turnstile widget. Empty = no human check. The secret key belongs in Formspree's settings only, never in this file
+  captchaKey: "0x4AAAAAAHELl1P1TpI8aZxo",       // the PUBLIC site key of the Cloudflare Turnstile widget. Empty = no human check. The secret key belongs in Formspree's settings only, never in this file
   discordForm: ""       // the Discord bot's address for the same forms. Empty = off. To switch on: "https://crownling.tinycrownsupport.workers.dev/site-form", only once privacy.html with the Discord line is live
 };
 
