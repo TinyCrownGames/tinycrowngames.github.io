@@ -14,7 +14,8 @@ var TINY_CROWN_LINKS = {
 /* Turns each <span data-link="name" data-label="..." data-class="..."> into a link once its address is set.
    Without JavaScript the "coming soon" text simply stays. */
 (function () {
-  var nodes = document.querySelectorAll("[data-link]");
+  function apply(root) { // also window.tinyCrownLinks, for content added later (assets/panel.js)
+  var nodes = root.querySelectorAll("[data-link]");
   for (var i = 0; i < nodes.length; i++) {
     var el = nodes[i];
     var url = TINY_CROWN_LINKS[el.getAttribute("data-link")];
@@ -22,8 +23,11 @@ var TINY_CROWN_LINKS = {
     var a = document.createElement("a");
     a.href = url;
     a.rel = "noopener";
+    if (el.getAttribute("data-link") === "discord") a.target = "_blank";
     a.textContent = el.getAttribute("data-label") || url;
     a.className = el.getAttribute("data-class") || "";
     el.parentNode.replaceChild(a, el);
   }
+  }
+  window.tinyCrownLinks = apply; apply(document);
 })();

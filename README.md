@@ -1,14 +1,16 @@
 # Tiny Crown website
 
-Static studio site on GitHub Pages: a home page, one page per game, privacy pages and a 404 page. No build step, no cookies, no trackers, nothing loaded from other sites.
+Static studio site on GitHub Pages: a home page, one page per game, Help and playtest sign-up pages, privacy pages and a 404 page. No build step, no cookies, no trackers, nothing loaded from other sites.
 
 Current state, decisions and the release CHECK list: `NOTES.md`. Done log: `LOG.md`. What is left: `TODO.md`.
 
 ## Files
-- `index.html` home page: the studio opening, the game cards, playtest sign-up, help, contact. It is a complete page without JavaScript
+- `index.html` home page: the studio opening, the game cards, playtest invitation, contact. It is a complete page without JavaScript
 - `assets/home.css` and `assets/home.js` styles and behaviour of the home page only. What the cards say about the game is in `GAME` at the top of `home.js`
 - `assets/light.js` the WebGL card lighting. `home.js` loads it only on devices that prove fast enough (`data-tier` on `<html>`: 0 pictures of the light drawn ahead, 1 middle, 2 full); without WebGL the cards stay flat
-- `contact.html` and `assets/contact.js` the contact page, and the sending of all three forms through Formspree. No email address is stored in the site
+- `contact.html` and `assets/contact.js` the contact page, and the sending of all three forms (contact, problem report, playtest sign-up) through Formspree. No email address is stored in the site
+- `help.html` and `playtest.html` the only source of the help answers, the report form and the playtest sign-up. They work on their own, and `assets/panel.js` shows their `data-panel` element as a panel over any other page
+- `assets/panel.js` and `assets/panel.css` the panel and the look of its content. A link opens it when it is marked `data-panel-open` and its `href` is the real page. The page needs `panel.css` and then `links.js`, `contact.js`, `panel.js`, and `connect-src 'self'` in its policy. `panel.js` also makes Back close the panel and the home page's game view
 - Every page starts with a Content-Security-Policy: a new outside address or inline script must be added there or the browser blocks it
 - `assets/style.css` styles of every other page
 - `discord/index.html` forwards to the Discord invite, which stands only there. The game's Discord button opens this page too, so its address must stay
@@ -30,11 +32,12 @@ Colours: near-black `#0D0D0C`, orange `#FFB21A`, off-white `#F3EAD6`. The crown 
 The folder `games/ball-drop/` keeps its name, because Google Play links to it. Change the visible name in:
 
 1. `assets/home.js`: `name` in `GAME`.
-2. `index.html`: the descriptions in `<head>`, the plain game card, the help answers and the "Where" list in the report form.
-3. `games/ball-drop/index.html`: title, meta tags, image `alt` and `aria-label` texts, headings, body text, footer, and the hidden `game` field of the sign-up form. Keep the `[Playtest sign-up]` tag in `assets/contact.js`: the owner's Gmail filter uses it.
-4. `games/ball-drop/privacy.html`: title, meta tags and the policy text.
-5. `privacy.html` and `404.html`: the links to the game.
-6. `assets/brand/share.html`: `GAME`, then render the game share image again (below).
+2. `index.html`: the descriptions in `<head>` and the plain game card.
+3. `help.html`: the description in `<head>`, the answers and the "Where" choice in the report form. `playtest.html`: the hidden `game` field of the sign-up form.
+4. `games/ball-drop/index.html`: title, meta tags, image `alt` and `aria-label` texts, headings, body text, and footer. Keep the `[Playtest sign-up]` tag in `assets/contact.js`: the owner's Gmail filter uses it.
+5. `games/ball-drop/privacy.html`: title, meta tags and the policy text.
+6. `privacy.html`, `404.html` and every footer: the links to the game.
+7. `assets/brand/share.html`: `GAME`, then render the game share image again (below).
 
 Then search for what is left: `git grep -nE "Ball Drop" -- "*.html" "*.js"`. The `ballDropPlay` key in `links.js` is internal and can stay.
 

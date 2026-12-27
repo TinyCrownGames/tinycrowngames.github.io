@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://formspree.io https://crownling.tinycrownsupport.workers.dev; frame-src https://challenges.cloudflare.com">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help | Tiny Crown</title>
+<meta name="description" content="Questions about Ball Drop and the playtest, and a form to report a problem.">
+<link rel="canonical" href="https://tinycrowngames.github.io/help.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiny Crown">
+<meta property="og:title" content="Help | Tiny Crown">
+<meta property="og:description" content="Questions about Ball Drop and the playtest, and a form to report a problem.">
+<meta property="og:url" content="https://tinycrowngames.github.io/help.html">
+<meta property="og:image" content="https://tinycrowngames.github.io/assets/brand/share-studio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A black crown above the words Tiny Crown on an orange background">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Help | Tiny Crown">
+<meta name="twitter:description" content="Questions about Ball Drop and the playtest, and a form to report a problem.">
+<meta name="twitter:image" content="https://tinycrowngames.github.io/assets/brand/share-studio.jpg">
+<meta name="twitter:image:alt" content="A black crown above the words Tiny Crown on an orange background">
+<meta name="theme-color" content="#0D0D0C">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/panel.css">
+<script src="assets/links.js" defer></script>
+<script src="assets/pop.js" defer></script>
+<script src="assets/contact.js" defer></script>
+<script src="assets/panel.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 48 36" width="30" height="23" aria-hidden="true" focusable="false"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/><circle cx="6" cy="10" r="3.5"/><circle cx="24" cy="5" r="3.5"/><circle cx="42" cy="10" r="3.5"/></svg> Tiny Crown</a>
+  <nav aria-label="Main"><a href="./#games">Games</a><a href="playtest.html" data-panel-open>Playtest</a><a href="help.html" data-panel-open aria-current="page">Help</a></nav>
+</div></header>
+<main id="main" class="wrap page">
+<!-- The only source of this content: assets/panel.js shows the data-panel element in a panel on the other pages -->
+<div class="pn" data-panel>
+<h1 class="pn-title" id="help-title">Help</h1>
+<div class="qa">
+  <details open><summary>Is Ball Drop out yet?</summary><p>Not yet. It is in testing, and it is coming to Google Play.</p></details>
+  <details open><summary>How do I join the playtest?</summary><p><a href="playtest.html" data-panel-open>Sign up here</a> and we will reply with an invite link. Players aged 13 and over only.</p></details>
+  <details open><summary>Will it run on my device?</summary><p>Ball Drop is for Android phones and tablets. It needs no account and plays offline. You need a connection only for optional ads, purchases, and to claim the daily reward or a welcome-back chest.</p></details>
+  <details open><summary>What does it cost?</summary><p>It is free to download, and you can play all 75 levels without paying. There are no forced ads and no ads during play. Purchases are optional and go through Google Play.</p></details>
+  <details open><summary>Where is the privacy policy?</summary><p>The game has <a href="games/ball-drop/privacy.html">its own policy</a>, and there is one for <a href="privacy.html">this website</a>.</p></details>
+</div>
+<noscript><p>This form needs JavaScript. Turn it on and reload the page.</p></noscript>
+<form id="report" data-contact="report" method="dialog" novalidate>
+  <h2>Report a problem</h2>
+  <fieldset><legend>What is it about?</legend>
+    <div class="chips">
+      <label><input type="radio" name="topic" value="Bug" checked><span>Bug</span></label>
+      <label><input type="radio" name="topic" value="Purchase"><span>Purchase</span></label>
+      <label><input type="radio" name="topic" value="Level"><span>A level</span></label>
+      <label><input type="radio" name="topic" value="Privacy"><span>My data</span></label>
+      <label><input type="radio" name="topic" value="Other"><span>Other</span></label>
+    </div>
+  </fieldset>
+  <fieldset><legend>Where</legend>
+    <div class="chips">
+      <label><input type="radio" name="game" value="Ball Drop" checked><span>Ball Drop</span></label>
+      <label><input type="radio" name="game" value="Website"><span>This website</span></label>
+    </div>
+  </fieldset>
+  <label class="field"><span>Phone or tablet model</span><input name="device" type="text" autocomplete="off" maxlength="80"></label>
+  <label class="field"><span>What happened?</span><textarea name="message" rows="4" maxlength="4000" required aria-describedby="report-note"></textarea></label>
+  <label class="field"><span>Your email, for our reply</span><input name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="report-note"></label>
+  <label class="trap" aria-hidden="true">Leave this empty<input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label>
+  <button class="send" type="submit">Send</button>
+  <p class="note" id="report-note" role="status">We use your email address only to reply.</p>
+</form>
+<p class="addr">Something else? <a href="contact.html">Contact us</a></p>
+</div>
+</main>
+<footer><div class="wrap">
+  <nav aria-label="Footer"><a href="games/ball-drop/">Ball Drop</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact us</a></nav>
+  <p>&copy; 2026 Tiny Crown. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+</body>
+</html>
