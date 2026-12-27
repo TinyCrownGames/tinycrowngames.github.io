@@ -1,5 +1,10 @@
 # Site log
 
+## 2026-12-27 (night): opening line
+
+- "We make games for your phone." is now "We make games." (owner), on the full version and, with the owner's yes, on the live site.
+- Hosting: Forgejo looked at on the owner's question; advice was to stay on GitHub Pages and get an own web address. Not decided.
+
 ## 2026-12-27 (late): the next version is live
 
 - Published to `main` with the owner's yes: merge commit `1f3b713`. To go back to the version before: `git revert -m 1 1f3b713` and push. Live check: 38/38 files match, Help and sign-up open on six pages in Chrome (phone size) and WebKit, the captcha box loads, cards lit without errors.
