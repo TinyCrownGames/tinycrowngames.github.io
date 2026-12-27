@@ -1,5 +1,13 @@
 # Site log
 
+## 2026-12-27 (night): links look like links (branch site/clear-links, not published)
+
+- Owner: "Write to us" did not look clickable, and asked for the other clickable texts to be checked too.
+- Cause: the underline only came on hover, so at rest (and on phones always) a link was plain bold text.
+- "Write to us" and the Discord link are buttons now. Header, footer and "Look inside" links have a line at all times. "Coming soon" is no longer bold, since it is not a link.
+- Checked: a list of every clickable text on the eight pages (home page by picture); 1440, 390 and 320 wide without sideways scrolling; Chrome and WebKit; "Write to us" opens the contact page; Help and sign-up panels open from the home page.
+- NOT checked: Firefox, real phones.
+
 ## 2026-12-27 (evening): the early version is live
 
 - Published to `main` with the owner's yes: `site/early-launch` as one merge commit, `9c4cee9`. It replaces the old three-page site (`9b32eb8`). To put the old site back: `git revert -m 1 9c4cee9` and push.
