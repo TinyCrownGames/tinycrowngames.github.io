@@ -173,6 +173,7 @@ const GAME = {
   const KEYS = ['x', 'y', 'r', 's', 'rx', 'ry', 'sh'];
   const rank = i => i === BD ? 10 : i + 1;
   let cards = [], pos = BD, picked = -1, hover = -1, ptr = null, drag = null, moved = false, live = false, G = {}, L = {}, U = innerHeight, lastW = 0, bow = 0;
+  const room = { x: 0, y: 0 }; // where the pointer is, eased: it carries the light's one room a little, the same for every card
 
   function measure() {
     const nm = $('.name', cards[BD].face); fit(nm, nm.parentElement.clientWidth - 48);
@@ -187,6 +188,7 @@ const GAME = {
     }
     hand.style.setProperty('--floor', G.y + G.ch * G.s / 2 - H * .055 + 'px');
     G.wordsH = cards[BD].words.offsetHeight;
+    G.u = G.ch * G.s; // the light's measure: a card in the hand
     // the crown: where it starts, where it stands to deal, and how large it must be to fill the screen
     let x = 0, y = 0, e = mark; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
     const ks = Math.min(W * .84 / 48, H * (w ? .4 : .34) / 36), base = H * (w ? .945 : .92), full = Math.max(H / 9.4, W / 25);
@@ -351,40 +353,49 @@ const GAME = {
     cards.forEach((c, i) => {
       if (!c.seen || (MOTION && c.p.y * 1 > G.H + G.ch)) return;
       const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
-      const key = [front, p.r.toFixed(2), p.rx.toFixed(2), total.toFixed(2), p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(3), c.plate.toFixed(3)].join();
+      const key = [front, p.r.toFixed(2), p.rx.toFixed(2), total.toFixed(2), p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(3), c.plate.toFixed(3), room.x.toFixed(3), room.y.toFixed(3)].join();
       if (key === c.key && !force) return; c.key = key;
-      glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: p.rx + c.lx, ry: total + (front ? 180 : 0) + c.ly, face: Math.abs(Math.cos(total * Math.PI / 180) * Math.cos(p.rx * Math.PI / 180)), x: p.x, y: p.y - G.H / 2, s: p.s, eye: 1500, plate: c.plate, seed: i * .31 + .1 });
+      glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: p.rx + c.lx, ry: total + (front ? 180 : 0) + c.ly, face: Math.abs(Math.cos(total * Math.PI / 180) * Math.cos(p.rx * Math.PI / 180)), x: p.x, y: p.y - G.H / 2, s: p.s, unit: G.u, mx: room.x, my: room.y, plate: c.plate, seed: i * .31 + .1 });
     });
     root.classList.add('lit');
   }
-  // low tier: the real light, drawn ahead at nine leans of the card, in strips, while the page is still. After that a
-  // moving card only blends two of those pictures, which any machine can do
-  const REACH = 16, LEANS = [0, -8, 8, -16, 16, -4, 4, -12, 12]; // wide steps first, so the shine moves early and gets finer
+  // low tier: the real light, drawn ahead at seven leans of the card, in strips, while the page is still. After that a
+  // moving card only blends two of those pictures, which any machine can do. Each card is drawn for its own place in the
+  // hand, so the three show one room
+  const REACH = 16, LEANS = [0, -10, 10, -16, 16, -5, 5]; // wide steps first, so the shine moves early and gets finer
+  // which card each picture is of. The other two faces are only ever looked at straight on, so one lean does
+  const SHOTS = { ball: BD, slot0: 0, slot2: 2, back: BD, soon: BD }, LEANING = ['ball', 'slot0', 'slot2'];
+  const shotName = (i, front) => front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot' + i);
+  function shotPlace(name) { // where that card rests; a coming-soon face is read when the card is picked
+    if (name === 'soon') return { r: 0, x: 0, y: G.pickY - G.H / 2, s: 1 };
+    const side = SHOTS[name] - BD;
+    return { r: side * G.turn, x: side * G.near, y: G.y + (side ? G.drop : 0) - G.H / 2, s: side ? G.s2 : G.s };
+  }
   let baked = null, pics = null; // in use now; the finished set, kept for the next time
   const keep = set => {
     // fresh canvases: these have see-through corners, the live light's are opaque
     if (!!set !== !!baked) cards.forEach(c => { c.surf = c.surf.map(old => { const s = old.cloneNode(); s.removeAttribute('style'); old.replaceWith(s); return s; }); $('.ink', c.face).style.visibility = ''; });
     baked = set; root.classList.toggle('baked', !!set); root.classList.remove('whole'); root.classList.toggle('lit', !!set); cards.forEach(c => c.key = ''); wake(); };
   async function bake(g, run) {
-    const SHARP = 1, STRIPS = 20, set = {}, side = { slot: 0, back: BD, ball: BD, soon: 0 };
-    for (const kind of ['ball', 'slot', 'soon', 'back']) set[kind] = [];
-    const one = async (kind, lean) => {
-      const to = document.createElement('canvas'), i = side[kind];
+    const SHARP = 1, STRIPS = 20, set = {};
+    for (const name in SHOTS) set[name] = [];
+    const one = async (name, lean) => {
+      const to = document.createElement('canvas'), i = SHOTS[name], at = shotPlace(name), kind = name.startsWith('slot') ? 'slot' : name;
       for (let k = 0; k < STRIPS; k++) {
         while (moving()) await wait(120);
         if (run !== glowTry) return false;
-        g.draw(to, kind, { r: (i - 1) * 9, rx: -3, ry: lean, x: (i - 1) * 300, y: 0, s: 1, eye: 1500, plate: 0, face: 1, seed: i * .31 + .1, band: [k / STRIPS, (k + 1) / STRIPS] });
+        g.draw(to, kind, { ...at, rx: 0, ry: lean, unit: G.u, plate: 0, face: 1, seed: i * .31 + .1, band: [k / STRIPS, (k + 1) / STRIPS] });
         await new Promise(requestAnimationFrame);
       }
       // the round corners and the dark rim go into the picture once, so the browser need not cut them out of a moving card
       const cut = document.createElement('canvas'), pen = cut.getContext('2d'), W = cut.width = Math.round(G.cw * SHARP), H = cut.height = Math.round(G.ch * SHARP), q = SHARP, r = 20 * q;
       pen.beginPath(); pen.moveTo(r, 0); pen.arcTo(W, 0, W, H, r); pen.arcTo(W, H, 0, H, r); pen.arcTo(0, H, 0, 0, r); pen.arcTo(0, 0, W, 0, r); pen.closePath();
       pen.save(); pen.clip(); pen.imageSmoothingQuality = 'high'; pen.drawImage(to, 0, 0, W, H); pen.strokeStyle = '#0D0D0C'; pen.lineWidth = 3 * q; pen.stroke(); pen.restore();
-      set[kind].push([lean, cut]); set[kind].sort((a, b) => a[0] - b[0]); return true;
+      set[name].push([lean, cut]); set[name].sort((a, b) => a[0] - b[0]); set[name].x = at.x; return true;
     };
-    for (const kind in set) if (!await one(kind, 0)) return g.free();
+    for (const name in SHOTS) if (!await one(name, 0)) return g.free();
     if (!tier) keep(set); // shining from here on, moving as soon as the other leans are there
-    for (const lean of LEANS.slice(1)) for (const kind of ['ball', 'slot']) if (!await one(kind, lean)) return g.free();
+    for (const lean of LEANS.slice(1)) for (const name of LEANING) if (!await one(name, lean)) return g.free();
     g.free(); building = false; set.whole = true; pics = set; root.classList.add('whole'); wake();
   }
   function blend(force) {
@@ -392,13 +403,15 @@ const GAME = {
     if (!baked) return;
     cards.forEach((c, i) => {
       if (!c.seen) return;
-      const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
+      const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, name = shotName(i, front);
       if (c.front !== front || !c.key) { c.front = front; c.surf[front ? 1 : 0].style.visibility = ''; c.surf[front ? 0 : 1].style.visibility = 'hidden'; $('.ink', c.face).style.visibility = front ? '' : 'hidden'; } // the far side is not painted
-      // which two pictures, and how much of each. Beyond the last lean the shine slows down, it never stops
-      const all = baked[kind], v = REACH * Math.tanh((p.ry * 1.1 + p.rx * .8 + c.ly + c.spin) / REACH);
+      // which two pictures, and how much of each. Away from where it was drawn, and as the pointer carries the room,
+      // a card shows what a lean would. Beyond the last lean the shine slows down, it never stops
+      const all = baked[name], { move, shift } = CardLight.lean, away = (p.x - all.x) / G.u * move + room.x * shift;
+      const v = REACH * Math.tanh((p.ry * 1.1 + p.rx * .8 + c.ly + c.spin + away) / REACH);
       let n = 0; while (n < all.length - 2 && v > all[n + 1][0]) n++;
       const next = all[n + 1], mix = next ? Math.round(clamp((v - all[n][0]) / (next[0] - all[n][0])) * 50) / 50 : 0;
-      const key = kind + n + ' ' + mix + ' ' + all.length; if (key === c.key) return; c.key = key;
+      const key = name + n + ' ' + mix + ' ' + all.length; if (key === c.key) return; c.key = key;
       const to = c.surf[front ? 1 : 0], first = all[n][1], pen = to.pen || (to.pen = to.getContext('2d'));
       if (to.width !== first.width || to.height !== first.height) { to.width = first.width; to.height = first.height; }
       pen.globalAlpha = 1; pen.clearRect(0, 0, to.width, to.height); pen.drawImage(first, 0, 0);
@@ -435,14 +448,18 @@ const GAME = {
       else {
         g.size(tier > 1 ? 1 : .6);
         // the first draw of each face is the slow one: get it over with now, not during a scroll
-        for (const [i, c] of cards.entries()) for (const front of [0, 1]) { g.draw(c.surf[front], front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot'), { r: 0, rx: 0, ry: 0, x: 0, y: 0, s: 1, eye: 1500, plate: 0, seed: i * .31 + .1 }); await new Promise(requestAnimationFrame); }
+        for (const [i, c] of cards.entries()) for (const front of [0, 1]) { g.draw(c.surf[front], front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot'), { r: 0, rx: 0, ry: 0, x: 0, y: 0, s: 1, unit: G.u, plate: 0, seed: i * .31 + .1 }); await new Promise(requestAnimationFrame); }
         if (run !== glowTry) return g.free();
         if (baked) keep(null); glow = g; cards.forEach(c => c.key = ''); shine(true); wake();
       }
       building = false; settle = performance.now() + 500;
     } catch (e) { if (run === glowTry) { console.warn('card light off:', e); root.classList.remove('lit'); glow = null; building = false; } }
   }
-  const stillLight = () => cards.forEach((c, i) => glow.draw(c.surf[1], i === BD ? 'ball' : 'soon', { r: 0, rx: -3, ry: [9, 7, -8][i], x: (i - 1) * 300, y: 0, s: 1, eye: 1500, plate: 1, face: 1, seed: i * .31 + .1 }));
+  // the still picture: every card where it lies in the row, all turned the same way so that the names catch a light
+  const stillLight = () => {
+    const mid = document.documentElement.clientWidth / 2;
+    cards.forEach((c, i) => { const b = c.el.getBoundingClientRect(); glow.draw(c.surf[1], i === BD ? 'ball' : 'soon', { r: 0, rx: 2, ry: -10, x: clamp(b.left + b.width / 2 - mid, -1.2 * G.ch, 1.2 * G.ch), y: 0, s: 1, unit: G.ch, plate: 1, face: 1, seed: i * .31 + .1 }); });
+  };
 
   function springs(dt) {
     let busy = !!(drag && drag.on);
@@ -915,6 +932,10 @@ const GAME = {
     else {
       if (was) { if (picked >= 0) pick(-1, false); hover = -1; drag = null; ptr = null; bow = 0; pos = BD; cards.forEach((c, i) => { flight(c, i, cur); c.spin = 0; KEYS.forEach(k => { c.off[k] = c.p[k] - c.t[k]; }); }); }
       cards.forEach((c, i) => { flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); if (turning(c, i, dt)) busy = true; drawCard(c, i); });
+    }
+    for (const [k, size] of [['x', G.W], ['y', G.H]]) { // the room follows the pointer, and settles back when it leaves
+      const to = ptr ? clamp(ptr[k] / size * 2 - 1, -1, 1) : 0;
+      room[k] += (to - room[k]) * (1 - Math.exp(-dt / .18)); if (Math.abs(to - room[k]) > .004) busy = true; else room[k] = to;
     }
     shine(); if (live && calm()) busy = true;
     FX.go();

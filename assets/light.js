@@ -24,9 +24,10 @@ window.CardLight = (() => {
     { ...place(4, 38, -3), w: .5, h: .026, e: .008, L: 9, k: NEUTRAL, kind: 'box' },        // long tube, overhead
     { ...place(-7, 5, -11), w: .026, h: .3, e: .014, L: 2.6, k: NEUTRAL, kind: 'box' },     // two thin strips in front, so a card at rest has something to show
     { ...place(12, -5, 16), w: .02, h: .2, e: .012, L: 2.2, k: WARM, kind: 'box' },
-    { ...place(-9, -23, 0), w: .062, h: .062, e: .012, L: 26, k: LAMP, kind: 'lamp' },      // three warm lamps, low
-    { ...place(5, -29, 0), w: .046, h: .046, e: .01, L: 26, k: LAMP, kind: 'lamp' },
-    { ...place(17, -25, 0), w: .055, h: .055, e: .012, L: 22, k: LAMP, kind: 'lamp' },
+    { ...place(0, -13, 0), w: .85, h: .018, e: .012, L: 2.2, k: WARM, kind: 'box' },           // the horizon: one long low strip, the line that runs on from card to card
+    { ...place(-9, -35, 0), w: .062, h: .062, e: .012, L: 26, k: LAMP, kind: 'lamp' },      // three warm lamps, low
+    { ...place(5, -41, 0), w: .046, h: .046, e: .01, L: 26, k: LAMP, kind: 'lamp' },
+    { ...place(17, -37, 0), w: .055, h: .055, e: .012, L: 22, k: LAMP, kind: 'lamp' },
     { ...place(0, -56, 0), w: 1.1, h: .26, e: .06, L: 1.2, k: WARM, kind: 'box' },           // light bounced off the floor, for a card leaning back
     { ...place(-62, 2, 4), w: .1, h: .7, e: .03, L: 5, k: WARM, kind: 'box' },              // warm wall, far left
     { ...place(66, 12, -6), w: .28, h: .4, e: .04, L: 4, k: NEUTRAL, kind: 'box' },         // second softbox, far right
@@ -65,6 +66,10 @@ window.CardLight = (() => {
   }
 
   /* ---------- 2. prefiltering: one blurrier copy per roughness step (GGX lobe) ---------- */
+  // one room for every card, measured in heights of a card in the hand (so phones and computers see the same): the camera
+  // stands EYE in front of the stage, the lights sit on a sphere of ROOM around its middle. The pointer carries the
+  // room a little: SHIFT to either side of the stage moves it this far
+  const EYE = 2.8, ROOM = 1.8, SHIFT = [.25, .15];
   const LEVELS = 7, roughAt = k => Math.pow(k / (LEVELS - 1), 1.5);
   async function studio(w0, pause = slicer()) {
     const o = [0, 0, 0], dir = (i, j, w, h, d) => { const a = (i + .5) / w * 2 * Math.PI - Math.PI, e = Math.PI / 2 - (j + .5) / h * Math.PI; d[0] = Math.sin(a) * Math.cos(e); d[1] = Math.sin(e); d[2] = Math.cos(a) * Math.cos(e); };
@@ -167,10 +172,13 @@ window.CardLight = (() => {
   const FS = `#version 300 es
   precision highp float; precision highp sampler2D;
   in vec2 uv; out vec4 o;
-  uniform mat3 M; uniform vec3 at; uniform float zoom, eye, plate, wordsH, hasArt, seed, face; uniform vec2 size;
+  uniform mat3 M; uniform vec3 at, hub; uniform float zoom, eye, radius, plate, wordsH, hasArt, seed, face; uniform vec2 size;
   uniform sampler2D mask, plateMask, art, grain, env;
   const float PI=3.14159265; const vec3 GOLD=vec3(1.,.445,.0103);
-  vec3 studio(vec3 d,float r){ vec2 q=vec2(atan(d.x,d.z)/(2.*PI)+.5,.5+asin(clamp(d.y,-1.,1.))/PI); return textureLod(env,q,6.*pow(r,.6667)).rgb; } // d.y points down the page
+  vec3 P; // where this pixel really is on the stage
+  // the lights are not infinitely far: follow the reflected ray from the pixel to the wall of the room, and look up the
+  // direction of that spot as seen from the middle. So each light has one place, and neighbouring cards agree on it
+  vec3 studio(vec3 d,float r){ vec3 h=P-hub; float b=dot(h,d); d=normalize(h+d*(sqrt(max(b*b-dot(h,h)+radius*radius,0.))-b)); vec2 q=vec2(atan(d.x,d.z)/(2.*PI)+.5,.5+asin(clamp(d.y,-1.,1.))/PI); return textureLod(env,q,6.*pow(r,.6667)).rgb; } // d.y points down the page
   vec2 mat(vec2 p){ // gold, picture
     vec2 m=texture(mask,p/size).rg;
     if(hasArt>.5){ float top=size.y-10.-mix(86.,wordsH,plate), y=p.y-top; vec2 b=min(p-10.,size-10.-p); float in_=step(0.,min(b.x,b.y))*step(0.,y);
@@ -181,19 +189,23 @@ window.CardLight = (() => {
     vec2 p=uv*size, c=p-size*.5; vec2 m=mat(p); float e=1.;
     // height of the print: the foil is pressed a little below the ink, so every line has a lip
     vec2 lip=vec2(mat(p+vec2(e,0)).x-mat(p-vec2(e,0)).x,mat(p+vec2(0,e)).x-mat(p-vec2(0,e)).x);
-    vec4 fine=texture(grain,p/vec2(256.)+seed), slow=texture(grain,p/vec2(620.,560.)+seed*.37);
+    P=M*vec3(c*zoom,0.)+at;
+    // slow unevenness belongs to the place on the stage, not to the card, so it runs on from one card to the next
+    vec2 w=P.xy*vec2(.8,.9)/radius;
+    vec4 fine=texture(grain,p/vec2(256.)+seed), slow=texture(grain,w);
     float px=1./256.; float hx=texture(grain,p/256.+seed+vec2(px,0)).g-fine.g, hy=texture(grain,p/256.+seed+vec2(0,px)).g-fine.g;
-    float sx=texture(grain,p/vec2(620.,560.)+seed*.37+vec2(.02,0)).a-slow.a, sy=texture(grain,p/vec2(620.,560.)+seed*.37+vec2(0,.02)).a-slow.a;
+    float sx=texture(grain,w+vec2(.02,0)).a-slow.a, sy=texture(grain,w+vec2(0,.02)).a-slow.a;
     // the slope of the surface: a slight bend, slow unevenness, linen, brushing, lips and a rounded edge
-    vec2 s=vec2(c.x/size.x*.25, c.y/size.y*-.09+c.x*c.y/(size.x*size.y)*.1);
-    s+=vec2(sx,sy)*.2;
+    // the bend is only a hint, and only from top to bottom: across, it would break the lights between one card and the next
+    vec2 s=vec2(0., c.y/size.y*-.05);
+    s+=vec2(sx,sy)*.12;
     float gold=m.x, pic=m.y, ink=clamp(1.-gold-pic,0.,1.);
     s+=vec2(hx,hy)*(gold*.012+ink*.07+pic*.007); s.y+=(fine.r-.5)*.022*gold;
     s-=lip*.16;
     vec2 q=abs(c)-size*.5+20.; float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-20.; vec2 gd=q.x>0.&&q.y>0.?normalize(q):(q.x>q.y?vec2(1,0):vec2(0,1));
     float rim=smoothstep(-6.,-.4,sd); s+=gd*sign(c)*rim*rim*1.1;
     vec3 N=normalize(M*vec3(s,1.));
-    vec3 P=M*vec3(c*zoom,0.)+at, V=normalize(vec3(0,0,eye)-P); float nv=clamp(dot(N,V),.02,1.); vec3 R=reflect(-V,N);
+    vec3 V=normalize(vec3(0,0,eye)-P); float nv=clamp(dot(N,V),.02,1.); vec3 R=reflect(-V,N);
     float side=smoothstep(.02,.5,face); // face: how much of the card is turned to us. Nearly edge-on, everything would mirror the pale rim lights, so it falls into shade instead
     float fres=pow(1.-nv,5.)*side;
     // gold foil: polished, with a light horizontal brushing that drags reflections a little up and down
@@ -207,7 +219,7 @@ window.CardLight = (() => {
     // the picture: print under a clear coat
     vec3 a=texture(art,uv).rgb; float al=dot(amb,vec3(.33)); vec3 cp=a*(.8+.2*clamp(al,0.,1.3)); float rc=.03+.03*fine.b; float Fc=.042+.958*fres;
     vec3 coat=studio(R,rc); coat*=coat/(coat+.9); // the dim room barely shows in clear varnish, the lights do
-    cp=cp*(1.-Fc)+coat*Fc*.95; 
+    cp=cp*(1.-Fc)+coat*Fc*.72; // held back a little: a flat card shows each light large, and the picture has to stay readable 
     cg=mix(GOLD*.42,cg,side);
     vec3 col=cg*gold+ci*ink+cp*pic*mix(.45,1.,side);
     col=mix(col,col*.8,abs(lip.x+lip.y)*.25*gold);
@@ -229,7 +241,7 @@ window.CardLight = (() => {
     await pause();
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn('card light off:', gl.getShaderInfoLog(fs)); return null; }
     gl.useProgram(pr); gl.bindVertexArray(gl.createVertexArray()); const U = n => gl.getUniformLocation(pr, n), u = {};
-    ['M', 'at', 'zoom', 'eye', 'plate', 'wordsH', 'hasArt', 'seed', 'face', 'size'].forEach(n => u[n] = U(n));
+    ['M', 'at', 'hub', 'zoom', 'eye', 'radius', 'plate', 'wordsH', 'hasArt', 'seed', 'face', 'size'].forEach(n => u[n] = U(n));
     ['mask', 'plateMask', 'art', 'grain', 'env'].forEach((n, i) => gl.uniform1i(U(n), i));
     const tex = (unit, wrap, min) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, unit === 4 ? gl.CLAMP_TO_EDGE : wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
     const picture = (c, unit, fmt = gl.RGBA8) => { const t = tex(unit, gl.CLAMP_TO_EDGE, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, fmt, gl.RGBA, gl.UNSIGNED_BYTE, c); return t; };
@@ -246,13 +258,15 @@ window.CardLight = (() => {
     let dead = false; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; o.lost && o.lost(); });
     const m9 = new Float32Array(9);
     // kind: back, slot, ball, soon. Angles in degrees, exactly as CSS applies them. x, y: card centre from the middle of the stage.
+    // unit: height of a card in the hand. mx, my: the pointer from the middle of the stage, -1 to 1
     function draw(to, kind, a) {
       if (dead || gl.isContextLost()) return false;
       if (to.width !== W || to.height !== H) { to.width = W; to.height = H; }
       const z = a.r * D2R, x = a.rx * D2R, y = a.ry * D2R, cz = Math.cos(z), sz = Math.sin(z), cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y);
       // rotateZ * rotateX * rotateY, columns
       m9.set([cz * cy - sz * sx * sy, sz * cy + cz * sx * sy, -cx * sy, -sz * cx, cz * cx, sx, cz * sy + sz * sx * cy, sz * sy - cz * sx * cy, cx * cy]);
-      gl.uniformMatrix3fv(u.M, false, m9); gl.uniform3f(u.at, a.x, a.y, 0); gl.uniform1f(u.zoom, a.s); gl.uniform1f(u.eye, a.eye); gl.uniform1f(u.plate, a.plate || 0); gl.uniform1f(u.hasArt, kind === 'ball' ? 1 : 0); gl.uniform1f(u.seed, a.seed || 0); gl.uniform1f(u.face, a.face === undefined ? 1 : a.face);
+      gl.uniformMatrix3fv(u.M, false, m9); gl.uniform3f(u.at, a.x, a.y, 0); gl.uniform1f(u.zoom, a.s);
+      gl.uniform1f(u.eye, EYE * a.unit); gl.uniform1f(u.radius, ROOM * a.unit); gl.uniform3f(u.hub, -(a.mx || 0) * SHIFT[0] * a.unit, -(a.my || 0) * SHIFT[1] * a.unit, 0); gl.uniform1f(u.plate, a.plate || 0); gl.uniform1f(u.hasArt, kind === 'ball' ? 1 : 0); gl.uniform1f(u.seed, a.seed || 0); gl.uniform1f(u.face, a.face === undefined ? 1 : a.face);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, masks[kind]);
       const pen = to.pen || (to.pen = to.getContext('2d', { alpha: false }));
       if (a.band) { // one strip of the card, [from, to] as parts of its height: small pieces for slow machines
@@ -266,5 +280,7 @@ window.CardLight = (() => {
     const size = q => { W = cv.width = Math.round(o.cw * o.k * q); H = cv.height = Math.round(o.ch * o.k * q); gl.viewport(0, 0, W, H); };
     return { draw, size, maps, renderer: () => gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), free: () => { dead = true; const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); } };
   }
-  return { create, studio };
+  // what a move or a shift of the room is worth as a lean of the card, in degrees: for the pictures drawn ahead
+  const lean = { move: (1 / EYE + 1 / ROOM) / 2 / D2R, shift: SHIFT[0] / ROOM / 2 / D2R };
+  return { create, studio, lean };
 })();
