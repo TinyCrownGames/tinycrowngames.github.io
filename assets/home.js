@@ -202,8 +202,8 @@ const GAME = {
   }
 
   // Where card i rests in the hand, given the drag position.
-  function rest(i, t) {
-    const f = pos - BD, m = Math.abs(f), side = i - BD;
+  function rest(i, t, at = pos) {
+    const f = at - BD, m = Math.abs(f), side = i - BD;
     t.rx = t.ry = t.sh = 0;
     if (!side) { t.x = -f * G.slide; t.y = G.y + m * G.drop; t.r = -f * 8; t.s = lerp(G.s, G.s2, Math.min(1, m)); }
     else {
@@ -344,7 +344,24 @@ const GAME = {
     clearTimeout(wanted);
     wanted = setTimeout(() => { if (!still && !tier) return; if (atRest()) loadLight(); else wantLight(); }, 200);
   }
+  // the tilt the light goes by (c.rx, c.ry): mostly one lean for the whole hand, the average as seen from the stage, plus
+  // a little of each card's own, so the lights stay where they are from card to card while each one breathes and leans.
+  // A card on its own (picked, dragged, spun, being dealt: c.solo) goes by its own tilt, and fades back
+  const OWN = .15;
+  function oneRoom() {
+    let x = 0, y = 0, n = 0;
+    cards.forEach(c => {
+      const a = c.p.r * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), w = 1 - c.solo;
+      c.cs = cs; c.sn = sn; c.tx = cs * c.p.ry + sn * c.p.rx; c.ty = sn * c.p.ry - cs * c.p.rx;
+      x += c.tx * w; y += c.ty * w; n += w;
+    });
+    cards.forEach(c => {
+      const own = c.solo + (1 - c.solo) * OWN, tx = n ? lerp(x / n, c.tx, own) : c.tx, ty = n ? lerp(y / n, c.ty, own) : c.ty;
+      c.rx = c.sn * tx - c.cs * ty; c.ry = c.cs * tx + c.sn * ty;
+    });
+  }
   function shine(force) {
+    oneRoom();
     if (!tier || baked && !glow) return blend(force);
     if (!glow) return;
     if (tier < 2 && !live) return root.classList.remove('lit'); // the middle tier lights only the settled hand
@@ -353,9 +370,9 @@ const GAME = {
     cards.forEach((c, i) => {
       if (!c.seen || (MOTION && c.p.y * 1 > G.H + G.ch)) return;
       const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * Math.PI / 180) < 0, kind = front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot');
-      const key = [front, p.r.toFixed(2), p.rx.toFixed(2), total.toFixed(2), p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(3), c.plate.toFixed(3), room.x.toFixed(3), room.y.toFixed(3)].join();
+      const key = [front, p.r.toFixed(2), p.rx.toFixed(2), total.toFixed(2), p.x.toFixed(1), p.y.toFixed(1), p.s.toFixed(3), c.plate.toFixed(3), c.rx.toFixed(2), c.ry.toFixed(2), room.x.toFixed(3), room.y.toFixed(3)].join();
       if (key === c.key && !force) return; c.key = key;
-      glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: p.rx + c.lx, ry: total + (front ? 180 : 0) + c.ly, face: Math.abs(Math.cos(total * Math.PI / 180) * Math.cos(p.rx * Math.PI / 180)), x: p.x, y: p.y - G.H / 2, s: p.s, unit: G.u, mx: room.x, my: room.y, plate: c.plate, seed: i * .31 + .1 });
+      glow.draw(c.surf[front ? 1 : 0], kind, { r: p.r, rx: c.rx + c.lx, ry: total - p.ry + c.ry + (front ? 180 : 0) + c.ly, face: Math.abs(Math.cos(total * Math.PI / 180) * Math.cos(p.rx * Math.PI / 180)), x: p.x, y: p.y - G.H / 2, s: p.s, unit: G.u, mx: room.x, my: room.y, plate: c.plate, seed: i * .31 + .1 });
     });
     root.classList.add('lit');
   }
@@ -366,10 +383,12 @@ const GAME = {
   // which card each picture is of. The other two faces are only ever looked at straight on, so one lean does
   const SHOTS = { ball: BD, slot0: 0, slot2: 2, back: BD, soon: BD }, LEANING = ['ball', 'slot0', 'slot2'];
   const shotName = (i, front) => front ? (i === BD ? 'ball' : 'soon') : (i === BD ? 'back' : 'slot' + i);
-  function shotPlace(name) { // where that card rests; a coming-soon face is read when the card is picked
-    if (name === 'soon') return { r: 0, x: 0, y: G.pickY - G.H / 2, s: 1 };
-    const side = SHOTS[name] - BD;
-    return { r: side * G.turn, x: side * G.near, y: G.y + (side ? G.drop : 0) - G.H / 2, s: side ? G.s2 : G.s };
+  // where on the stage each picture is drawn for: asked of the layout itself, so a new layout needs nothing here. A change
+  // of layout or card size only has to throw the pictures away and draw them again (the resize handler does)
+  function shotPlace(name) {
+    if (name === 'soon') return { r: 0, x: 0, y: G.pickY - G.H / 2, s: 1 }; // a coming-soon face is read when the card is picked
+    const t = rest(SHOTS[name], {}, BD); // the hand as it settles
+    return { r: t.r, x: t.x, y: t.y - G.H / 2, s: t.s };
   }
   let baked = null, pics = null; // in use now; the finished set, kept for the next time
   const keep = set => {
@@ -408,7 +427,7 @@ const GAME = {
       // which two pictures, and how much of each. Away from where it was drawn, and as the pointer carries the room,
       // a card shows what a lean would. Beyond the last lean the shine slows down, it never stops
       const all = baked[name], { move, shift } = CardLight.lean, away = (p.x - all.x) / G.u * move + room.x * shift;
-      const v = REACH * Math.tanh((p.ry * 1.1 + p.rx * .8 + c.ly + c.spin + away) / REACH);
+      const v = REACH * Math.tanh((c.ry * 1.1 + c.rx * .8 + c.ly + c.spin + away) / REACH);
       let n = 0; while (n < all.length - 2 && v > all[n + 1][0]) n++;
       const next = all[n + 1], mix = next ? Math.round(clamp((v - all[n][0]) / (next[0] - all[n][0])) * 50) / 50 : 0;
       const key = name + n + ' ' + mix + ' ' + all.length; if (key === c.key) return; c.key = key;
@@ -477,6 +496,8 @@ const GAME = {
         const dir = Math.sign(c.spinTo); c.spin += (c.spinTo - c.spin) * (1 - Math.exp(-dt * 4.2)) + dir * dt * 14;
         if ((c.spinTo - c.spin) * dir <= 0) c.spin = 0; else busy = true;
       }
+      const alone = picked === i || (drag && drag.on && drag.card === i) || c.spin || bow ? 1 : 0; // see oneRoom
+      c.solo += (alone - c.solo) * (1 - Math.exp(-dt / .2)); if (Math.abs(alone - c.solo) > .01) busy = true; else c.solo = alone;
       drawCard(c, i);
     });
     return busy;
@@ -491,7 +512,7 @@ const GAME = {
         ? `<div class="side back" aria-hidden="true">${backArt('')}</div>${ballFace}`
         : `<button class="side back" type="button" aria-label="Coming soon. Turn the card over.">${backArt(label)}<i class="shade"></i></button>${soonFace}`}</div></div>`;
       el.style.zIndex = rank(i); hand.append(el);
-      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), sides: $$('.side', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0 };
+      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), sides: $$('.side', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0, solo: 1, rx: 0, ry: 0 };
       KEYS.forEach(k => { c.p[k] = c.v[k] = c.off[k] = 0; });
       c.locks = game ? [$('.more', el), $('.putback', el)] : [c.face];
       c.locks.forEach(l => l.inert = !still);
@@ -931,7 +952,7 @@ const GAME = {
     if (live) busy = springs(dt) || busy;
     else {
       if (was) { if (picked >= 0) pick(-1, false); hover = -1; drag = null; ptr = null; bow = 0; pos = BD; cards.forEach((c, i) => { flight(c, i, cur); c.spin = 0; KEYS.forEach(k => { c.off[k] = c.p[k] - c.t[k]; }); }); }
-      cards.forEach((c, i) => { flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); if (turning(c, i, dt)) busy = true; drawCard(c, i); });
+      cards.forEach((c, i) => { c.solo = 1; flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); if (turning(c, i, dt)) busy = true; drawCard(c, i); });
     }
     for (const [k, size] of [['x', G.W], ['y', G.H]]) { // the room follows the pointer, and settles back when it leaves
       const to = ptr ? clamp(ptr[k] / size * 2 - 1, -1, 1) : 0;

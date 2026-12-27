@@ -19,28 +19,29 @@ window.CardLight = (() => {
   };
   const NEUTRAL = [1, .97, .92], WARM = [1, .8, .54], LAMP = [1, .66, .3];
   const LIGHTS = [
-    { ...place(-29, 14, 9), w: .17, h: .23, e: .014, L: 6.5, k: NEUTRAL, kind: 'box' },       // large softbox, upper left
-    { ...place(25, 6, -6), w: .105, h: .33, e: .008, L: 8, k: NEUTRAL, kind: 'window' },     // tall window with bars, right
-    { ...place(4, 38, -3), w: .5, h: .026, e: .008, L: 9, k: NEUTRAL, kind: 'box' },        // long tube, overhead
-    { ...place(-7, 5, -11), w: .026, h: .3, e: .014, L: 2.6, k: NEUTRAL, kind: 'box' },     // two thin strips in front, so a card at rest has something to show
-    { ...place(12, -5, 16), w: .02, h: .2, e: .012, L: 2.2, k: WARM, kind: 'box' },
-    { ...place(0, -13, 0), w: .85, h: .018, e: .012, L: 2.2, k: WARM, kind: 'box' },           // the horizon: one long low strip, the line that runs on from card to card
+    { ...place(0, 13, 30), w: 1.3, h: .07, e: .04, L: 3.0, k: NEUTRAL, kind: 'box' },     // two broad soft bands, rising to the right: they run across the whole hand
+    { ...place(0, -18, 30), w: 1.3, h: .04, e: .03, L: 2.4, k: WARM, kind: 'box' },
+    { ...place(-31, 18, 9), w: .15, h: .2, e: .1, L: 3.5, k: NEUTRAL, kind: 'box' },        // softbox, upper left
+    { ...place(29, 4, -6), w: .09, h: .34, e: .06, L: 3.2, k: NEUTRAL, kind: 'window' },    // tall window with bars, right
+    { ...place(4, 39, -3), w: .5, h: .03, e: .03, L: 6, k: NEUTRAL, kind: 'box' },          // long tube, overhead
+    { ...place(-7, 5, -11), w: .03, h: .3, e: .03, L: 1.8, k: NEUTRAL, kind: 'box' },       // two thin strips in front, so a card at rest has something to show
+    { ...place(12, -5, 16), w: .025, h: .2, e: .025, L: 1.6, k: WARM, kind: 'box' },
     { ...place(-9, -35, 0), w: .062, h: .062, e: .012, L: 26, k: LAMP, kind: 'lamp' },      // three warm lamps, low
     { ...place(5, -41, 0), w: .046, h: .046, e: .01, L: 26, k: LAMP, kind: 'lamp' },
     { ...place(17, -37, 0), w: .055, h: .055, e: .012, L: 22, k: LAMP, kind: 'lamp' },
-    { ...place(0, -56, 0), w: 1.1, h: .26, e: .06, L: 1.2, k: WARM, kind: 'box' },           // light bounced off the floor, for a card leaning back
-    { ...place(-62, 2, 4), w: .1, h: .7, e: .03, L: 5, k: WARM, kind: 'box' },              // warm wall, far left
-    { ...place(66, 12, -6), w: .28, h: .4, e: .04, L: 4, k: NEUTRAL, kind: 'box' },         // second softbox, far right
+    { ...place(0, -56, 0), w: 1.1, h: .26, e: .06, L: 1.2, k: WARM, kind: 'box' },          // light bounced off the floor, for a card leaning back
+    { ...place(-64, 2, 4), w: .12, h: .7, e: .1, L: 3, k: WARM, kind: 'box' },              // warm wall, far left
+    { ...place(66, 12, -6), w: .24, h: .4, e: .14, L: 2.8, k: NEUTRAL, kind: 'box' },       // second softbox, far right
     { ...place(-108, 8, 0), w: .4, h: .7, e: .1, L: 5, k: WARM, kind: 'box' },              // rim lights, only seen at grazing angles
     { ...place(108, 8, 0), w: .4, h: .7, e: .1, L: 5, k: NEUTRAL, kind: 'box' }
   ];
-  const FLAGS = [ // black cards between the lights: this is what gives metal its contrast
-    { ...place(3, 21, 14), w: .07, h: .36, e: .06, d: .5 }, { ...place(-46, 0, 0), w: .12, h: .6, e: .08, d: .6 }, { ...place(47, -4, 0), w: .1, h: .6, e: .08, d: .55 }
+  const FLAGS = [ // soft shade between the lights: this is what gives metal its contrast
+    { ...place(0, 30, 30), w: .9, h: .06, e: .07, d: .4 }, { ...place(-50, 0, 8), w: .1, h: .6, e: .16, d: .28 }, { ...place(50, -4, 8), w: .1, h: .6, e: .16, d: .28 }, { ...place(0, -3, 30), w: 1.2, h: .09, e: .07, d: .5 }
   ];
   function radiance(x, y, z, o) {
     // the room: a dim warm bounce in front, darker walls behind, a dark table below
-    const front = Math.exp(-((x * x) / .5 + (y - .06) ** 2 / .42)) * Math.max(0, z);
-    let b = .42 + .14 * step(-.5, .9, y) + .55 * front; b *= .7 + .3 * step(-.95, -.1, y);
+    const front = Math.exp(-((x * x) / 1.4 + (y - .06) ** 2 / .8)) * Math.max(0, z);
+    let b = .66 + .12 * step(-.5, .9, y) + .28 * front; b *= .7 + .3 * step(-.95, -.1, y);
     for (const f of FLAGS) {
       const d = x * f.c[0] + y * f.c[1] + z * f.c[2]; if (d < .2) continue;
       const u = Math.abs(x * f.u[0] + y * f.u[1] + z * f.u[2]) / d, v = Math.abs(x * f.v[0] + y * f.v[1] + z * f.v[2]) / d;
@@ -210,10 +211,11 @@ window.CardLight = (() => {
     float fres=pow(1.-nv,5.)*side;
     // gold foil: polished, with a light horizontal brushing that drags reflections a little up and down
     float rg=.045+.035*fine.b*fine.b+.025*fine.r; vec3 T=normalize(M*vec3(0,1,0)); vec3 G=vec3(0);
-    G+=studio(R,rg)*.4; G+=(studio(normalize(R+T*.032),rg)+studio(normalize(R-T*.032),rg))*.2; G+=(studio(normalize(R+T*.075),rg+.05)+studio(normalize(R-T*.075),rg+.05))*.1;
+    G+=studio(R,rg)*.4; G+=(studio(normalize(R+T*.022),rg)+studio(normalize(R-T*.022),rg))*.2; G+=(studio(normalize(R+T*.05),rg+.04)+studio(normalize(R-T*.05),rg+.04))*.1;
     vec3 Fg=GOLD+(1.-GOLD)*fres; float lum=dot(G,vec3(.3,.6,.1));
-    // metal keeps its own hue up to full brightness, then washes toward pale gold the way film does, never toward lemon or white
-    float wash=1.-exp(-max(lum-.95,0.)*.42); vec3 cg=G/max(lum,.001)*Fg*min(lum,1.04); cg=mix(cg,vec3(1.,.80,.44)+.1*smoothstep(4.,9.,lum),wash*.95);
+    // metal keeps its own hue around full brightness, and only a real light washes it toward pale gold the way film does,
+    // never toward lemon or white. Shade is held up and leans to orange: dimmed evenly, gold turns olive and brown
+    float wash=1.-exp(-max(lum-1.15,0.)*.55), lit=lum<1.?1.-(1.-lum)*.65:min(lum,1.04); vec3 cg=G/max(lum,.001)*Fg*lit; cg.g*=1.-max(1.-lit,0.)*.6; cg=mix(cg,vec3(1.,.77,.36)+.12*smoothstep(3.,8.,lum),wash*.9);
     // black ink: matte, almost no reflection until it is seen from the side
     vec3 amb=studio(N,1.); vec3 ci=vec3(.0026,.0026,.0024)*(.6+amb*.4)+studio(R,.55)*(.0011+.2*fres);
     // the picture: print under a clear coat
