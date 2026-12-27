@@ -1,0 +1,199 @@
+# Site log
+
+## 2026-12-26 (late night): early launch version (branch site/early-launch, off site/crown-deck, not merged)
+
+- Made so the website can go live before the game is ready (owner's yes to preparing it; publishing needs a separate yes).
+- The four Blazon screenshots and the "Blazon by default" row are out: store builds use the old look and the art is not decided. A new orange and black drawing (`games/ball-drop/img/art.webp`), labelled as a drawing, stands in.
+- `games/ball-drop/privacy.html` keeps the text that is live today; only the contact details changed (contact page instead of the email address, name once). The new policy waits on site/crown-deck until its promises are confirmed on a phone.
+- Checked: the whole site 21 of 21 in Chrome (phone size), Firefox and WebKit (computer size); the human check with Cloudflare's test keys. Two test browser pages crashed today while a Unity build was failing on the same computer; nine visits in a row afterwards were fine. Firefox also crashed twice on the contact form while the computer was overloaded; five runs on their own afterwards were fine. Cause not proven. NOT checked: real phones, real Safari.
+- Known, as live today: the old policy names ad services the game no longer uses (AppLovin, Mintegral, Unity LevelPlay) and says a purchase removes ads, while Royal Supporter removes banners only.
+
+## 2026-12-26 (late night): gold coins, a sneezing card, Discord connection built and off (branch site/crown-deck, not merged)
+
+- Gold coins (owner's request): three jump out with each click on the empty table, two or three when the ball hits a card hard. The ball is now an orange pinball, so the two are easy to tell apart.
+- The ball could get stuck between two cards (owner's report). Now it opens its eyes, looks around and trembles, and the Ball Drop card sneezes it out with "Achoo!" and five coins. The second time is quicker, the third time it drops through. Coins, and any ball that hardly moves for 1.6 s, also drop through. In the phone-size test the ball did not wedge, so the sneeze did not show there.
+- Forms can also go to the studio's Discord bot. Built and switched off (`discordForm` in `assets/links.js` is empty). Checked with stand-ins only: a message counts as sent if either Formspree or the bot takes it.
+- Checked: walk through the whole site 21 of 21 in Firefox and WebKit (computer size) and Chrome (phone size); 36 quick clicks at phone and computer size in Chrome, no errors, memory steady, table empty afterwards. An earlier run with Chrome and Firefox tests side by side ended with both browsers crashing; the cause was not found, and it did not happen again when each ran alone.
+- Opera GX, acceleration off, one run each, other programs running: cards 58 fps, 57 with the mouse. While balls and coins fly it drops to about 35 fps; the version before the coins dropped the same way (38 and 29).
+- Privacy pages: the owner's full name is no longer repeated under Contact (owner's request). It stays once at the top of each page, to say who is responsible for the data.
+- The owner sent two real problem reports (topics Purchase and Level): both reached the Formspree inbox, not spam, with subjects starting "[Problem] Ball Drop". The playtest sign-up is still to be tried with a real message.
+- `privacy.html`: the Discord line now says that Cloudflare sees the IP address and how the hourly limit works (facts from the Discord session).
+- Game page, Help and the draft Ball Drop policy corrected from the game code: what needs a connection, which analytics events are sent, crash reporting present but off, connections before the consent answer, no in-game note about policy changes, starter pack, and no more claim that every level was shown to be clearable without paying.
+- Human check on every form (owner's request, against robots): Cloudflare Turnstile, loaded when someone starts using a form, one check per message. Off until `captchaKey` in `assets/links.js` is set and the secret key is in Formspree. Tested in Chrome and Firefox with Cloudflare's own test keys and a stand-in for Formspree: pass, fail, blocked, two messages in a row, Send pressed early, phone size. `privacy.html` describes it. Formspree itself refusing a message without a check is NOT tested yet.
+- Discord: forwarding page `/discord/` with the invite, "Join" links on the home and game pages, the Royal Supporter role on the game page, a line in `privacy.html` (owner's yes). Real test from the site's three forms to the Discord bot on localhost: all arrived in the right channels; off again since.
+- Buttons pop in and out (owner's request): the two on the opened card, one after the other; those on the game, contact and Discord pages as they come into view and leave it (`assets/pop.js`, `.pops` in `style.css`); Help answers unfold and fold away; topic chips react. Nothing moves with reduced motion. Measured in Chrome, Firefox and WebKit.
+- A sent form now answers with a black banner, a tick and a burst of coins, scrolled into view; a problem gets a frame and a shake (owner's request).
+- NOT checked: Edge again after this change, real Safari, real phones.
+
+## 2026-12-26 (night): shine without a graphics card, contact forms, ball physics, security, all browsers (branch site/crown-deck, not merged)
+
+- Shine everywhere. Browsers without hardware acceleration (the owner's Opera GX has it off) got flat cards. The low tier now draws the real light ahead of time at nine leans, corners included, and blends two of those pictures on every frame as a card moves. Opera GX with acceleration off, 1920 wide, one run: cards 52 fps, 50 with the mouse moving over them, 31 during the first 18 s or so while the pictures are being drawn; shine on after about 6 s.
+- Jagged lines: the light is drawn larger than shown and shrunk (2x on computers, 1.5x in the low tier), and the game picture is scaled smoothly.
+- Pinballs (click the empty table): rewritten as solid spheres with spin, grip, collisions between balls, a solid headline and moving cards. A ball that is stuck goes after about a second.
+- No email address on any page (owner's request). `contact.html` is new; the problem report and the playtest sign-up are forms that send in place through `assets/contact.js` to Formspree. Subjects start with `[Contact]`, `[Problem]` or `[Playtest sign-up]` for Gmail filters. `assets/mail.js` is gone. Both privacy pages now point to the contact page, and the studio page describes the forms. The old address remains in the git history.
+- Security review: no way found for outside text to run code. Added a Content-Security-Policy and a referrer rule to every page. Open account items are in `TODO.md`.
+- Browsers: a scripted walk through the whole site passed in Chrome, Edge and Firefox (computer size), Chrome and Firefox (phone size), and in Playwright's WebKit, the engine Safari uses. Fixed there: the hidden side of the outer cards showed through as mirrored text. WebKit on Windows is not Safari itself. Opera GX: home page only.
+- "Support the Devs" is now "Royal Supporter" on the game page and in the Ball Drop policy, with clear wording on which ads it removes (owner's yes; facts from the game session).
+- Contact topics rewritten in two groups (our games, Tiny Crown), each with a line saying what to include. Every message also carries `form` and `topic`, so Discord can sort it. Forms checked again in Chrome (phone size) and Firefox with a stand-in for Formspree.
+- The owner sent a real message from the contact page: it reached the Formspree inbox, not spam, with the subject "[Contact] Bug". Formspree is set to email the support address. No Formspree setting was changed.
+- NOT checked: the problem report and sign-up forms with a real message, real phones, real Safari, screen readers.
+
+## 2026-12-26 (evening): home page finished, made fast, icons redone (branch site/crown-deck, not merged)
+
+- Speed. The owner saw freezes and 6 fps on the way down and 16 fps on the cards. Causes found: the card light was built in blocks of up to 0.4 s about a second after loading, right when people scroll; it ran even where the browser has no graphics card; the blur of the card shadows was repainted every frame. Now `home.js` starts with flat printed cards, measures frame times and steps up to the middle and full look only when there is room, and steps down when frames come late. The light is built only while the page is still, in small slices. Nothing is stored.
+- Measured in a visible Chrome window, 1920 x 945, RTX 3060 laptop, new browser profile each run. First scroll down: 95 and 98 fps before, 136 to 141 after. Cards: 158 before, 146 to 150 after, with the full look. Without a graphics card, one run each: cards 5 fps before, 56 after; first scroll 33 before, 103 after; longest frame 333 ms before, 73 after. The owner's own slow case has not been measured again yet.
+- The owner missed the reflections: the card light only came on 3 to 4 s after the cards settled, and two slow moments turned it off for the whole visit. Now a device whose first frames are on time goes straight to its best tier during the opening (lit about 2.5 s after load on the RTX 3060 laptop), and a tier that failed twice is tried again after 15 s, then 30 s and so on. Checked with a forced slowdown; without a graphics card the cards stay flat (71 fps).
+- "Move the light. Click a card." is now "Pick a card", formed out of gold dust, with a glint and a twinkle now and then (owner's request).
+- Playtest sign-up email: subject tag `[Playtest sign-up]` for a Gmail filter (owner's request). New `assets/mail.js` adds Gmail, Outlook and "Copy the email" for browsers without a mail app, on the sign-up box and in "Report a problem".
+- Favicon, apple-touch-icon and both share images in orange and black, without game art. `assets/brand/share.html` renders the share images; the game name is one value there. `README.md` rewritten for this site. `sitemap.xml` dates.
+- Fixed: black panel when the game view opens; game view buttons cut off at 360 x 640; email address breaking before its last letter; some clicks on the open card's buttons did nothing on a computer; Back from `/#help` left Help open; dead links when `home.js` fails part way; closing the game view with reduced motion threw an error.
+- Checked on the merged page in Chrome: scroll and jewel paths at 360 and 1440 (at five sizes before the merge), cards, game view and captions, four Easter eggs by touch and mouse, address links with Back and Forward, Help and the report email, all links (119 local references, 0 broken), JavaScript off, `home.js` missing or failing, reduced motion. WebGL off and lost context were checked before the last speed commits.
+- NOT checked: real phones, Firefox, Safari, screen readers, a real mail app, the Gmail and Outlook pages themselves.
+
+## 2026-12-26: Crown Deck built as the real site (branch site/crown-deck, off claude/keen-sagan-l9eh1d 0b6f162, WORK IN PROGRESS, not merged)
+
+The owner approved the Crown Deck mix (prototype on branch `design/motion-prototypes`, folder `prototypes/crown-deck/`) and asked for it as the real site. Work was stopped part way on his instruction, to move to Claude Code on his laptop. This branch has no `prototypes/` folder, so merging it cannot publish the prototypes.
+
+Done and checked:
+- `assets/style.css`, `games/ball-drop/index.html`, `games/ball-drop/privacy.html`, `privacy.html`, `404.html`: restyled in near-black #0D0D0C and yellowish orange #FFB21A with off-white body text #F3EAD6. Header is crown + "Tiny Crown", links Games / Playtest / Help. The `<main>` of both privacy pages is byte-identical to before and all 38 CHECK comments in the Ball Drop policy remain. `shoot.mjs` found 0 faults on these four pages at 360, 390, 768 and 1280.
+
+Half done, NOT verified:
+- `index.html`, `assets/home.css`, `assets/home.js`, `assets/light.js`: the new home page (opening, jewels, hand-over, hand of cards, WebGL card light, gold dust, Easter eggs, Help, playtest ending). The builder was stopped before it finished or tested. A smoke test only: the page loads at 390 and 1440 with no console errors and no sideways overflow, and renders with JavaScript off. `id="games"` and `id="help"` exist. Everything else in TODO.md under "Left to do" is unchecked. `home.css` and `home.js` do not depend on `assets/style.css`.
+- Game text and image paths for the home page are meant to live in `GAME` at the top of `assets/home.js` plus one commented HTML block in `index.html`; confirm before relying on it.
+
+Tools (kept off this branch so a merge cannot publish them): branch `design/motion-prototypes`, folder `tools/`. `qa/shoot.mjs`, `qa/linkcheck.mjs`, `qa/contact.mjs`, the frame-by-frame video recorders, and the prototype source.
+
+## 2026-12-24: content update to match the game (branch claude/keen-sagan-l9eh1d, off feature/site-redesign f85673d, not merged)
+- `index.html`: game entry now says 75 levels in 3 worlds (The Keep, The Crossing, Dawnpeak); the lead says phones and tablets. The game changed; studio copy stays game-agnostic.
+- `games/ball-drop/index.html`: 60 levels to 75 (25 per world, world names) in body, meta, OG and Twitter descriptions; ads card says no forced ads, none during play, banners only on menus, pause, win and lose pages, rewarded ads optional; Support the Devs is $2.99 one time, removes banners, 1,500 coins plus 15 every 3rd win; platform is phones and tablets; new "Art style: Blazon by default" row. Owner's facts of 2026-12-24.
+- `games/ball-drop/index.html`, `assets/style.css`: screenshot slot (commented out, with fill instructions) and finished `.shots` CSS. No new art until the owner's art verdict.
+- `assets/style.css`, `index.html`: the home game entry goes two-column from 960 px instead of 760 px, because at 768 px (tablet) the art was small and the text column wrapped. Image `sizes` matched.
+- `README.md`, `sitemap.xml`: point to `TODO.md` and the slot; lastmod 2026-12-24.
+- Ball Drop privacy draft and CHECK list (separate agent): eb4d38d.
+- 2026-12-25: the owner installed the Claude GitHub App; branch `claude/keen-sagan-l9eh1d` pushed to origin at 28af79f. Not merged, no PR, nothing deployed.
+- 2026-12-25: `games/ball-drop/index.html`: the test section now says a small group is testing Ball Drop now (was "not open yet"), and the email line no longer says the invite waits for the test to open; the $2.99 price is gone from Support the Devs, because Google Play shows each player a local price. Why: owner's answers.
+- 2026-12-25: `NOTES.md` section 4: CHECK 12 and the email deletion part of CHECK 14 resolved (keep as is); CHECK 11 wording confirmed, the Data safety form answer on deletion still to match. No privacy page changed. `TODO.md`: settled questions removed, unconfirmed relayed answers noted. Why: owner's answers.
+- 2026-12-25: `games/ball-drop/privacy.html`: the policy now says plainly that Google may use analytics information to personalise ads where the player has allowed it (sections 3, 4, 4d, 5, 6), and that analytics data is kept 14 months (section 7). F1 and F6 comments removed; the F9 comment now asks only about BigQuery export. Why: owner confirmed F1, F6 and F9 retention.
+- 2026-12-25: `games/ball-drop/privacy.html`: sections 4d and 8 now say that analytics waits for the consent answer in the EEA, UK and Switzerland, and that Settings has an analytics off switch. NOT built in the game yet: CHECK F7 and F8 comments stay, and the page must not go live until both are in the build. Why: owner's decision.
+- 2026-12-25: `NOTES.md` section 4 (update note, F1 and F6 to F9 statuses, Data safety form) and `TODO.md` (owner list) brought in line. Why: same answers.
+- 2026-12-25: `games/ball-drop/privacy.html` section 4d: added "If you answer no, analytics stays off." (EEA, UK and Switzerland), with its own CHECK F7 comment; `NOTES.md` section 4 and `TODO.md` updated to match. NOT built in the game yet: confirm it is in the build before go-live. Why: owner's decision.
+- 2026-12-25: `games/ball-drop/privacy.html` matched to findings from the game code (integration branch ba3db47; built in code, never run in an APK or on a phone). Section 2: analytics reads the advertising ID; the game does not use Firebase for crash reports. Section 4d: outside the consent regions analytics is on from the start, and opting out of personalised ads does not turn it off. Sections 4d and 8: the "Usage data" switch is named; section 8 adds that it is on by default, works in every country and keeps the choice. CHECK F3, F5, F7 and F8 comments reworded and kept. Why: the policy must say what the game does. This replaces the "NOT built" notes above.
+- 2026-12-25: `NOTES.md` section 4 (new update "game findings", statuses of F3, F5, F7, F8, a device test, a stronger Data safety note) and `TODO.md` (F7/F8 built, confirm on a phone; device test; ad personalisation question) brought in line. Why: same findings.
+- 2026-12-25: `games/ball-drop/privacy.html` sections 4, 4d, 6 and 8: the game asks players everywhere about personalised ads before showing them, and the "Privacy options" button is there for every player who was asked, including in the US. Analytics behaviour unchanged. NOT built in the game yet: new CHECK A1 and A2 comments, and the page must not go live until both are confirmed in the build and on a phone. Why: owner's decision.
+- 2026-12-25: `NOTES.md` section 4 (new update "ads consent everywhere" with A1 and A2, the two wording questions marked decided, CHECK 3 and 4 now depend on the build) and `TODO.md` brought in line. Why: same decision.
+- 2026-12-25: `games/ball-drop/index.html`: "Help us test it" is now its own box before "What it costs" (still `#test`), with one "Sign up by email" button (prefilled email to the support address), what happens next, 13 and over, the address as visible text, and Discord still coming soon. A "Join the playtest" link beside the status pill jumps to it. Why: owner approved the reviewer's fixes.
+- 2026-12-25: `index.html`: the Ball Drop entry has a "Join the playtest" button (primary, to `games/ball-drop/#test`) beside "About the game" (secondary), with the privacy link on its own line below. Why: owner approved the reviewer's fixes.
+- 2026-12-25: `assets/style.css`: styles for the sign-up box (`.signup`), the privacy link row in a game entry, and a white hover for outline buttons on the pale band. Why: owner approved the reviewer's fixes.
+- 2026-12-25: `TODO.md`: added the Blazon screenshots task and the booster name question. Why: owner approved the reviewer's fixes.
+- 2026-12-26: `games/ball-drop/index.html`, `assets/style.css`: the screenshot slot is filled with `img/shot-1.webp` to `shot-4.webp` (720 x 1280) from branch `assets/blazon-screenshots` (fe0868c), each with alt text; swipe row on phones now capped at 280 px per shot, one row of 4 from 760 px. Why: owner's go-ahead of 2026-12-25.
+- 2026-12-26: `games/ball-drop/index.html`: booster "Extra Ball" is now "Drain Guard". Why: the game session's report of the rename, not separately confirmed by the owner.
+- 2026-12-26: `games/ball-drop/privacy.html` sections 4, 4d, 5 and 6 matched to the finished ads consent code (da7969c, per the game session's report; not yet run in an APK or on a phone). Google's message decides where it is required; elsewhere the game asks its own question, which can come after level 1 starts if the check is slow; ads are not personalised until a yes; "Privacy options" is there for every player; a US opt-out wins over a yes. CHECK A1 and A2 comments now say built, confirm on a phone. Analytics wording unchanged. Why: the policy must say what the game does. This replaces the A1 and A2 "NOT built" notes above.
+- 2026-12-26: `NOTES.md` section 4 (new update "ads consent, game findings", CHECK 3 and 4 answered in code, three device tests) and `TODO.md` (A1/A2 built, same three tests) brought in line. Why: same findings.
+
+### QA, 2026-12-24
+Tools, outside the repo in the session scratchpad `/tmp/claude-0/s/903004795113/scratchpad/qa/` (not durable): `shoot.mjs` (Playwright Chromium; full-page shots at 360, 390, 768, 1280 px, overflow, targets under 44 px, image attributes, console, outside requests), `linkcheck.mjs` (references, dashes, outside hosts, app-ads.txt), `contact.mjs` (before/after sheets). Shots: `../shots/before`, `../shots/after`, `../shots/contact`.
+
+Final results: 5 pages x 4 widths, 0 faults (no overflow, clipping, small targets, image faults, console messages or outside requests). 108 local references, 0 broken, 0 flags, 4 external addresses (not fetched). All 5 pages: `lang`, one h1, no skipped heading level, every img with alt, width and height, tags balanced. Tab through home, game page and Ball Drop privacy: 3 px outline on every stop (navy, gold in the footer), skip link first. Screenshot slot tried with 4 placeholders in a throwaway copy: swipe row on phones, one row of 4 at 768 and 1280, no page overflow.
+
+Fixed during QA:
+- Ball Drop privacy table: links under 44 px. Each link is now its own 44 px line (the "and" between the two Firebase row links is gone). Under 560 px each row stacks, because three columns broke addresses mid-word; ARIA table roles added so the structure survives the CSS.
+- Footer: the copyright is right-aligned only from 1100 px (at 768 it wrapped to its own line, pushed right).
+- Home: non-breaking spaces so "75 short" and "3 worlds" do not split.
+
+NOT verified: real phones or tablets, Safari or iOS, Firefox, screen readers; external links were not fetched; statements about Firebase analytics in the privacy draft come from general knowledge, Google's pages were not read.
+
+## 2026-12-23: studio redesign (branch feature/site-redesign, not merged)
+
+Full notes, verification numbers, owner decisions and the privacy CHECK list: `NOTES.md`.
+- Navy and gold look from the crown mark and Ball Drop's art; one family (Archivo). Home is a studio page with Ball Drop as one game entry; new page `/games/ball-drop/` with the store icon and feature graphic. Old-look screenshots removed.
+- Root `/privacy.html` (old text naming Firebase, Unity Analytics, LevelPlay, AppLovin, Mintegral) replaced by a studio page that points to each game's policy. Ball Drop policy matches the game as of 2026-12-23 (banner on menu screens, optional ads, nothing between levels, consent tool, purchases, local save); address unchanged.
+- Added 404 page, favicon set, 1200x630 share images, robots.txt, sitemap.xml. Removed the sample-only app-ads.txt.
+- Discord and Google Play are "Coming soon" text until the addresses go into `assets/links.js`.
+- Checked in headless Edge at 360 to 1920 px: no overflow, no target under 44 px, lowest text contrast 6.34:1, no console errors, 0 broken of 103 internal references, no requests to other hosts, home 80 kB. Not checked: real phones, Safari, screen readers.
+
+## 2026-12-19: "Catalogue" redesign (branch feature/site-redesign, not merged)
+
+### What changed
+- New look: off-white paper, black text, 1px lines, no shadows, no hand-cut shapes. Colour comes only from the Ball Drop screenshots. Type: Archivo (self-hosted, OFL) plus the system monospace for small labels.
+- Home: compact hero (studio name + one line), games first, then the tester section, then About and Contact. Phone first screen shows the name, the line, and the Ball Drop card.
+- Game entry is a copyable `<article class="game">` block in `index.html`; a "Next game" row sits under it. Screenshots are in `assets/shots/` (play-1..4.webp, 720 px wide, cropped from real 1080x2392 captures to 1080x1900). Replace the files, keep the names.
+- Ball Drop buttons: "Coming soon" (not a link) and "Privacy policy".
+- Tester section: one big button, "Opening soon" until a link is set.
+- Privacy pages restyled only. The text inside `<main>` was copied verbatim. `/`, `/privacy.html`, `/games/ball-drop/privacy.html`, `/app-ads.txt` keep their paths.
+- Removed Bungee font files (no longer used). Archivo + its OFL licence stay.
+- No cookies, trackers, third-party scripts or font CDN. One small inline script only swaps placeholder buttons for links.
+
+### Placeholders (owner fills in)
+- `index.html`, script at the top of `<head>`: `DISCORD_INVITE_URL` (tester button becomes "Join the test on Discord") and `BALL_DROP_PLAY_URL` (Ball Drop button becomes "Get it on Google Play"). Must start with https://.
+- Without JavaScript the buttons stay as "Opening soon"/"Coming soon" even after the links are filled; a noscript line offers the support email.
+- Screenshots will be replaced after the UI restyle.
+- Safe defaults chosen: tester copy says 12 testers, 13+ only, no data collected on the site; the email shown is the one already on the live site.
+
+### Research (pages loaded 2026-12-19; I only saw text structure, not rendered styling)
+- Supercell https://supercell.com : one short studio line, plain text-link calls to action. Borrowed: very short studio line, text-first CTAs.
+- Vlambeer https://www.vlambeer.com : no hero, one-sentence intro then plain game lists. Borrowed: restraint, small hero.
+- Sokpop https://sokpop.co : almost only a logo and "video game collective". Borrowed: minimal black-and-white identity.
+- ustwo games https://www.ustwo.com/games : one game per section, heading, short text, big screenshots; accessibility statement in footer. Borrowed: screenshot-led gallery rhythm.
+- Noodlecake https://www.noodlecake.com : vertical stack of games, bold title, one-line tagline, buttons on each. Borrowed: stack-of-entries so more games slot in, and the numbered "Catalogue" idea.
+- Halfbrick https://www.halfbrick.com : uppercase genre tag above the title, compact cards. Borrowed: small uppercase tags (Android, Pinball arcade).
+- Mediocre https://www.mediocre.se : cover imagery, minimal chrome. Borrowed: let the images carry the page.
+- Devolver returned HTTP 429; Dream Games, Voodoo, Kwalee, Rovio not loaded. Not used.
+- Nothing was copied (no art, text or code).
+
+### Not checked
+- Real phones and browsers other than headless Edge. Phone shots use a 390 px iframe inside a wider window because headless Edge will not lay out below about 500 px.
+- No contrast tool run (colours chosen for AA by calculation). No screen reader test.
+- Safari/iOS rendering; WebP on very old browsers.
+- The Discord and Play links do not exist yet.
+
+## 2026-12-19 second pass (same branch)
+- Hero: primary "Become a tester" button (anchor to the tester block, no JavaScript needed) plus a "See the game" link; visible on a 390x844 phone. Hero stays small.
+- First-impression move: one large, precisely drawn line-art crown (1.5 px stroke, no fill) beside a bigger headline on desktop (hidden on phone to keep the hero small).
+- Facts corrected: tag is "Pinball arcade" (not puzzle); "Play with one hand or two" removed; facts now read: free to play with ads and optional purchases, 60 levels in 3 worlds, two flippers tap left/tap right. About text now says ads are short, the ones between levels can be skipped, rewarded ads are optional, and a purchase removes ads (the last point is from the existing privacy text).
+- Ball Drop card: "Coming soon to Google Play" is now a plain status label (turns into a "Get it on Google Play" button when `BALL_DROP_PLAY_URL` is set); "Privacy policy" is a text link.
+- Not changed: the dark tester block still shows a dashed "Opening soon" box until the Discord link is set.
+
+Privacy text corrected to match the game (from docs/store/privacy-policy-review.md in the game repo). Not legal advice: the owner must read and approve it before this branch goes live.
+- Changed in `games/ball-drop/privacy.html`: effective date (19 Dec 2026), sections 2, 3, 4, 5 table, 7, the second bullet of 8; new sections 4a Reminders and 4b Daily reward and the date (lettered so the other section numbers do not move).
+- Left as is: sections 1, 6, 9-13, the intro, first and third bullets of 8. Open points: section 8 bullet 1 still says to change ad consent in settings (review A8: the button shows only where consent is required, and the Settings privacy-policy button needs `GameRoot.PrivacyUrl` set in the game); the intro and section 6 say "service providers above" (fine, not reviewed); the TODO comment under the table was left; the root `/privacy.html` still carries the OLD text (review covered only the Ball Drop page); the owner's full name in the page header and contact block is the owner's choice (review note).
+
+## QA pass 2026-12-19
+Checked in headless Edge at 360, 390, 768, 1280, 1920 px (360/390 in an iframe, as before), all three pages (`/`, `/privacy.html`, `/games/ball-drop/privacy.html`). No 404.html exists (GitHub Pages default is used). Local crawl: every internal link and asset resolves, no http:// (mixed) content, no external scripts or fonts.
+
+| Page | Fault | Status |
+|---|---|---|
+| all | No horizontal overflow at any width; all buttons/nav/footer links at least 44 px high; images keep ratio, width/height set, shots 3-4 lazy | ok, nothing to fix |
+| index | Header at 360 px: brand wrapped to two lines, nav touched it | fixed (nowrap + smaller type under 400 px) |
+| index | Missing canonical, Open Graph image/type/url, Twitter card | fixed (image: assets/shots/play-1.webp, absolute URLs on https://tinycrowngames.github.io/) |
+| both privacy pages | Missing meta description, canonical, OG, Twitter | fixed |
+| index | Card link "Privacy policy" and footer link had the same text | fixed (card now "Ball Drop privacy policy") |
+| index | Placeholder buttons | ok: both are plain text (not links) until the URLs start with https:// |
+| index | Heading order h1, h2, h3; landmarks, skip link, lang, focus ring, alt text, no animation | ok |
+| privacy pages | Table links on a phone break mid-URL (overflow-wrap) | left: cosmetic, readable |
+| index | Hairlines (#CFCABD on paper) are 1.49:1 | left: decorative separators only, text and outlines pass |
+| index | Section labels (Games, About, Contact) are 15 px mono, smaller than the h3 "Ball Drop" | left: taste |
+| all | OG image is WebP (some scrapers may not show it); a 1200x630 PNG/JPEG is safer | left: needs new art |
+| site | No 404.html | left: owner's choice |
+| root /privacy.html | Old text (see below) | left, not rewritten |
+
+### Contrast (WCAG 2.x)
+| Pair | Ratio | Need | Result |
+|---|---|---|---|
+| ink #111 on paper #F6F4EE | 17.17 | 4.5 | pass |
+| mute #55524B on paper (labels, hero line, facts, meta, footer) | 7.09 | 4.5 | pass |
+| paper on ink (buttons, skip link, dark section) | 17.17 | 4.5 | pass |
+| white on ink | 18.88 | 4.5 | pass |
+| #D6D2C8 on ink (dark labels, small text) | 12.51 | 4.5 | pass |
+| mute dashed outline on paper | 7.09 | 3 | pass |
+| #D6D2C8 dashed outline on ink | 12.51 | 3 | pass |
+| hairline #CFCABD on paper | 1.49 | 3 | decorative only |
+
+### Root /privacy.html versus /games/ball-drop/privacy.html
+The root page (effective 17 Dec 2026) still has the OLD text: it says the games collect gameplay/usage analytics, use Firebase Analytics and Crashlytics, Unity Analytics and LevelPlay mediation with AppLovin and Mintegral, and keep analytics data 14 months. The corrected Ball Drop page (19 Dec 2026) says the game runs no analytics of its own, uses AdMob/UMP, Google Play Billing and Unity IAP, keeps the save on the phone, and adds reminders and the date check. The two contradict each other. Links to the root page: the footer "Privacy policy" on `/` and on the Ball Drop privacy page. Not changed.
+
+### Open questions for the owner
+- Replace the root /privacy.html with the Ball Drop text (or a short index pointing to it), and point the footer links at the game page meanwhile?
+- A real 1200x630 share image instead of a screenshot?
+- A custom 404 page?
+- Is https://tinycrowngames.github.io/ the final address (canonical/OG use it; it is the one named in app-ads.txt)?
+- Not tested: real phones, Safari, a screen reader (markup audited only).

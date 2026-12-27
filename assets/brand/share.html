@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Share image template | Tiny Crown</title>
+<style>
+@font-face{font-family:Archivo;font-weight:700;src:url(../fonts/archivo-700.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:800;src:url(../fonts/archivo-800.woff2) format("woff2")}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;font-family:Archivo,sans-serif;font-weight:800;line-height:.9;letter-spacing:-.045em;background:#FFB21A;color:#0D0D0C}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:52px}
+svg{display:block;fill:currentColor}
+main>svg{width:330px;height:248px}
+h1{font-size:150px;white-space:nowrap;text-transform:uppercase}
+body.game{background:#0D0D0C;color:#F3EAD6}
+.game main{align-items:flex-start;justify-content:space-between;gap:0;padding:72px 80px}
+.game .by{display:flex;align-items:center;gap:18px;color:#FFB21A;font-size:40px;font-weight:700;letter-spacing:-.02em}
+.game .by svg{width:80px;height:60px}
+.game h1{color:#FFB21A;white-space:normal;max-width:1040px;line-height:.86}
+.game p{font-size:40px;font-weight:700;letter-spacing:-.02em}
+</style>
+</head>
+<body>
+<main></main>
+<script>
+// Change the words here, then render again (see README.md). ?card=studio (default) or ?card=game
+const STUDIO = 'Tiny Crown';
+const GAME = 'Ball Drop';
+const GAME_TAGLINE = 'Pinball for Android, coming to Google Play';
+
+const crown = '<svg viewBox="0 0 48 36"><path d="M11.4 35Q9 35 8.66 32.62L6.31 16.18Q6 14 7.7 15.39L15.76 21.99Q17 23 17.72 21.57L23.02 10.97Q24 9 24.98 10.97L30.28 21.57Q31 23 32.24 21.99L40.3 15.39Q42 14 41.69 16.18L39.34 32.62Q39 35 36.6 35Z"/><circle cx="6" cy="10" r="3.5"/><circle cx="24" cy="5" r="3.5"/><circle cx="42" cy="10" r="3.5"/></svg>';
+const game = new URLSearchParams(location.search).get('card') === 'game';
+const main = document.querySelector('main');
+document.body.className = game ? 'game' : '';
+main.innerHTML = game ? '<div class="by">' + crown + '<span></span></div><h1></h1><p></p>' : crown + '<h1></h1>';
+const title = main.querySelector('h1');
+title.textContent = game ? GAME : STUDIO;
+if (game) { main.querySelector('.by span').textContent = STUDIO; main.querySelector('p').textContent = GAME_TAGLINE; }
+document.fonts.load('800 100px Archivo').then(() => document.fonts.ready).then(() => {
+  if (game) { // as large as the space allows, so a longer or shorter name still fits
+    let size = 260;
+    do { title.style.fontSize = size + 'px'; size -= 4; }
+    while (size > 40 && (title.scrollWidth > title.clientWidth + 1 || title.offsetHeight > 360));
+  }
+  document.documentElement.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

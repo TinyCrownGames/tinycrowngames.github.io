@@ -1,0 +1,79 @@
+# What is left (handover)
+
+Branch `claude/keen-sagan-l9eh1d`, made from `feature/site-redesign` (f85673d). Not merged, not deployed. `main` is the live site: merging into it publishes within minutes, so it needs the owner's approval. Done work is in `LOG.md`; earlier decisions and the privacy CHECK list are in `NOTES.md`; file map in `README.md`.
+
+GitHub Pages serves every file in the repo, so once merged `LOG.md`, `NOTES.md`, `TODO.md` and `README.md` are public at `/LOG.md`, `/NOTES.md` and so on.
+
+## HANDOVER 2026-12-26 (evening): read this first
+
+Branch `site/crown-deck` is the real-site build of the approved Crown Deck design. The home page is finished and tested in Chrome on a computer; what was done and measured is at the top of `LOG.md`. `main` is the live site: no PR and no merge without the owner's separate yes.
+
+Run it: `python -m http.server 8000` in the repo root, open http://localhost:8000/. On a phone on the same Wi-Fi: http://<computer's local IP>:8000/.
+
+Left to do:
+- Owner: check speed on a real phone and on the PC that dropped to 6 to 16 fps. The page now fits itself to the device (`data-tier` on `<html>`: 0 pre-drawn light, 1 middle, 2 full).
+- Discord: the invite (owner's yes, 2026-12-26) stands only in `discord/index.html`; site links and the game's button go through `/discord/`. When the site is published: tell the Discord session, and the game session that the address works. Still to do there: a real stranger's test join, the rules screen wording, Google Group and Play links for testers. Email sign-up stays beside it.
+- BEFORE MERGING: the contact page and the problem report have been tested with real messages; send one from the playtest sign-up too, and check that it arrives (the Formspree address is set in `assets/links.js`). In Formspree, restrict the project to `tinycrowngames.github.io`. The free plan takes 50 messages a month; more are kept there but not emailed.
+- Form messages into Discord (owner's request): the Discord session has the field list and is asked to plan staff-only channels and tickets. `privacy.html` on this branch already says so; it must be live (merged) before the Discord side is switched on. Built in `assets/contact.js` and switched off: every message goes to Formspree, and to the bot as well once `discordForm` is set in `assets/links.js` (the address is in the comment there). Tested on 2026-12-26 from the real pages in Chrome on localhost with made-up details: the bot accepted all three forms. It is switched off outside tests. Fields, topics and length limits compared with its list on 2026-12-26: they match. Nothing in Discord is deleted automatically: the owner decides how long messages are kept, and `privacy.html` must then say so. Do not change the `topic` values in `contact.html` and `index.html` without telling that side.
+- Human check, BEFORE MERGING: owner makes a Turnstile widget at Cloudflare (hostnames `tinycrowngames.github.io` and `localhost`), pastes the secret key into Formspree (form Settings, CAPTCHA, Cloudflare Turnstile) and gives the public site key for `captchaKey` in `assets/links.js`. Then prove it: a post without a check must be refused. Each check works for one service only, so before `discordForm` is switched on the site must run a second check and send it to the bot as `turnstile` (agreed with the Discord session; best with a second widget made by the owner). The site must send it first, then the owner sets the bot's secret. Formspree also takes at most 20 posts a minute.
+- Royal Supporter role on Discord: exists, claimed with the Google Play order number in a private ticket; mentioned on the game page.
+- Game name: the owner is leaning towards "Pocket Flippers"; a store and trademark check is running in the game session. Do not rename until the owner confirms.
+- Owner, account security: turn on two-factor sign-in for GitHub and the support Gmail. Worth having too: a rule on `main` against force pushes and deletion, and secret scanning with push protection.
+- Test in real Safari, on real phones and with a screen reader. The scripted walk passed in Chrome, Edge, Firefox and WebKit.
+
+Known and left as is:
+- One hitch of about 0.2 s on the very first scroll with a graphics card, while the browser prepares its drawing code.
+- At some angles of a fast spin the gold washes to pale cream for a moment.
+- With a card open, Tab can reach a dimmed card behind it. Tapping a card while it spins does nothing. "crown" typed at the very top hops the jewels but is not counted as a secret.
+- `shoot.mjs` flags small targets and unloaded images on the home page: those are the cards still inside the crown and screenshots that load later on purpose. `linkcheck.mjs` flags the SVG namespace string in `home.js`, which is not a request.
+
+Open decisions (do not settle; keep easy to swap):
+- Which art style the store release ships. The four screenshots are Blazon editor renders; they should not go live before this is decided. The feature graphic and store icon are still sky blue.
+- The game's final name.
+- The header crown is the prototype's rounded shape, not `assets/brand/crown.svg`.
+- Everything under "Waiting on the owner" below, and the privacy CHECK list in NOTES.md section 4, still stands.
+
+Tools: `git fetch origin design/motion-prototypes`, then `git show origin/design/motion-prototypes:tools/README.md`. Check that branch out in a second folder (git worktree) to run them against this one.
+
+## In progress
+Nothing.
+
+## Left to do
+- Check on real phones and a real tablet, in Safari and with a screen reader (none done yet).
+- If pages change again, re-run the checks under "How to verify". Results of the 2026-12-24 pass are in `LOG.md`.
+
+## Waiting on the owner
+- From the game code (game session, 2026-12-26, not checked on a phone): F2, F5, F10 (user ID) and F11 are answered and written into the policy. The game has no "policy changed" note, so the policy no longer promises one. The game does connect before the consent answer (date check, Google Play, Google's consent tool), and the policy says so. Not known: whether Unity's library sends anything of its own then. Owner, in Google Analytics: is location collection on (F4), is a BigQuery link set up (F9)?
+- Game page: "every level can be cleared without paying or boosters" is out, because only simulated runs support it. The starter pack is mentioned; prices are not set yet.
+- Status from the game session, 2026-12-26: no tester build runs yet (31 crashes at start, 32 has the same fault, a fix is being built); F7, F8, A1 and A2 passed editor tests only, not on a phone; the art style is not decided and store builds use the old look, so the screenshots and the "Blazon by default" row do not match a store build today.
+- The four screenshots are staged editor renders in the Blazon look. Store builds still use the old look, so the page must not go live with them unless the release ships Blazon.
+- Booster name Drain Guard was applied from the game session's report; owner to confirm.
+- F7 and F8 are built in the game code (ba3db47): confirm on a phone before the policy goes live. F7: analytics waits for the consent answer in the EEA, UK and Switzerland and stays off if the answer is no. F8: the "Usage data" switch in Settings, on by default, turns analytics off and stays off after a restart.
+- A1 and A2 are built in the game code (da7969c, per the game session's report): confirm on a phone before the policy goes live. A1: Google's message decides where it is required, the game asks its own question everywhere else, and ads are not personalised until a yes. A2: "Privacy options" in Settings is there for every player. The Google message must be set up in AdMob for the required regions (CHECK 3 and 4; `NOTES.md` section 4, "ads consent, game findings").
+- Device test (A1): with a slow consent check (over 4 seconds), start level 1 before the question shows and confirm no personalised ad can show before a yes.
+- Device test (A2): "Privacy options" is visible for every player, inside and outside the required regions, including the US.
+- Device test (A2): with a US opt-out set, say yes to the question and confirm ads stay non-personalised.
+- Device test: every fresh install touches the Firebase library once before consent. On a phone, record network traffic from the first start and confirm nothing is sent before the consent answer (details in `NOTES.md` section 4, "game findings").
+- Is BigQuery export off for analytics (F9)? Retention is settled at 14 months.
+- Privacy items that depend on the game's code, still open: F2, F4, F10, F11 and CHECK 7, 8, 10, 13. CHECK 3 and 4 are answered in code and need the device tests above. F3 (analytics reads the advertising ID) and F5 (no Firebase crash reporting) are answered from the code: confirm both in the release build. CHECK 1 (effective date): set it to the day the page goes live.
+- Before merging: once the CHECK items are answered, remove the remaining `<!-- CHECK ... -->` comments from `games/ball-drop/privacy.html` (anyone can read them in the page source).
+- Firebase ships in the release: update the Google Play Data safety form and the Advertising ID declaration before release. Analytics reads the advertising ID, so both must show analytics and advertising purposes (`NOTES.md` section 4).
+- Do the feature graphic, store icon and share images match the Blazon style?
+- Keep the "Art style: Blazon by default" row on the game page?
+- The game page says "Plays offline. Only the daily reward needs a connection", and the policy says much the same. Optional ads and purchases also need a connection, as far as we know: reword?
+- The game page says Google Play asks for a closed test before "a new game" can be released. As far as we know the rule is tied to newer personal developer accounts: confirm the wording.
+- Final art verdict.
+- The Ball Drop privacy page is a draft (eb4d38d) with CHECK comments in its source. Confirm every item before merge.
+- Privacy CHECK list: `NOTES.md` section 4 ("the single current list": open numbered items and F1 to F11, plus the Data safety form).
+- `NOTES.md` CHECK 13: the game page says all 75 levels can be played and cleared without paying. CHECK 6: does the Starter Pack ship? If so, add it to the game page.
+- Royal Supporter: the page says it is a one-time purchase. Confirm that "15 coins every 3rd win" is as shipped.
+- Discord and Google Play addresses, for `assets/links.js`. Until then both read "Coming soon".
+- `app-ads.txt`, once the AdMob account exists (`NOTES.md` section 6). Never publish a sample file.
+- Merge approval.
+
+## How to verify
+- Serve the repo root: `python3 -m http.server 8000`, then open `/`, `/games/ball-drop/`, `/games/ball-drop/privacy.html`, `/privacy.html`, `/404.html`.
+- At 360, 390, 768 and 1280 px: no horizontal scroll (`document.documentElement.scrollWidth - clientWidth` is 0), tap targets at least 44 px.
+- Every `href`, `src`, `srcset` and `#fragment` resolves; no requests to other hosts.
+- `grep -rnE "60 |60-" --include=*.html .` should find no level counts; no em or en dashes in page copy.
+- Screenshot row on the game page: swipe row below 760 px, one row of 4 from there up.
