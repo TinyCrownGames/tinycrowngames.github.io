@@ -83,7 +83,7 @@
         .catch(function () { return { ok: false, status: 0 }; })
         .then(function (r) { return r.ok ? r : extra.then(function (ok) { return ok ? { ok: true } : r; }); })
         .then(function (r) {
-          if (r.ok) { form.reset(); help(); say("Sent. We will reply to " + email + ".", null, "sent"); }
+          if (r.ok) { form.reset(); help(); say(form.getAttribute("data-contact") === "playtest" ? "You are on the list. We will email your invite to " + email + " when the test opens on Google Play. Check your spam folder too." : "Sent. We will reply to " + email + ".", null, "sent"); }
           else if (r.status === 429) say("A lot of messages came in just now. Please try again later. Your text is still here.");
           else if (r.status === 422) say("Please check your email address and try again.", f.email);
           else throw 0;
