@@ -1,5 +1,12 @@
 # Site log
 
+## 2026-12-29: sign-up wording live, game privacy page drafted
+
+- Playtest sign-up now says the invite comes by email when the test opens on Google Play (sign-up page, answer in Help, message after sending). Published to `main` with the owner's yes: `e480a4c`. To go back: `git revert e480a4c` and push.
+- Checked: Chrome with sending faked, at 1280, 390 and 360 wide; after publishing, the three files carry the new words. NOT checked: Firefox, WebKit, a real phone, a real sign-up.
+- Game privacy page rewritten to match the game (Google ads and analytics only, consent, usage switch, reminders, purchases). Draft, NOT published, waits for the owner's yes.
+- Do not merge `main` into this branch: the two have drifted and nine files conflict. Cherry-pick single commits instead.
+
 ## 2026-12-27 (night): opening line
 
 - "We make games for your phone." is now "We make games." (owner), on the full version and, with the owner's yes, on the live site.

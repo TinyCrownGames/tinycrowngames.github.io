@@ -11,6 +11,8 @@ Branch `site/crown-deck` is the real-site build of the approved Crown Deck desig
 Run it: `python -m http.server 8000` in the repo root, open http://localhost:8000/. On a phone on the same Wi-Fi: http://<computer's local IP>:8000/.
 
 Left to do:
+- Pocket Flippers privacy page: corrected draft on local branch `site/game-privacy`. Needs the owner's yes, and the game's finished file has to confirm it first.
+- Playtest: testers group link and Google Play join link from the owner, then the invite email can go out.
 - Owner: check speed on a real phone and on the PC that dropped to 6 to 16 fps. The page now fits itself to the device (`data-tier` on `<html>`: 0 pre-drawn light, 1 middle, 2 full).
 - Discord: the invite (owner's yes, 2026-12-26) stands only in `discord/index.html`; site links and the game's button go through `/discord/`. When the site is published: tell the Discord session, and the game session that the address works. Still to do there: a real stranger's test join, the rules screen wording, Google Group and Play links for testers. Email sign-up stays beside it.
 - BEFORE MERGING: the contact page and the problem report have been tested with real messages; send one from the playtest sign-up too, and check that it arrives (the Formspree address is set in `assets/links.js`). In Formspree, restrict the project to `tinycrowngames.github.io`. The free plan takes 50 messages a month; more are kept there but not emailed.
