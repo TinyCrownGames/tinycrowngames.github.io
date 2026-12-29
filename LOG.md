@@ -1,5 +1,14 @@
 # Site log
 
+## 2026-12-29 (04:05): game privacy page is live
+
+- Published to `main` with the owner's yes ("publish the privacy page once the build is confirmed"): `875fe55`, three commits on top of `e480a4c`, only `games/ball-drop/privacy.html` changed. To go back: `git revert 875fe55 27a3070 d34487c` and push. This branch still has the older draft of that page: cherry-pick the three commits before the next full publish.
+- Confirmed first, from the finished Play file (AAB 37, `com.tinycrown.pocketflippers`, version 0.1.0, internal testing; the game session's report): Crashlytics and Remote Config off, no new permissions, analytics behind the consent step and the Usage data switch, Google's test ad units. The report form is shown in this build and sends only what section 4a lists.
+- Kept on purpose: "in some test versions this also includes the software build code of your device" (the first form versions appear to have sent it; build 37 cuts it out).
+- Checked: live page serves the new text after about 24 s, old ad network names gone, five pages return 200, tags balanced, CRLF kept. NOT checked: a browser render after the last wording edits, a phone, legal review. The spam protection lines in 4a rest on the project's document, the bot's code was not read tonight.
+- Discord (their session's report): member bug reports are private; a private help ticket is deleted 30 days after it is CLOSED (not seen deleting yet). No page here says so yet; if one does, it must say "after the ticket is closed".
+- Open: `privacy.html` (site) says playtesters' emails are added to a list in Google Play, but testers join a Google Group themselves. New wording to draft and show the owner.
+
 ## 2026-12-29: sign-up wording live, game privacy page drafted
 
 - Playtest sign-up now says the invite comes by email when the test opens on Google Play (sign-up page, answer in Help, message after sending). Published to `main` with the owner's yes: `e480a4c`. To go back: `git revert e480a4c` and push.
