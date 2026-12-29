@@ -12,7 +12,7 @@ Run it: `python -m http.server 8000` in the repo root, open http://localhost:800
 
 Left to do:
 - Pocket Flippers privacy page: LIVE since 2026-12-29 (`875fe55` on `main`, branch `site/game-privacy`). Still to do: cherry-pick its three commits onto this branch; look at it on a phone; legal review before a public release in Europe.
-- Play Console guide for the owner: `docs/PLAY-CONSOLE-RELEASE.md`, with the final Data safety answers (from AAB 37's report and the live page). First step in it: check that the "Ball Drop" entry never had an upload, else a new app is needed for `com.tinycrown.pocketflippers`.
+- Play Console guide for the owner: WRITTEN, `docs/PLAY-CONSOLE-RELEASE.md` (2026-12-29). Waiting on the owner: which app entry exists ("Pocket Flippers" or only "Ball Drop"), the upload, the forms, the closed test, then the "Join on the web" link for the invite email and the Discord post.
 - Site `privacy.html`: the line about adding playtesters' emails to a list in Google Play is outdated (testers join a Google Group themselves). Draft new wording, show the owner first.
 - Playtest: testers group link and Google Play join link from the owner, then the invite email can go out.
 - Owner: check speed on a real phone and on the PC that dropped to 6 to 16 fps. The page now fits itself to the device (`data-tier` on `<html>`: 0 pre-drawn light, 1 middle, 2 full).

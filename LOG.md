@@ -1,5 +1,13 @@
 # Site log
 
+## 2026-12-29 (06:30): Play Console guide for the owner
+
+- New: `docs/PLAY-CONSOLE-RELEASE.md`. The order of work for the Play release (which app entry, upload to internal testing, set-up tasks, final Data safety answers for build 37, store listing, closed test, invite, the 12 testers for 14 days rule, what a public release still needs). Prepared only: nothing was uploaded, submitted or changed in Play Console.
+- Sources: the finished file's report (AAB 37), the live privacy page, the game repo's paste sheet (read only), and Google's help page on the testing rule, read today. Unconfirmed points are marked NOT CHECKED in the guide.
+- Data safety differs from the game's paste sheet in two rows: "Other user-generated content" added (the feedback form is in build 37), and User IDs "not ephemeral" (Unity's page as read today).
+- The studio's support email is left out of this repo on purpose; the guide points to the paste sheet for it.
+- This file is not part of the site. Leave `docs/` out of a publish to `main`, or accept that it is readable there (the repo is public either way).
+
 ## 2026-12-29 (04:05): game privacy page is live
 
 - Published to `main` with the owner's yes ("publish the privacy page once the build is confirmed"): `875fe55`, three commits on top of `e480a4c`, only `games/ball-drop/privacy.html` changed. To go back: `git revert 875fe55 27a3070 d34487c` and push. This branch still has the older draft of that page: cherry-pick the three commits before the next full publish.
