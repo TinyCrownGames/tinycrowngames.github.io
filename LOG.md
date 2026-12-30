@@ -5,6 +5,9 @@
 - The owner filled in 5 of 12 set-up tasks in the Pocket Flippers entry with this session's answers: privacy policy, sign in details (No), ads, content rating, target audience. Details and reasons: `docs/PLAY-CONSOLE-RELEASE.md`, section Progress.
 - Owner's decision: the release needs Google Play Games sign-in with cloud save, so that coins and progress stay. Passed to the game session, which needs the Play Games Services project ID from Play Console. Data safety is left open until that build is final.
 - Nothing uploaded yet as far as this session knows. The file is still `C:\Dev\play-out\PocketFlippers_37.aab` (confirmed as the only signed Play bundle).
+- Later the same day: the owner filled in Data safety with the game session for build 39 (sign-in): the nine rows plus Other actions, Name (gamertag), Account management on User IDs, feedback text marked shared, deletion No. Google's page on what Play Games collects: `https://developer.android.com/games/pgs/data-collection`.
+- Privacy page for sign-in and cloud save: DRAFT on local branch `site/game-privacy-signin` (`82d4834`, on top of `875fe55`), rendered in Chrome at 390 and 1280 without sideways scroll or errors. NOT published: needs the owner's yes and the game session's check against the finished build 39.
+- Terms of Service: none exists on the site. The Play Console field is optional and stays empty; a draft is offered for before the public release.
 - Owed by this session: privacy page text for sign-in and cloud save fitted to the final build and shown to the owner; Data safety rows for it; the Play Games Services walk-through when the owner asks.
 
 ## 2026-12-29 (06:30): Play Console guide for the owner
