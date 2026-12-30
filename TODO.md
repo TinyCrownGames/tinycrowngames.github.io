@@ -11,6 +11,8 @@ Branch `site/crown-deck` is the real-site build of the approved Crown Deck desig
 Run it: `python -m http.server 8000` in the repo root, open http://localhost:8000/. On a phone on the same Wi-Fi: http://<computer's local IP>:8000/.
 
 Left to do:
+- KEEP STABLE: the game's Google sign-in consent screen (set up by the owner on 2026-12-30) names the home page `https://tinycrowngames.github.io/` and the privacy page `https://tinycrowngames.github.io/games/ball-drop/privacy.html`, with `tinycrowngames.github.io` as the authorized domain. Do not move or rename either page, and if the site moves to its own web address, the consent screen in Google Cloud must be changed first.
+- Sign-in privacy wording: branch `site/game-privacy-signin`, owner's yes given for publishing once the game session confirms the finished build 39 (see LOG 2026-12-30). The owner uploads 39 only after the page is live.
 - Pocket Flippers privacy page: LIVE since 2026-12-29 (`875fe55` on `main`, branch `site/game-privacy`). Still to do: cherry-pick its three commits onto this branch; look at it on a phone; legal review before a public release in Europe.
 - Play Console guide for the owner: WRITTEN, `docs/PLAY-CONSOLE-RELEASE.md` (2026-12-29). Waiting on the owner: which app entry exists ("Pocket Flippers" or only "Ball Drop"), the upload, the forms, the closed test, then the "Join on the web" link for the invite email and the Discord post.
 - Site `privacy.html`: the line about adding playtesters' emails to a list in Google Play is outdated (testers join a Google Group themselves). Draft new wording, show the owner first.
