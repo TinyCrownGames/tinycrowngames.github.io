@@ -8,7 +8,7 @@
 const GAME = {
   name: 'Pocket Flippers',
   page: 'games/ball-drop/',
-  test: 'playtest.html',
+  test: 'games/ball-drop/join.html', // this game's own join page
   line: 'Pinball inside a drum. 75 levels, 3 worlds.', // on the opened card
   about: 'Pinball inside a drum, for Android phones and tablets. 75 short levels in 3 worlds, coming to Google Play.', // full game view
   shots: [ // a drawing stands in until the store art is chosen: then list the real screenshots here, first one = the picture on the card
@@ -151,7 +151,7 @@ const GAME = {
     <span class="index" aria-hidden="true"><svg><use href="#crown"/></svg></span>
     <div class="words"><div class="plate"><h3 class="name">${GAME.name}</h3><svg aria-hidden="true"><use href="#crown"/></svg></div>
     <div class="more"><p>${GAME.line}</p>
-    <a class="btn" href="${GAME.test}" data-panel-open draggable="false">Join the playtest</a><button class="btn ghost" type="button" data-about aria-haspopup="dialog">About the game</button></div></div>${putback}</div>
+    <a class="btn" href="${GAME.test}" draggable="false">Join the playtest</a><button class="btn ghost" type="button" data-about aria-haspopup="dialog">About the game</button></div></div>${putback}</div>
     <button class="open" type="button" aria-label="${GAME.name}. Open the card."></button><i class="shade"></i></div>`;
   const soonFace = `<div class="side face soon">${surface}<div class="ink"><svg class="pipc" aria-hidden="true"><use href="#crown"/></svg>${putback}
     <svg class="big" aria-hidden="true"><use href="#crown-line"/></svg>
