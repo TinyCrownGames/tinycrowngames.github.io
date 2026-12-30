@@ -10,6 +10,8 @@
 - Terms of Service: none exists on the site. The Play Console field is optional and stays empty; a draft is offered for before the public release.
 - Owed by this session: privacy page text for sign-in and cloud save fitted to the final build and shown to the owner; Data safety rows for it; the Play Games Services walk-through when the owner asks.
 
+- 21:39: the game session sent its final check of the finished bundle 39 (built from 6c26e41): the eight privacy claims match, 12 permissions identical to build 37. Under the owner's yes the sign-in wording was pushed to `main` (`76207b9`, fast-forward from `875fe55`, only `games/ball-drop/privacy.html`; branch `site/game-privacy-signin` pushed too). File checks before the push: tags balanced, 186 CRLF, no bare LF.
+- NOT LIVE as of 22:41: GitHub's "pages build and deployment" job waits for a runner and never starts (first run 16 minutes, cancelled; second run queued since 21:55, no error text). GitHub's status page shows no fault and other public repositories get their jobs run, so the cause looks specific to the TinyCrownGames organization (billing or Actions settings; this session cannot read them). The live page still serves the 2026-12-29 text. Nothing else on the site is affected. The game session is told to hold the upload of 39; a three-hour watch on the live page runs in this session.
 ## 2026-12-29 (06:30): Play Console guide for the owner
 
 - New: `docs/PLAY-CONSOLE-RELEASE.md`. The order of work for the Play release (which app entry, upload to internal testing, set-up tasks, final Data safety answers for build 37, store listing, closed test, invite, the 12 testers for 14 days rule, what a public release still needs). Prepared only: nothing was uploaded, submitted or changed in Play Console.
