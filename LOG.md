@@ -1,5 +1,12 @@
 # Site log
 
+## 2026-12-30: Play Console set-up with the owner, sign-in now wanted
+
+- The owner filled in 5 of 12 set-up tasks in the Pocket Flippers entry with this session's answers: privacy policy, sign in details (No), ads, content rating, target audience. Details and reasons: `docs/PLAY-CONSOLE-RELEASE.md`, section Progress.
+- Owner's decision: the release needs Google Play Games sign-in with cloud save, so that coins and progress stay. Passed to the game session, which needs the Play Games Services project ID from Play Console. Data safety is left open until that build is final.
+- Nothing uploaded yet as far as this session knows. The file is still `C:\Dev\play-out\PocketFlippers_37.aab` (confirmed as the only signed Play bundle).
+- Owed by this session: privacy page text for sign-in and cloud save fitted to the final build and shown to the owner; Data safety rows for it; the Play Games Services walk-through when the owner asks.
+
 ## 2026-12-29 (06:30): Play Console guide for the owner
 
 - New: `docs/PLAY-CONSOLE-RELEASE.md`. The order of work for the Play release (which app entry, upload to internal testing, set-up tasks, final Data safety answers for build 37, store listing, closed test, invite, the 12 testers for 14 days rule, what a public release still needs). Prepared only: nothing was uploaded, submitted or changed in Play Console.

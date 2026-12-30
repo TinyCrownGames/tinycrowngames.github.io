@@ -6,6 +6,22 @@ Marks: **NOT CHECKED** means nobody confirmed it on the real screen or in Google
 
 Long texts (full description, content rating reasons, product texts) are in the game repo, branch `release/play-internal-63`: `docs/store/console-paste-sheet.md` and `docs/store/listing.md`. This page gives the order and the answers that changed since those were written.
 
+## Progress (owner, 2026-12-30 evening)
+
+App entry confirmed: **Pocket Flippers**. Set-up tasks: 5 of 12 done.
+
+| Task | State |
+|---|---|
+| Privacy policy | Done |
+| Sign in details | Done: **No**. "Yes" opens a form with a mandatory tick ("details provide full access to all features and content, including premium or paid content"), which is untrue for this build. "No" lists "no account sign in required in any country / region", which is true. Risk: a reviewer may see the paid items as restricted; the fix would be a reviewer unlock in the game. |
+| Ads | Done: Yes |
+| Content rating | Done. All No, except purchases of digital goods: Yes (no random items, no trading). Ratings: Everyone / 3 / 3+ / USK 0 / G, and one "14" (believed to be Brazil, not confirmed). |
+| Target audience | Done: 13-15, 16-17, 18 and over. The other steps were skipped by the form. |
+| Data safety | Left open on purpose until the sign-in build is final. Step 5 below describes build 37 (no sign-in). |
+| Government, Financial features, Health, Trader status, category and contact, store listing | Open |
+
+Changed plan (owner, 2026-12-30): the build for testers must have Google Play Games sign-in with cloud save. The game session ("ball drop master") is joining its existing branch; it needs the **Play Games Services project ID** from Play Console before it can build. Build 37 stays an optional first check on the owner's phone. Before the sign-in build goes to testers: privacy page text for sign-in and cloud save (drafted, needs the owner's yes), Data safety rows, and the account creation answer.
+
 ## Short version
 
 1. Open the right app entry: **Pocket Flippers**, not "Ball Drop" (step 1).
@@ -78,7 +94,7 @@ On the app's **Dashboard**, open **View tasks** under the set-up section. The sa
 | Task | Answer | Why |
 |---|---|---|
 | Privacy policy | `https://tinycrowngames.github.io/games/ball-drop/privacy.html` | The live page. |
-| App access | All functionality is available without special access | No sign-in. |
+| Sign in details (was App access) | **No** (see Progress above) | No sign-in in build 37. |
 | Ads | Yes, my app contains ads | Banner and rewarded ads. |
 | Content rating | Category Game. No to violence, blood, fear, sexual content, bad language, drugs, gambling, loot boxes, user interaction, sharing location. Yes to buying digital goods. | Full table: paste sheet section 6. Two are your call: cartoon violence (proposal No) and simulated gambling (proposal No). The email it asks for is the studio support address. |
 | Target audience | 13-15, 16-17, 18 and over only | Matches "13 and over" on the privacy page. |
