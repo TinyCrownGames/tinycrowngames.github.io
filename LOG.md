@@ -1,5 +1,12 @@
 # Site log
 
+## 2026-12-31 (16:00): join page, "If something does not work". DRAFT, NOT PUBLISHED
+
+- Branch `site/join-edge-cases` (`2863347`, one commit on top of `main` `3b5ee30`, pushed). `main` was not touched. Needs the owner's yes.
+- Why: the owner asked for a check of what else can trip up a new tester. Google's help says a test link "can take several hours", so the live note's "about 15 minutes" and "after an hour" are too tight.
+- What it changes in `games/ball-drop/join.html`: the note becomes a list "If something does not work" (Google's wait, the Play Store app's account, links opened inside Messenger or Discord, search does not find a closed test, an earlier copy from a file, 32-bit phones, work or school accounts). Good to know: do not leave the test or the group, and a plain "do not buy anything in the shop yet" (testers who are not licence testers are charged). Intro says "personal Google account"; step 1 says Google emails you when you are in.
+- Checked: tags balance (`p` 4/4, `li` 17/17, `ul` 2/2, `a` 15/15). NOT checked: a look in a browser or on a phone.
+
 ## 2026-12-31 (14:57): join page says that Google Play can be slow after joining. LIVE
 
 - Why: new testers saw "You are a tester" on the test page, but on one phone the Play Store did not show the game and on another the download did not start. It cleared by itself after about 15 minutes. The Play Console and the testers group were checked (read only) and nothing was wrong there: release 42 live on the closed test, right group attached, the Philippines and the UAE in the country list, no pending members.
