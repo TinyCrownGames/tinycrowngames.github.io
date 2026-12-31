@@ -134,6 +134,23 @@ h1 .mask{padding:.03em .04em;margin:0 -.04em}
 .baked .surf{border-radius:0}.baked .shadow{display:none}
 .baked .face .name{color:var(--o)}.baked .soon .name{color:transparent}
 .lit .shade{z-index:4}
+/* the picture light (FOIL in home.js): one large sheet of lit gold lies under the ink of every card and home.js slides it,
+   so the card is a window on to it. .foil marks the middle of the card; the sheet hangs centred on it. Only transforms change. */
+.foil{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+i.foil img{position:absolute;left:calc(var(--fw)/-2);top:calc(var(--fh)/-2);width:var(--fw);height:var(--fh);max-width:none;opacity:0;transition:opacity .45s;will-change:transform;-webkit-user-drag:none}
+.foiled i.foil img{opacity:1}
+/* what belongs to the card itself stays put on it: the fine brushing of the foil (brush.webp, a small tile), and a lit edge */
+.foiled .foil::after{content:"";position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);background:url(brush.webp)}
+.foiled .art .foil::after{content:none}
+.foiled .side::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,233,172,.5),inset 0 0 7px rgba(128,62,0,.32)}
+/* the names are foil too: the same sheet shows through the letters, and home.js moves it with the card */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .foiled .face .name{background:var(--o) url(foil.webp) no-repeat 50% 50%;-webkit-background-clip:text;background-clip:text;color:transparent}
+}
+/* the varnish over the picture has a sheet of its own (glare.webp), hung from the same spot: the middle of the card */
+.art .foil{left:calc(var(--cw)/2 - 10px);top:calc(var(--ch)/2 - 10px)}
+/* the corner tab is the frame's own gold: home.js cuts the picture away there (tabHole), and the black under it goes */
+.foiled .bd .face .ink,.foiled .index{background:none}
 .live .side{box-shadow:0 0 0 1.5px var(--k);transition:box-shadow .5s}
 .live .back:focus-visible{box-shadow:0 0 0 5px var(--k),0 0 0 9px var(--w)}
 

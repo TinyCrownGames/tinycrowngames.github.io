@@ -54,6 +54,20 @@ const GAME = {
   const out = t => 1 - Math.pow(1 - t, 3);
   const over = t => { const u = io(t); return 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); }; // lands a little past, then back
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const D2R = Math.PI / 180;
+
+  /* ---------- the light on the cards: a picture, not a calculation ----------
+     assets/foil.webp is one large flat sheet of the cards' gold as the studio lights it, made ahead of time from
+     assets/light.js (tools/foil/mkplate.mjs on branch design/motion-prototypes). It lies under the ink of every card,
+     and each card is a window on to it: as a card moves or leans, its piece of the sheet slides, the way a reflection
+     does. The browser only moves pictures: nothing is built first and the graphics card has little to do. assets/glare.webp is the same
+     for the varnish over the game picture: the lights alone, see-through.
+     w, h: the sheet in u (the height of a card in the hand). lean: how far, in u, the reflection travels for a normal
+     leaning all the way over; shift: the same for the pointer carrying the room. These come from EYE, ROOM and SHIFT in
+     light.js (2 / (1/EYE + 1/ROOM), SHIFT / ROOM / (1/EYE + 1/ROOM)): keep them and mkplate.mjs in step.
+     ?light=old in the address brings back the calculated light (light.js), to compare. */
+  const FOIL = { w: 5.6, h: 3.6, lean: 2.19, shift: [.152, .091], gold: 'assets/foil.webp', glare: 'assets/glare.webp' };
+  const FOILED = !/[?&]light=old\b/.test(location.search);
 
   /* ---------- the timeline, in screens of scroll ---------- */
   const T = {
@@ -138,27 +152,32 @@ const GAME = {
     return d;
   })();
   const frameIn = 'M76 29H254V74H301V426H254V471H76V426H29V74H76Z';
-  const label = `<g class="banner"><rect x="58" y="366" width="214" height="54" rx="8" fill="#FFB21A" stroke="currentColor" stroke-width="3"/><text x="165" y="403.5" text-anchor="middle">Coming soon</text></g>
-    <g class="tag"><path d="M29 74H72V426H29Z M258 74H301V426H258Z" fill="#FFB21A" stroke="currentColor" stroke-width="1.4"/><text transform="translate(61 250) rotate(-90)" text-anchor="middle">Coming soon</text><text transform="translate(269 250) rotate(90)" text-anchor="middle">Coming soon</text></g>`;
+  // the label is the card's own gold, so the rays stop at its edge instead of being painted over: the gold under it stays in one piece
+  const ray = clip => `<path d="${rays}" clip-path="url(#${clip})" stroke="currentColor" stroke-width="1.5"/>`;
+  const label = `<g class="banner">${ray('frb')}<rect x="58" y="366" width="214" height="54" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><text x="165" y="403.5" text-anchor="middle">Coming soon</text></g>
+    <g class="tag">${ray('frt')}<path d="M29 74H72V426H29Z M258 74H301V426H258Z" fill="none" stroke="currentColor" stroke-width="1.4"/><text transform="translate(61 250) rotate(-90)" text-anchor="middle">Coming soon</text><text transform="translate(269 250) rotate(90)" text-anchor="middle">Coming soon</text></g>`;
   const pips = '<use href="#crown" x="35" y="38" width="31" height="23"/><use href="#crown" x="264" y="38" width="31" height="23"/>';
   // the flat print. When WebGL is there, light.js draws the same art as real materials into the canvas on top.
   const surface = '<canvas class="surf" aria-hidden="true"></canvas>';
-  const backArt = extra => `<svg viewBox="0 0 330 500" preserveAspectRatio="none" aria-hidden="true">
+  const foil = '<i class="foil" aria-hidden="true"></i>'; // the gold sheet, or the glare: build() puts the picture in
+  const backArt = extra => `${foil}<svg viewBox="0 0 330 500" preserveAspectRatio="none" aria-hidden="true">
     <clipPath id="fr"><path d="${frameIn}"/></clipPath>
+    <clipPath id="frb"><path clip-rule="evenodd" d="${frameIn}M66 366H264a8 8 0 0 1 8 8V412a8 8 0 0 1-8 8H66a8 8 0 0 1-8-8V374a8 8 0 0 1 8-8Z"/></clipPath>
+    <clipPath id="frt"><path d="M76 29H254V74H258V426H254V471H76V426H72V74H76Z"/></clipPath>
     <path d="M34 20H296A14 14 0 0 1 310 34V466A14 14 0 0 1 296 480H34A14 14 0 0 1 20 466V34A14 14 0 0 1 34 20Z" fill="none" stroke="currentColor" stroke-width="3"/>
     <path d="${frameIn}" fill="none" stroke="currentColor" stroke-width="1.4"/>
-    <path d="${rays}" clip-path="url(#fr)" stroke="currentColor" stroke-width="1.5"/>
+    ${extra ? '' : ray('fr')}
     <circle cx="165" cy="250" r="96" fill="none" stroke="currentColor" stroke-width="3"/>
     <use href="#crown" x="101" y="200" width="128" height="96"/>${pips}<g transform="rotate(180 165 250)">${pips}</g>${extra}</svg>${surface}`;
   const putback = '<button class="putback" type="button" aria-label="Put the card back"><svg aria-hidden="true"><use href="#cross"/></svg></button>';
   const first = GAME.shots[0];
-  const ballFace = `<div class="side face">${surface}<div class="ink"><div class="art"><img src="${first.src}" width="720" height="1280" alt="${first.alt}" style="transform:translateY(${-GAME.crop * 100}%)" draggable="false"></div>
+  const ballFace = `<div class="side face">${foil}${surface}<div class="ink"><div class="art"><img src="${first.src}" width="720" height="1280" alt="${first.alt}" style="transform:translateY(${-GAME.crop * 100}%)" draggable="false">${foil}</div>
     <span class="index" aria-hidden="true"><svg><use href="#crown"/></svg></span>
     <div class="words"><div class="plate"><h3 class="name">${GAME.name}</h3><svg aria-hidden="true"><use href="#crown"/></svg></div>
     <div class="more"><p>${GAME.line}</p>
     <a class="btn" href="${GAME.test}" draggable="false">Join the playtest</a><button class="btn ghost" type="button" data-about aria-haspopup="dialog">About the game</button></div></div>${putback}</div>
     <button class="open" type="button" aria-label="${GAME.name}. Open the card."></button><i class="shade"></i></div>`;
-  const soonFace = `<div class="side face soon">${surface}<div class="ink"><svg class="pipc" aria-hidden="true"><use href="#crown"/></svg>${putback}
+  const soonFace = `<div class="side face soon">${foil}${surface}<div class="ink"><svg class="pipc" aria-hidden="true"><use href="#crown"/></svg>${putback}
     <svg class="big" aria-hidden="true"><use href="#crown-line"/></svg>
     <div><h3 class="name">Coming soon</h3><p>A new game goes here when it is ready to play.</p></div></div><i class="shade"></i></div>`;
 
@@ -186,9 +205,14 @@ const GAME = {
   const rank = i => i === BD ? 10 : i + 1;
   let cards = [], pos = BD, picked = -1, hover = -1, ptr = null, drag = null, moved = false, live = false, G = {}, L = {}, U = innerHeight, lastW = 0, bow = 0;
   const room = { x: 0, y: 0 }; // where the pointer is, eased: it carries the light's one room a little, the same for every card
+  const tip = { x: 0, y: 0, on: false }; // how the phone is tilted away from how it was held, -1 to 1, eased. x: right edge away, y: top edge away
 
+  // where each name stands on its card, from the card's corner (for the foil in the letters)
+  const nameSpots = c => c.names.forEach(n => { n.x = n.y = 0; n.at = n.size = ''; for (let e = n.el; e && e !== c.face; e = e.offsetParent) { n.x += e.offsetLeft; n.y += e.offsetTop; } });
+  // the corner tab of the game card is foil as well: the picture is cut away there, so the gold of the frame shows through
+  const tabHole = () => { if (!FOILED) return; const f = cards[BD].face, art = $('.art', f), ix = $('.index', f), x = ix.offsetLeft + ix.offsetWidth, y = ix.offsetTop + ix.offsetHeight; art.style.clipPath = `path("M${x} 0H${art.offsetWidth}V${art.offsetHeight}H0V${y}H${x - 14}A14 14 0 0 0 ${x} ${y - 14}Z")`; };
   function measure() {
-    fitName();
+    fitName(); cards.forEach(nameSpots); tabHole();
     const W = stage.clientWidth, H = stage.clientHeight, w = wide.matches, cw = cards[0].el.offsetWidth, ch = cards[0].el.offsetHeight;
     if (W !== lastW) { U = innerHeight; lastW = W; track.style.height = T.end * U + H + 'px'; }
     if (w) {
@@ -208,6 +232,7 @@ const GAME = {
     hand.style.setProperty('--floor', G.y + G.ch * G.s / 2 - H * .055 + 'px');
     G.wordsH = cards[BD].words.offsetHeight;
     G.u = G.ch * G.s; // the light's measure: a card in the hand
+    hand.style.setProperty('--fw', Math.round(FOIL.w * G.u) + 'px'); hand.style.setProperty('--fh', Math.round(FOIL.h * G.u) + 'px');
     // the crown: where it starts, where it stands to deal, and how large it must be to fill the screen
     let x = 0, y = 0, e = mark; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
     const ks = Math.min(W * .84 / 48, H * (w ? .4 : .34) / 36), base = H * (w ? .945 : .92), full = Math.max(H / 9.4, W / 25);
@@ -238,6 +263,7 @@ const GAME = {
     if (picked === i) {
       Object.assign(t, { x: 0, y: G.pickY, r: 0, s: 1 });
       if (ptr) { t.ry = clamp((ptr.x - G.W / 2) / 300, -1, 1) * 9; t.rx = clamp(-(ptr.y - G.pickY) / 320, -1, 1) * 7; }
+      if (tip.on) { t.ry += tip.x * TIP.open[0]; t.rx += tip.y * TIP.open[1]; } // a little: the buttons stay under the finger
       return; // no breathing here: an open card holds still, so its buttons do not drift under a finger
     }
     if (picked >= 0) { const d = i < picked ? -1 : 1; t.x += d * G.push; t.y += 40; t.r += d * 5; t.sh = .72; return; }
@@ -250,6 +276,7 @@ const GAME = {
       t.ry = clamp(dx / 170, -1, 1) * 17 * fall; t.rx = clamp(-dy / 230, -1, 1) * 12 * fall;
     }
     if (drag && drag.on) t.ry += clamp(drag.v * 9, -16, 16);
+    if (tip.on) { t.ry += tip.x * TIP.hand[0]; t.rx += tip.y * TIP.hand[1]; }
   }
 
   // Card i during the hand-over: out of the crown, a moment in the air, down into the hand.
@@ -360,6 +387,7 @@ const GAME = {
   function dropLight() { if (tier || still) return; glowTry++; building = false; if (glow) glow.free(); glow = null; }
   // building it is heavy work: only once the visitor has been still for a moment
   function wantLight() {
+    if (FOILED) return;
     clearTimeout(wanted);
     wanted = setTimeout(() => { if (!still && !tier) return; if (atRest()) loadLight(); else wantLight(); }, 200);
   }
@@ -379,8 +407,50 @@ const GAME = {
       c.rx = c.sn * tx - c.cs * ty; c.ry = c.cs * tx + c.sn * ty;
     });
   }
+  // the picture light. Where on the sheet a card looks: its place on the stage, plus how far its lean and the pointer
+  // carry the reflection. The sheet stays put on the stage, so it is moved back by that much inside the card, and turned
+  // and sized against the card. Near the edge of the sheet the reflection slows down, it never runs out
+  const hem = (v, L) => { const a = L * .7, m = Math.abs(v); return m < a ? v : Math.sign(v) * (a + (L - a) * Math.tanh((m - a) / (L - a))); };
+  function foilMove(x, y, r, s, nx, ny, u, mx, my) { // x, y: card centre from the middle of the stage. nx, ny: which way the face looks, in the card's own frame
+    const a = r * D2R, cs = Math.cos(a), sn = Math.sin(a);
+    const X = hem(x + u * (FOIL.lean * (cs * nx - sn * ny) + FOIL.shift[0] * mx), u * (FOIL.w / 2 - .55)), Y = hem(y + u * (FOIL.lean * (sn * nx + cs * ny) + FOIL.shift[1] * my), u * (FOIL.h / 2 - .8));
+    return [-(cs * X + sn * Y) / s, (sn * X - cs * Y) / s];
+  }
+  const foilPut = (tx, ty, r, s) => `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotate(${(-r).toFixed(2)}deg) scale(${(1 / s).toFixed(4)})`;
+  // the names are letters cut out of the same sheet (background-clip in home.css): put the sheet where it lies under them.
+  // Whole pixels, and only when they change, since this is the one part the browser has to paint again
+  function foilNames(c, tx, ty, s, u) {
+    const w = Math.round(FOIL.w * u) / s, h = Math.round(FOIL.h * u) / s, down = c.words ? (1 - c.plate) * (G.wordsH - 86) : 0;
+    c.names.forEach(n => {
+      const at = `${Math.round(G.cw / 2 + tx - w / 2 - n.x)}px ${Math.round(G.ch / 2 + ty - h / 2 - n.y - down)}px`, size = `${Math.round(w)}px ${Math.round(h)}px`;
+      if (at !== n.at) n.el.style.backgroundPosition = n.at = at; if (size !== n.size) n.el.style.backgroundSize = n.size = size;
+    });
+  }
+  function foilShine() {
+    cards.forEach(c => {
+      if (!c.seen) return;
+      const p = c.p, total = p.ry + c.spin + c.turn, front = Math.cos(total * D2R) < 0, side = front ? 1 : 0;
+      if (c.front !== front) { c.front = front; c.foils[side].forEach(f => f.style.visibility = ''); c.foils[1 - side].forEach(f => f.style.visibility = 'hidden'); c.key = ''; } // the far side is not drawn
+      // the same angles the calculated light goes by (see glow.draw below)
+      const rx = (c.rx + c.lx) * D2R, ry = (total - p.ry + c.ry + (front ? 180 : 0) + c.ly) * D2R;
+      const [tx, ty] = foilMove(p.x, p.y - G.H / 2, p.r, p.s, Math.sin(ry), -Math.sin(rx) * Math.cos(ry), G.u, room.x, room.y);
+      // every change of a style is work for the browser, and this page has a long stylesheet: a sheet is only put again
+      // once it would move by more than half a pixel, which a soft reflection does not show. A breathing hand then needs it less than once a frame
+      const w = c.was; if (c.key && Math.abs(tx - w[0]) + Math.abs(ty - w[1]) < .6 && Math.abs(p.r - w[2]) < .06 && Math.abs(p.s - w[3]) < .0015 * p.s) return;
+      c.key = 'put'; c.was = [tx, ty, p.r, p.s];
+      const t = foilPut(tx, ty, p.r, p.s); c.foils[side].forEach(f => f.style.transform = t);
+      if (front) foilNames(c, tx, ty, p.s, G.u);
+    });
+  }
+  // reduced motion: every card where it lies in the row, all turned the same way (as stillLight does)
+  const foilStill = () => {
+    const u = G.ch, mid = root.clientWidth / 2;
+    hand.style.setProperty('--fw', Math.round(FOIL.w * u) + 'px'); hand.style.setProperty('--fh', Math.round(FOIL.h * u) + 'px');
+    cards.forEach(c => { const b = c.el.getBoundingClientRect(), [tx, ty] = foilMove(clamp(b.left + b.width / 2 - mid, -1.2 * u, 1.2 * u), 0, 0, 1, Math.sin(-10 * D2R), -Math.sin(2 * D2R), u, 0, 0), t = foilPut(tx, ty, 0, 1); c.foils[1].forEach(f => f.style.transform = t); nameSpots(c); c.plate = 1; foilNames(c, tx, ty, 1, u); }); tabHole();
+  };
   function shine(force) {
     oneRoom();
+    if (FOILED) return foilShine();
     if (!tier || baked && !glow) return blend(force);
     if (!glow) return;
     if (tier < 2 && !live) return root.classList.remove('lit'); // the middle tier lights only the settled hand
@@ -458,13 +528,14 @@ const GAME = {
   }
   // no better tier in reach: at once when there is no graphics card, else after a few seconds without a step up
   function wantBake(tries = 12) {
-    if (tier || baked || still) return;
+    if (FOILED || tier || baked || still) return;
     if (!atRest() || building) return void setTimeout(wantBake, 300, tries);
     probe();
     if (cap && tries) return void setTimeout(wantBake, 400, tries - 1);
     loadLight(true);
   }
   async function loadLight(once) { // after the page is up and usable; anything missing leaves the flat print
+    if (FOILED) return;
     const run = ++glowTry, old = glow; if (!baked) root.classList.remove('lit'); glow = null; if (old) old.free();
     try {
       probe();
@@ -538,8 +609,11 @@ const GAME = {
         ? `<div class="side back" aria-hidden="true">${backArt('')}</div>${ballFace}`
         : `<button class="side back" type="button" aria-label="Coming soon. Turn the card over.">${backArt(label)}<i class="shade"></i></button>${soonFace}`}</div></div>`;
       el.style.zIndex = rank(i); hand.append(el);
-      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), sides: $$('.side', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0, solo: 1, rx: 0, ry: 0 };
+      const c = { el, tilt: $('.tilt', el), flip: $('.flip', el), shadow: $('.shadow', el), back: $(game ? '.open' : '.back', el), face: $('.face', el), shades: $$('.shade', el), p: {}, v: {}, t: {}, off: {}, words: $('.words', el), surf: $$('.surf', el), sides: $$('.side', el), spin: 0, turn: 0, flip01: 0, plate: 0, lift: 0, lx: 0, ly: 0, solo: 1, rx: 0, ry: 0, was: [0, 0, 0, 1] };
       KEYS.forEach(k => { c.p[k] = c.v[k] = c.off[k] = 0; });
+      // per side (back, face): the pictures that slide. One of gold under the ink, and on the game card the glare over the picture
+      c.foils = c.sides.map(side => FOILED ? $$('.foil', side).map(f => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; im.src = f.parentElement.classList.contains('art') ? FOIL.glare : FOIL.gold; f.append(im); return im; }) : []);
+      c.names = FOILED ? $$('.name', c.face).map(el => ({ el })) : [];
       c.locks = game ? [$('.more', el), $('.putback', el)] : [c.face];
       c.locks.forEach(l => l.inert = !still);
       c.back.addEventListener('click', () => { if (moved || !live) return; if (phone.matches && Math.round(pos) !== i) { pos = i; wake(); } else pick(i); }); // on a phone a tap on the edge of a card first brings it forward
@@ -549,6 +623,7 @@ const GAME = {
       return c;
     });
     hand.append(dots); mark3();
+    if (FOILED) cards[BD].foils[0][0].decode().then(() => root.classList.add('foiled'), () => { }); // a picture that fails to load leaves the flat print
   }
   const dip = c => c.shadow.animate([{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0, offset: .6 }, { opacity: 1 }], 540);
   let pickedAt = 0, pickedOn = 0;
@@ -672,7 +747,7 @@ const GAME = {
 
   build();
   if (still) {
-    const lay = () => { G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; fitName(); loadLight(); };
+    const lay = () => { G = { cw: cards[BD].el.offsetWidth, ch: cards[BD].el.offsetHeight }; fitName(); if (FOILED) foilStill(); else loadLight(); };
     addEventListener('load', () => document.fonts.ready.then(() => {
       loadJewels(); lay();
       const at = /^#[a-z]+$/.test(location.hash) && $(location.hash); if (at) at.scrollIntoView({ behavior: 'instant' });
@@ -976,13 +1051,14 @@ const GAME = {
     draw(cur);
     const was = live; live = cur >= T.hand;
     let busy = cur !== to;
+    if (tip.on) { if (live) busy = tilted(dt) || busy; else { tipBase = tipQ; tip.x = tip.y = 0; } } // away from the hand, however the phone is held becomes the rest
     if (live) busy = springs(dt) || busy;
     else {
       if (was) { if (picked >= 0) pick(-1, false); hover = -1; drag = null; ptr = null; bow = 0; pos = BD; cards.forEach((c, i) => { flight(c, i, cur); c.spin = 0; KEYS.forEach(k => { c.off[k] = c.p[k] - c.t[k]; }); }); }
       cards.forEach((c, i) => { c.solo = 1; flight(c, i, cur); KEYS.forEach(k => { c.off[k] *= Math.exp(-dt / .09); if (Math.abs(c.off[k]) > .01) busy = true; else c.off[k] = 0; c.p[k] = c.t[k] + c.off[k]; c.v[k] = 0; }); if (turning(c, i, dt)) busy = true; drawCard(c, i); });
     }
     for (const [k, size] of [['x', G.W], ['y', G.H]]) { // the room follows the pointer, and settles back when it leaves
-      const to = ptr ? clamp(ptr[k] / size * 2 - 1, -1, 1) : 0;
+      const to = ptr ? clamp(ptr[k] / size * 2 - 1, -1, 1) : tip.on ? (k === 'x' ? tip.x : -tip.y) : 0; // a tilted phone carries the room as well
       room[k] += (to - room[k]) * (1 - Math.exp(-dt / .18)); if (Math.abs(to - room[k]) > .004) busy = true; else room[k] = to;
     }
     shine(); if (live && calm()) busy = true;
@@ -1072,6 +1148,44 @@ const GAME = {
   };
   stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
   stage.addEventListener('pointerleave', () => { if (drag) return; ptr = null; hover = -1; wake(); });
+
+  /* ---------- phones: the hand leans as the phone is tilted ----------
+     The browser gives the phone's attitude as three angles. They are turned into one rotation and compared with how the
+     phone was held a moment ago (tipBase, which follows slowly), so any way of holding it is the rest, lying down or
+     upright, and a held tilt settles back in a few seconds. What is left, about the screen's two axes, leans the cards
+     and carries the light's room. Android: the events come by themselves on a secure page (https or localhost, not a
+     plain http address). iPhone and iPad: only after the visitor allows it, and the question may only be asked from
+     a tap, so the first tap on the hand asks, once. Nothing is stored or sent. Not on with reduced motion.
+     To turn a direction round after trying it on a phone: the signs in TIP.hand and TIP.open. */
+  const TIP = { reach: 16, drift: 4, ease: .1, hand: [14, 9], open: [6, 4] }; // degrees of tilt for the full lean; seconds until a held pose is the rest; smoothing; lean of the hand and of an open card, in degrees (across, up and down)
+  let tipQ = null, tipBase = null;
+  const quat = (al, be, ga) => { // x, y, z, w from alpha, beta, gamma (turned in the order Z, X, Y, as the standard says)
+    const x = be * D2R / 2, y = ga * D2R / 2, z = al * D2R / 2, cx = Math.cos(x), cy = Math.cos(y), cz = Math.cos(z), sx = Math.sin(x), sy = Math.sin(y), sz = Math.sin(z);
+    return [sx * cy * cz - cx * sy * sz, cx * sy * cz + sx * cy * sz, cx * cy * sz + sx * sy * cz, cx * cy * cz - sx * sy * sz];
+  };
+  function tilted(dt) { // once a frame while the hand is up. True while the lean is still moving
+    let q = tipQ; if (tipBase[0] * q[0] + tipBase[1] * q[1] + tipBase[2] * q[2] + tipBase[3] * q[3] < 0) q = q.map(v => -v);
+    const k = 1 - Math.exp(-dt / TIP.drift); tipBase = tipBase.map((v, n) => v + (q[n] - v) * k); const m = Math.hypot(...tipBase); tipBase = tipBase.map(v => v / m);
+    // the turn from the rest to now, in the phone's own axes (x across it, y along it), in degrees
+    const [ax, ay, az, aw] = tipBase, [bx, by, bz, bw] = q, sg = (aw * bw + ax * bx + ay * by + az * bz < 0 ? -2 : 2) / D2R;
+    const ox = sg * (aw * bx - ax * bw - ay * bz + az * by), oy = sg * (aw * by + ax * bz - ay * bw - az * bx);
+    // and in the screen's axes: the page may be shown turned
+    const th = (screen.orientation ? screen.orientation.angle : +window.orientation || 0) * D2R, c = Math.cos(th), s = Math.sin(th);
+    const tx = clamp((ox * s + oy * c) / TIP.reach, -1, 1), ty = clamp(-(ox * c - oy * s) / TIP.reach, -1, 1), e = 1 - Math.exp(-dt / TIP.ease);
+    tip.x += (tx - tip.x) * e; tip.y += (ty - tip.y) * e;
+    return Math.abs(tx - tip.x) + Math.abs(ty - tip.y) > .004;
+  }
+  function onTip(e) {
+    if (e.beta == null || e.gamma == null) return; // a computer without the sensor says so once
+    tipQ = quat(e.alpha || 0, e.beta, e.gamma);
+    if (!tip.on) { tip.on = true; tipBase = tipQ; root.dataset.tilt = 1; }
+    if (live) wake();
+  }
+  const DOE = matchMedia('(any-pointer:coarse)').matches && window.DeviceOrientationEvent; // only where there is a touch screen: a desk computer has nothing to tilt, and Firefox notes every listener in its console
+  if (DOE && typeof DOE.requestPermission === 'function') {
+    const ask = () => { if (!live) return; stage.removeEventListener('click', ask, true); DOE.requestPermission().then(a => { if (a === 'granted') addEventListener('deviceorientation', onTip); }).catch(() => { }); };
+    stage.addEventListener('click', ask, true);
+  } else if (DOE) addEventListener('deviceorientation', onTip);
 
   /* ---------- easter eggs ---------- */
   const EGGS = new Set(), found = $('#found'); let foundTimer = 0;
