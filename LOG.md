@@ -1,5 +1,14 @@
 # Site log
 
+## 2026-12-31 (14:57): join page says that Google Play can be slow after joining. LIVE
+
+- Why: new testers saw "You are a tester" on the test page, but on one phone the Play Store did not show the game and on another the download did not start. It cleared by itself after about 15 minutes. The Play Console and the testers group were checked (read only) and nothing was wrong there: release 42 live on the closed test, right group attached, the Philippines and the UAE in the country list, no pending members.
+- Asked for by the owner: "Make website do this changes and publish asap".
+- What changed: `games/ball-drop/join.html` only. A note under the three steps says that the wait is normal, that it took about 15 minutes for the first testers and can take longer, to open the test page link again, and after an hour to check the Play Store app's account and write to us. Step 3 now points to the note instead of "wait a few minutes". The 15 minutes is an estimate from the owner's chat and the group's join times.
+- Published: `main` is `3b5ee30` (fast-forward from `81f286d`, pushed 14:57). Made in a worktree on `origin/main`; this branch was not touched.
+- Checked: the live page serves the new text (third try, about 30 s after the push); the page's `p`, `li` and `a` tags balance. NOT checked: a look in a browser, a phone.
+- For the trial of the picture light: `3b5ee30` sits on top of `81f286d` but touches another file, so `git revert 81f286d` still works as written in the entry below. Do not revert `3b5ee30` with it.
+
 ## 2026-12-31 (12:46): picture light and phone tilt are LIVE, on trial
 
 - The owner could not reach the test site from his phone and wrote: "can you just publish it and revert when I tell you to?". Published under that: `main` is `81f286d` (fast-forward from `23f2f71`, pushed 12:46). It is on trial: the owner looks at it on his phone and may ask for it to be taken back.
