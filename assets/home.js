@@ -1182,10 +1182,16 @@ const GAME = {
     if (live) wake();
   }
   const DOE = matchMedia('(any-pointer:coarse)').matches && window.DeviceOrientationEvent; // only where there is a touch screen: a desk computer has nothing to tilt, and Firefox notes every listener in its console
-  if (DOE && typeof DOE.requestPermission === 'function') {
-    const ask = () => { if (!live) return; stage.removeEventListener('click', ask, true); DOE.requestPermission().then(a => { if (a === 'granted') addEventListener('deviceorientation', onTip); }).catch(() => { }); };
-    stage.addEventListener('click', ask, true);
-  } else if (DOE) addEventListener('deviceorientation', onTip);
+  if (DOE) {
+    // listen from the start: where the browser needs no yes (Android), the tilt works before any tap. Newer Chrome also has
+    // the function that asks, and answers "granted" by itself, so its presence does not mean the visitor must be asked
+    const listen = () => { removeEventListener('deviceorientation', onTip); addEventListener('deviceorientation', onTip); };
+    listen();
+    if (typeof DOE.requestPermission === 'function') {
+      const ask = () => { if (!live || tip.on) return; stage.removeEventListener('click', ask, true); DOE.requestPermission().then(a => { if (a === 'granted') listen(); }).catch(() => { }); };
+      stage.addEventListener('click', ask, true); // iPhone and iPad: the question may only be asked from a tap. Not asked where the tilt already arrives
+    }
+  }
 
   /* ---------- easter eggs ---------- */
   const EGGS = new Set(), found = $('#found'); let foundTimer = 0;
