@@ -1,5 +1,15 @@
 # Site log
 
+## 2026-12-31 (12:46): picture light and phone tilt are LIVE, on trial
+
+- The owner could not reach the test site from his phone and wrote: "can you just publish it and revert when I tell you to?". Published under that: `main` is `81f286d` (fast-forward from `23f2f71`, pushed 12:46). It is on trial: the owner looks at it on his phone and may ask for it to be taken back.
+- To take it back when the owner says so: in a worktree on `origin/main`, `git revert 81f286d` (and any commit made on top of it for the tilt), check the home page, then `git push origin HEAD:refs/heads/main`. A revert is a new commit, never a forced push.
+- Checked live at 12:47 (`live-check.py`): `assets/home.js`, `assets/home.css`, `assets/foil.webp`, `assets/glare.webp`, `assets/brush.webp`, `index.html` and `assets/light.js` are the pushed files; home, game page, join page, site privacy and contact return 200. `live-look.mjs` (Chrome, 1280 and a 390 stand-in phone): picture light on, sheet loaded and moving, old light not loaded, console clean. Before the push: `homecard-check.mjs` on the exact commit, 0 problems at 390 and 1280.
+- FOUND AFTER PUBLISHING: on the live version the tilt only starts after the first tap on a card, in Chrome as well. Cause: Chrome 159 has `DeviceOrientationEvent.requestPermission` too (it answers "granted" by itself, even without a tap), so the page took the iPhone path and waited for a tap before listening. The earlier tilt check tapped a card before its first tilt and so did not see it. This session's mistake: the check never tried a tilt before a tap.
+- Fix DRAFTED, NOT published: branch `site/tilt-no-tap` (`6c18495`, one commit on top of `81f286d`, pushed). The page listens from the start and asks from the first tap only where the tilt has not arrived yet. `tilt-check.mjs` has a new step "tilt is on before any tap" and passes (17 steps, all passed); Chrome's own sensor stand-in now reaches the page too. `homecard-check.mjs`: 0 problems. Needs the owner's yes.
+- Still not checked: a real phone (that is what the trial is for), an iPhone, a phone on its side, real Safari, Opera GX.
+- The test site on this computer: the owner's phone could not open `http://192.168.0.193:8000/`. From this laptop that address answered and the firewall rule for Python was there, so the cause is on the network or phone side (for example the router keeping devices apart, or the phone on mobile data). Not looked into further.
+
 ## 2026-12-31 (05:50): picture light and phone tilt on the home page cards. TEST BRANCH, NOT PUBLISHED
 
 Asked for by the owner: a cheaper way to do the reflection on the home page cards (his idea: a picture of lit metal on the cards that gives the illusion of a reflection), and the tilt of the phone moving the cards. Both are built on branch `site/cheap-reflection` (`81f286d`, one commit on top of `main` `23f2f71`, pushed). `main` was not touched. To look at it: `TODO.md`, START HERE.
