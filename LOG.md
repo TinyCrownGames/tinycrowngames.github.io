@@ -1,11 +1,21 @@
 # Site log
 
-## 2026-12-31 (15:17): join page, "If something does not work". DRAFT, NOT PUBLISHED
+## 2026-12-31 (15:39): join page list and the tilt fix are LIVE
 
-- Branch `site/join-edge-cases` (`2863347`, one commit on top of `main` `3b5ee30`, pushed). `main` was not touched. Needs the owner's yes.
+- The owner wrote in the website session: "Yes publish the join page and the tilt fix". `main` is `10fdcd1` (fast-forward from `3b5ee30`, pushed 15:39): `2863347` (the join page list, the game session's draft, see the next entry) and `10fdcd1` (the tilt fix; the same change as `6c18495` on branch `site/tilt-no-tap`, moved on top of the join commit; `assets/home.js` is byte for byte the file that was checked).
+- Join page, checked before the push: diff read in full (text only, one file); `joinshot.mjs` at 390 and 1280: no sideways scroll, 0 console errors, phone-width picture looked at; file: 82 CRLF, bare LF 0, tags balanced, no long dashes, no email address, both Google links unchanged. Not checked by this session: whether the statements about 32-bit phones and shop charges are right (they come from the game session's read of Play Console and Google's help), a real phone, other browsers.
+- Tilt fix, checked before the push (on `6c18495`, same file): `tilt-check.mjs` 17 steps all passed, including "tilt is on before any tap"; `homecard-check.mjs` 0 problems at 390 and 1280.
+- Checked live at 15:40: `live-check.py`: `games/ball-drop/join.html`, `assets/home.js`, `assets/home.css`, `index.html` and `assets/foil.webp` are the pushed files; home, game page, join page, site privacy and contact return 200; the live join page has the new heading and the shop line. `live-look.mjs`: picture light on at 1280 and on the 390 stand-in phone, console clean, and the stand-in phone now gets the tilt before any tap.
+- The picture light and the tilt are still on trial. To take them back when the owner says so: in a worktree on `origin/main`, `git revert 10fdcd1 81f286d` (the tilt fix first, then the light), check the home page, `git push origin HEAD:refs/heads/main`. The join page commits (`3b5ee30`, `2863347`) touch another file and stay.
+- The game session published `3b5ee30` to `main` itself at 14:57 (its own entry below). Its request to publish `2863347` reached this session as a relayed message; this session waited for the owner's own yes, as the rule says.
+- Not done: the Discord post in #join-the-test still has the three steps only, without the new list. Still not checked: a real phone, an iPhone, real Safari, Opera GX.
+
+## 2026-12-31 (15:17): join page, "If something does not work". Draft; LIVE since 15:39, see the entry above
+
+- Branch `site/join-edge-cases` (`2863347`, one commit on top of `main` `3b5ee30`, pushed). `main` was not touched. Needs the owner's yes. (Given at 15:39 in the website session; published as written here.)
 - Why: the owner asked for a check of what else can trip up a new tester. Google's help says a test link "can take several hours", so the live note's "about 15 minutes" and "after an hour" are too tight.
 - What it changes in `games/ball-drop/join.html`: the note becomes a list "If something does not work" (Google's wait, the Play Store app's account, links opened inside Messenger or Discord, search does not find a closed test, an earlier copy from a file, 32-bit phones, work or school accounts). Good to know: do not leave the test or the group, and a plain "do not buy anything in the shop yet" (testers who are not licence testers are charged). Intro says "personal Google account"; step 1 says Google emails you when you are in.
-- Checked: tags balance (`p` 4/4, `li` 17/17, `ul` 2/2, `a` 15/15). NOT checked: a look in a browser or on a phone.
+- Checked: tags balance (`p` 4/4, `li` 17/17, `ul` 2/2, `a` 15/15). NOT checked by the game session: a look in a browser or on a phone. (The website session looked at it in Chrome at 390 and 1280 before publishing, see above.)
 
 ## 2026-12-31 (14:57): join page says that Google Play can be slow after joining. LIVE
 

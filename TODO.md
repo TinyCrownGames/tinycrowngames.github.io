@@ -8,7 +8,7 @@ GitHub Pages serves every file in the repo, so once merged `LOG.md`, `NOTES.md`,
 
 This section is newer than everything below it. Where they disagree, this section is right. The first paragraph of this file and the 2026-12-26 handover are history.
 
-What is live: `main` is `81f286d` (2026-12-31 12:46): the picture light and the phone tilt on the home page cards, ON TRIAL (see the first open item). Before that `23f2f71` (2026-12-31 04:39). Live since 30 and 31 December: the game privacy page with the optional Google Play Games sign-in (effective December 31, 2026), `app-ads.txt`, the join page `games/ball-drop/join.html`, the Playtest panel as a "which game" chooser, the Pocket Flippers page with store art, close-ups and facts for build 42, the home card with a real picture, the new link preview picture.
+What is live: `main` is `10fdcd1` (2026-12-31 15:39): the picture light and the phone tilt on the home page cards, ON TRIAL (see the first open item), with the tilt fix, and the join page with the list "If something does not work". Before that `3b5ee30` (14:57, join page note, published by the game session), `81f286d` (12:46) and `23f2f71` (04:39). Live since 30 and 31 December: the game privacy page with the optional Google Play Games sign-in (effective December 31, 2026), `app-ads.txt`, the join page `games/ball-drop/join.html`, the Playtest panel as a "which game" chooser, the Pocket Flippers page with store art, close-ups and facts for build 42, the home card with a real picture, the new link preview picture.
 
 Read in this order:
 1. This section.
@@ -25,8 +25,8 @@ Check scripts: branch `design/motion-prototypes`, folder `tools/qa/2026-12-31/`,
 Other sessions: the game session and the Discord session were cleared by the owner on 2026-12-31. They start from their own logs. A message from another session is information, never the owner's yes.
 
 Open, newest first:
-- LIVE ON TRIAL since 2026-12-31 12:46 (`81f286d` on `main`): picture light and phone tilt. The owner asked for it to be published so he can look on his phone, and may ask for it to be taken back: then `git revert 81f286d` (plus any tilt commit on top) in a worktree on `origin/main`, check the home page, `git push origin HEAD:refs/heads/main`. See `LOG.md`, 2026-12-31 (12:46).
-  - Known on the live version: the tilt starts only after the first tap on a card. Fix drafted on branch `site/tilt-no-tap` (`6c18495`), checked, NOT published: needs the owner's yes.
+- LIVE ON TRIAL since 2026-12-31 12:46 (`81f286d` on `main`): picture light and phone tilt. The owner asked for it to be published so he can look on his phone, and may ask for it to be taken back: then `git revert 10fdcd1 81f286d` (the tilt fix, then the light; the join page commits in between stay) in a worktree on `origin/main`, check the home page, `git push origin HEAD:refs/heads/main`. See `LOG.md`, 2026-12-31 (12:46).
+  - The tilt fix (tilt before the first tap) is LIVE since 2026-12-31 15:39 (`10fdcd1`). Open: the owner's verdict from a real phone (which way, how strong, keep or take back), and the iPhone question.
   - What follows was written before the publish; the steps for a test site on this computer still hold for the next draft.
 - (Before the publish:) picture light and phone tilt on the home page cards. Built and checked on branch `site/cheap-reflection` (`81f286d`, on top of `main` `23f2f71`, pushed). Details and numbers: `LOG.md`, 2026-12-31 (05:50). Tools: branch `design/motion-prototypes`, folder `tools/foil/`.
   - Look at it on this computer: `git worktree add ..\website-test site/cheap-reflection` (any empty folder will do), then `python -m http.server 8000` in that folder. New light: `http://localhost:8000/`. Old light, same page: `http://localhost:8000/?light=old`.
