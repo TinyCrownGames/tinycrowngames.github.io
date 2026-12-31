@@ -88,6 +88,7 @@ Outside services
 - `discordForm` in `assets/links.js` stays empty until the Discord session says the bot's switch is on.
 - Google Group for testers: the group's main address shows "You don't have permission to access this content" to anyone who is not signed in, because conversations are for owners and managers only. Link to the group's About page (`/about`). What a signed-in person who is not a member sees, and the exact button name, was never verified.
 - The closed test's join link only works for members of the group, signed in with the same Google account.
+- LevelPort (levelport.dev), the game's showcase entry (2026-12-31): the form is at `/games/publish`, editing at `/dashboard/games`. Uploading a picture through the Chrome tool only works for files in a folder the owner has shared with the session; `C:\Dev\play-out` is not one, and copying the files to the session's temporary folder to get round that is refused by the safety check until the owner says yes. Either ask the owner first (or have him add the folder with `/add-dir`), or use the form's "Screenshot URLs" box with picture addresses from the live site, which needs no upload. In the Chrome tool a batch of steps with one refused step runs none of them: fill the text fields in a batch of their own.
 
 Working with other sessions
 - The game and Discord sessions get cleared. Anything they told this session that matters is in `LOG.md`; do not expect them to remember it. Their time estimates ran ahead of the clock: use `date`.

@@ -1,5 +1,13 @@
 # Site log
 
+## 2026-12-31 (15:53): Pocket Flippers has a page on LevelPort
+
+- The owner asked in the website session for an entry on LevelPort (levelport.dev, a showcase site for games) through "Add game", in his signed-in Chrome. It is up and shows "Live": `https://levelport.dev/games/pocket-flippers-894258be90`. Account: the owner's own (Charles Orlanda, @Chxck); manage it under `https://levelport.dev/dashboard/games`, "Edit game". Nothing on our website changed.
+- What the entry says: title Pocket Flippers; genres Pinball, Arcade, Casual; platform Android; engine Unity; status "In development"; availability Free; single player; developer type "Small team" (the owner's answer: he and Sy worked on it); the AI box is ticked (the owner's answer); release date left empty (shows "To be announced"); system requirements "Android 7.1 or newer, phone or tablet"; button "Join the Android playtest" to `https://tinycrowngames.github.io/games/ball-drop/join.html`. The short text and the long text are the game page's facts for build 42 (closed testing, 75 levels, 3 worlds, 3 bosses, 4 boosters, what it costs), with links to the home page, `/discord/` and the game privacy page.
+- Pictures: cover `C:\Dev\play-out\website-pictures\preview-1200x630.png`, page header `C:\Dev\play-out\store-listing\feature-b.png` (both uploaded with the owner's yes), and six screenshots given as addresses of the live site: `games/ball-drop/img/shot-1.webp` to `shot-6.webp`. LevelPort shows them from our site, so if those files are renamed or removed the entry loses its screenshots.
+- Checked: the game page opens, cover, header and the screenshot strip show, the text and the join button are there. Not checked: the page signed out, on a phone, and what LevelPort's review does ("Games may be reviewed before they appear publicly").
+- Not done: no trailer, no support link, no post in the LevelPort feed beyond the one the site made itself ("Updates (1)").
+
 ## 2026-12-31 (15:39): join page list and the tilt fix are LIVE
 
 - The owner wrote in the website session: "Yes publish the join page and the tilt fix". `main` is `10fdcd1` (fast-forward from `3b5ee30`, pushed 15:39): `2863347` (the join page list, the game session's draft, see the next entry) and `10fdcd1` (the tilt fix; the same change as `6c18495` on branch `site/tilt-no-tap`, moved on top of the join commit; `assets/home.js` is byte for byte the file that was checked).
