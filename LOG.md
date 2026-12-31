@@ -1,5 +1,42 @@
 # Site log
 
+## 2026-12-31 (05:50): picture light and phone tilt on the home page cards. TEST BRANCH, NOT PUBLISHED
+
+Asked for by the owner: a cheaper way to do the reflection on the home page cards (his idea: a picture of lit metal on the cards that gives the illusion of a reflection), and the tilt of the phone moving the cards. Both are built on branch `site/cheap-reflection` (`81f286d`, one commit on top of `main` `23f2f71`, pushed). `main` was not touched. To look at it: `TODO.md`, START HERE.
+
+What was built
+- The light is now three pictures the browser slides, not a renderer. `assets/foil.webp` (30 KB) is one flat sheet of the cards' gold as the studio lights it, 5.6 by 3.6 card heights. It lies under the ink of every card and each card is a window on to it; when a card moves or leans, its piece of the sheet slides, the way a reflection does. `assets/glare.webp` (28 KB) is the same for the varnish over the game picture. `assets/brush.webp` (10 KB) is a tile of faint hairlines that stays put on the card. The card names are letters cut out of the same sheet. The lit edge of a card is now a fixed thin line.
+- The pictures are made from the old renderer itself (`tools/foil/mkplate.mjs`), so the gold has the same colour and the same lights as before. `assets/light.js` stays in the repo for that, and for the switch below.
+- `?light=old` at the end of the address brings the calculated light back, to compare side by side.
+- Tilt: on a device with a touch screen the hand leans up to 14 degrees across and 9 up and down as the device is tilted, an open card 6 and 4, and the reflection slides with it. Any way of holding the phone is the rest position; a held tilt settles back in about 4 seconds. Off with reduced motion. On an iPhone the first tap on the hand makes Safari ask for permission (Apple's rule, see below).
+- Only `assets/home.js`, `assets/home.css` and the three pictures changed. `index.html` is byte for byte the same, so its script hash in the CSP still holds.
+
+Measured (this laptop, RTX 3060, headless Chrome, hand of cards up and breathing; scripts in `tools/foil/`)
+- Graphics card, how busy (`light-gpu.mjs`, 1280 x 800, 3 runs): idle page 36.2 % and 20.6 W; picture light 39.2 % and 27.5 W; calculated light 53.1 % and 38.1 W. So about 3 points over idle instead of 17, and 7 W instead of 17.5 W. At 1920 x 945 (2 runs): 40.7 % and 29.9 W against 54.4 % and 41 W, idle 36.0 % and 20.6 W.
+- How soon the cards shine after the page starts loading (`light-start.mjs`, median of 3): 0.13 s against 3.07 s; with the processor slowed 4 times 0.49 s against 10.3 s; without a graphics card 0.13 s against 4.6 s. Without a graphics card the page's work in its first 14 seconds is 1.2 s against 8.1 s.
+- NOT better: the main thread's work per second while the hand is up is about the same (398 against 416 ms per second at 1280, 406 against 405 at 1920). Frame rate was 165 in both on this laptop, so frame rate here shows no difference either way. With the processor slowed 4 times both drop to about 125 to 130 frames a second: the rest of the page (the card physics) is what fills the thread, not the light.
+- NOT better: download. The three pictures are 68,602 bytes; `light.js` is 26,855 bytes before the server compresses it. So about 40 to 60 KB more to fetch, once.
+- Honest summary: the saving is on the graphics chip and at start-up, which is where a phone or an office laptop is weak. Whether a real phone runs smoother was NOT measured: no phone was attached.
+
+Checks run (focused on the home page, which is the only page that loads these files; no full run)
+- `look.mjs`, old and new, 1280 and 390: pictures looked at for rest, pointer left and right, game card open, empty card turned, About view. The lights sit in nearly the same places as with the old light. Console clean.
+- Old light behind `?light=old` after the change: picture differs from before the change by 0.05 % of the card area or less.
+- `tilt-check.mjs`: all passed (off until a real reading, right way round, settles back, no jump near upright, hand and open card, off with reduced motion). It feeds the page made-up tilt events; it is not a phone.
+- `homecard-check.mjs` at 390 and 1280: deck, opened card, About view with 6 pictures, no-JavaScript card, 0 console or request problems.
+- `aboutrow.mjs`: every picture in the About row reachable at 1920 x 903, 1280 x 800, 1000 x 700, 915 x 412 and 390 x 844, 0 problems.
+- `homepanel.mjs`: playtest links and the panel right, 0 errors. `homejoin.mjs`: its "mega click" step fails, and fails the same way on the live files: the script is older than the 04:00 correction (see traps in the test map).
+- `homecard-static.py`: `index.html` inline script unchanged, hash in the CSP; `home.js` 1283 CRLF, `home.css` 390 CRLF, bare LF 0, dashes 0.
+- `engines.mjs`: Firefox and WebKit (Safari's engine) at 1280 and 390: sheet loaded and moving, names cut from the sheet, console clean; pictures looked at, same look as Chrome. Tilt worked in Firefox with made-up events; WebKit on Windows cannot make such events, so tilt was not tried there.
+
+Not checked
+- A real phone: the tilt with a real sensor, which way feels right, and the speed. An iPhone's permission question. A phone lying on its side. Real Safari, Opera GX, a screen reader.
+- The card turning and the About view opening, frame by frame.
+
+Facts looked up for the tilt (2026-12-31)
+- Chrome only gives tilt events to pages on a secure address (https, or localhost): https://groups.google.com/a/chromium.org/g/blink-dev/c/5yqfAXibz1I and https://developer.mozilla.org/docs/Web/API/Device_orientation_events . GitHub Pages is https, so the live site is fine; a test address like `http://192.168.0.193:8000` is not.
+- Safari on iPhone and iPad gives them only after `DeviceOrientationEvent.requestPermission()` is called from a tap and the visitor allows it: https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/requestPermission_static
+- Firefox writes "Use of the orientation sensor is deprecated" into its console for every page that listens. To keep that out of desktop Firefox the page only listens where there is a touch screen.
+
 ## 2026-12-30: Play Console set-up with the owner, sign-in now wanted
 
 - The owner filled in 5 of 12 set-up tasks in the Pocket Flippers entry with this session's answers: privacy policy, sign in details (No), ads, content rating, target audience. Details and reasons: `docs/PLAY-CONSOLE-RELEASE.md`, section Progress.
