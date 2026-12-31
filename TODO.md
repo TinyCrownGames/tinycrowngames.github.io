@@ -8,7 +8,7 @@ GitHub Pages serves every file in the repo, so once merged `LOG.md`, `NOTES.md`,
 
 This section is newer than everything below it. Where they disagree, this section is right. The first paragraph of this file and the 2026-12-26 handover are history.
 
-What is live: `main` is `3bf80c1` (2026-12-31 04:29). Live since 30 and 31 December: the game privacy page with the optional Google Play Games sign-in (effective December 31, 2026), `app-ads.txt`, the join page `games/ball-drop/join.html`, the Playtest panel as a "which game" chooser, the Pocket Flippers page with store art, close-ups and facts for build 42, the home card with a real picture, the new link preview picture.
+What is live: `main` is `23f2f71` (2026-12-31 04:39). Live since 30 and 31 December: the game privacy page with the optional Google Play Games sign-in (effective December 31, 2026), `app-ads.txt`, the join page `games/ball-drop/join.html`, the Playtest panel as a "which game" chooser, the Pocket Flippers page with store art, close-ups and facts for build 42, the home card with a real picture, the new link preview picture.
 
 Read in this order:
 1. This section.
@@ -18,14 +18,14 @@ Read in this order:
 
 How to publish a small change: cut a short branch from `origin/main` in a separate worktree, make the change, run the focused check from the test map, get the owner's yes for that change in the chat, then `git push origin HEAD:refs/heads/main` (fast-forward only). Then follow "After every publish" in the test map. The owner prefers to look at the live site and does not want draft screenshots first; a yes per change is still needed.
 
-This branch (`site/crown-deck`) holds the notes, not the newest site files. `main` is ahead of it: `git log --oneline site/crown-deck..origin/main` lists the commits. Before the next full publish from this branch, cherry-pick the site commits from `82d4834` to `3bf80c1` (and `23f2f71` if it is published). Never merge `main` into this branch and never merge `design/motion-prototypes` anywhere.
+This branch (`site/crown-deck`) holds the notes, not the newest site files. `main` is ahead of it: `git log --oneline site/crown-deck..origin/main` lists the commits. Before the next full publish from this branch, cherry-pick the site commits from `82d4834` to `23f2f71`. Never merge `main` into this branch and never merge `design/motion-prototypes` anywhere.
 
 Check scripts: branch `design/motion-prototypes`, folder `tools/qa/2026-12-31/`, with a README. The session's temporary folders are gone after a clean-up; make new worktrees.
 
 Other sessions: the game session and the Discord session were cleared by the owner on 2026-12-31. They start from their own logs. A message from another session is information, never the owner's yes.
 
 Open, newest first:
-- WAITING FOR THE OWNER'S YES: fix for the cut-off picture row in "About the game" on the home page, `23f2f71` on branch `site/about-row-fit` (pushed, not on `main`). Details in `LOG.md`, 2026-12-31 04:35. If the owner says yes: fast-forward `main` to it, compare `assets/home.css` live, write the log line. Before publishing, look at the scroll bar once in a real Chrome window about 1000 px wide.
+- Picture row in "About the game" on the home page: fix LIVE since 2026-12-31 04:39 (`23f2f71`, details in `LOG.md`, 2026-12-31 04:35). The owner checks it live. Not seen by this session: the scroll bar in a real window about 1000 px wide, and other browsers.
 - Home page, About view (`GAME.about` and `GAME.shots` 2 to 6 in `assets/home.js`): still says "coming to Google Play" and shows the older screenshots (level won, level map, market). The game page already has the close-ups and "In closed testing". Ask the owner whether the About view should match.
 - Opened home card: the ball is hidden behind the text panel (see `LOG.md`, 2026-12-31 04:29). If the owner minds: ask the game side for a card picture with the ball in the upper half, or go back to `shot-1.webp` as `GAME.shots[0]` (then restore `crop` and `jewels` from `16ae136`).
 - Link previews: `share.jpg` kept its address. If Discord or a chat app still shows the old picture after a day, the cache is the cause, not the file.
