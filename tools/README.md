@@ -8,6 +8,8 @@ All need Node and Playwright with Chromium; the recorders also need ffmpeg with 
   under 44 px, image attributes, console messages and outside requests. Exit 1 on any fault.
 - `qa/linkcheck.mjs <siteRoot>`: local links, anchors, srcset, CSS url(), dashes in copy, outside hosts, app-ads.txt.
 - `qa/contact.mjs <beforeDir> <afterDir> <outDir>`: before and after contact sheets per page.
+- `qa/2026-12-31/`: the one-off check scripts from 30 and 31 December 2026 (join page, Playtest panel, game page,
+  home card pictures). Read its README first.
 - `record/<prototype>/`: the scripts that recorded each prototype's videos frame by frame on a stepped clock.
   They show designed motion, not measured speed.
 
