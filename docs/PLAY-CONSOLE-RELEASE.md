@@ -6,6 +6,18 @@ Marks: **NOT CHECKED** means nobody confirmed it on the real screen or in Google
 
 Long texts (full description, content rating reasons, product texts) are in the game repo, branch `release/play-internal-63`: `docs/store/console-paste-sheet.md` and `docs/store/listing.md`. This page gives the order and the answers that changed since those were written.
 
+## State on 2026-12-31 (read this first; the sections below were written for build 37 and are partly history)
+
+As reported by the game session and seen in the owner's screenshots; this session changed nothing in Play Console.
+
+- The closed test (track "Closed testing - Alpha") is PUBLISHED since about 03:20 on 2026-12-31, with testers managed by the Google Group `pocket-flippers-testers`. Build in the closed test: 0.1.1 (41); 0.1.2 (42) was in Google's review. The game is not public: no store page yet.
+- Join link for testers: `https://play.google.com/apps/testing/com.tinycrown.pocketflippers` (copied from Play Console by the owner). It works only for members of the group, signed in with the same Google account.
+- Testers are sent to the website's join page, `https://tinycrowngames.github.io/games/ball-drop/join.html`, and to the same steps in Discord (#join-the-test). The owner approves each request in the Google Group. The invite email in section 8 is no longer needed.
+- The 14 days for production access count from when 12 testers are opted in to the closed test. Nobody had confirmed the join path as a new group member when this was written.
+- Play Games sign-in and cloud save are in the builds but were not confirmed on a phone; the coin shop was not serving products; all ads in test builds are Google's test ads.
+- AdMob: `https://tinycrowngames.github.io/app-ads.txt` is live since 2026-12-31 02:15. AdMob reads it 24 hours or more later (up to 7 days); the owner checks the status in AdMob.
+- Data safety, Sign in details and the other declarations were finished by the owner with the game session for the sign-in build; the answers in section 5 are for build 37 and are superseded where they differ.
+
 ## Progress (owner, 2026-12-30 evening)
 
 App entry confirmed: **Pocket Flippers**. Set-up tasks: 5 of 12 done.
