@@ -274,14 +274,15 @@ footer .link{background-image:linear-gradient(var(--o),var(--o))}
   .ab-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex:none;padding-bottom:28px}
   #ab-title{font-size:min(15.4vw,24svh);line-height:.98}
   .ab-side{width:min(400px,34vw);padding-bottom:18px}
-  .ab-shots{justify-content:space-between;gap:20px;overflow:visible;padding:0;margin:0}
-  .ab-shots figure{width:calc((100% - 60px)/4);max-width:calc((100svh - 24svh - 178px)*.5625)}
+  /* any number of pictures: they share the row; when they would get too small the row scrolls sideways and shows its bar */
+  .ab-shots{justify-content:space-between;gap:20px;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:var(--o) transparent}
+  .ab-shots figure{flex:1 1 0;min-width:160px;max-width:calc((100svh - 24svh - 178px)*.5625)}
   .ab-shots img{height:auto;width:100%;border-radius:16px}
 }
 /* phone lying down: the title leaves the pictures their room */
 @media(max-height:500px) and (orientation:landscape){
   #ab-title{font-size:min(22.2vw,17svh)}
-  .ab-shots figure{max-width:calc((100svh - 170px)*.5625)}
+  .ab-shots figure{min-width:120px;max-width:calc((100svh - 170px)*.5625)}
 }
 /* the narrowest phones: the two lines of the opening screen stay inside it */
 @media(max-width:359px){.hero .bar,.hero-meta{font-size:13px}.hero .bar nav{gap:14px}}
