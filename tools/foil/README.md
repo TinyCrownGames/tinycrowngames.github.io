@@ -40,6 +40,8 @@ Keep in step, or the reflections land in the wrong place:
 | `light-start.mjs <siteRoot> [runs]` | How soon the cards shine after the page opens, and how much work the page does in its first 14 seconds, on three stand-in machines (as it is, processor 4 times slower, no graphics card). |
 | `light-cost.mjs <siteRoot> [runs]` | Frame rate and main thread work per second on the same three stand-in machines. About 6 minutes for 3 runs. Its two columns "shines after" and "work until lit" do not compare like with like: do not quote them, use `light-start.mjs`. |
 | `light-exp.mjs`, `bench-move.mjs` | The experiments that found where the main thread's time went (see "What moving a picture costs" below). Kept to repeat them, not part of any check. |
+| `live-check.py <worktree> <file> ...` | After a publish: are the live files the pushed ones (text compared without line endings, pictures byte for byte), and do the main pages answer. |
+| `live-look.mjs [address]` | After a publish: the live home page in Chrome at 1280 and as a stand-in phone. Which light is on, sheet loaded and moving, console, and whether a tilt arrives before any tap. |
 | `engines.mjs <siteRoot>` | The picture light in Firefox and in WebKit, at 1280 and 390: sheet loaded and moving, names cut from the sheet, console clean. Needs the browsers once: `npx playwright install firefox webkit`. |
 
 `homecard-lib.mjs` (file server, opening the hand) is the one from `tools/qa/2026-12-31/`; a copy sits here so the folder runs on its own.

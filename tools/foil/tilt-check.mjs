@@ -18,8 +18,9 @@ const hold = async (pg, o, ms) => { for (let t = 0; t < ms; t += 50) { await sen
   ok('no tilt before any event', await pg.evaluate(() => !document.documentElement.dataset.tilt));
   await send(pg, { alpha: null, beta: null, gamma: null }); await pg.waitForTimeout(100);
   ok('an event without angles (computer without a sensor) is ignored', await pg.evaluate(() => !document.documentElement.dataset.tilt));
-  await pg.touchscreen.tap(195, 420); await pg.waitForTimeout(1500);
   const rest = { alpha: 20, beta: 45, gamma: 0 };
+  await hold(pg, rest, 300); ok('tilt is on before any tap (where the browser needs no yes)', await pg.evaluate(() => document.documentElement.dataset.tilt === '1'));
+  await pg.touchscreen.tap(195, 420); await pg.waitForTimeout(1500);
   await hold(pg, rest, 600); const a = await lean(pg), s0 = await sheet(pg);
   ok('tilt switched on by the first real event', await pg.evaluate(() => document.documentElement.dataset.tilt === '1'));
   ok('held still: the open card is level', Math.abs(a.rx) < .6 && Math.abs(a.ry) < .6, JSON.stringify(a));
