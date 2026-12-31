@@ -38,6 +38,7 @@ check belongs to which part of the site.
 | `gpcheck.mjs`, `gp2check.mjs` | Game page at 390 and 1280: all pictures load (lazy ones after a swipe), no sideways scroll, join button works. |
 | `homecard-lib.mjs` | Shared helpers for the home card scripts: file server, open the deck, open a card. |
 | `homecard-check.mjs`, `home2-check.mjs` | Home card with a new picture: deck, opened card, About view, jewels, and the card without JavaScript. |
+| `aboutrow.mjs <siteRoot> <tag>` | Home page, About the game, at five screen sizes: is every picture in the row on screen or reachable by scrolling the row? Measures the row, because the page itself never scrolls sideways (the body clips), so a page-level overflow check and `scrollIntoViewIfNeeded` both pass on a cut-off row. |
 | `homecard-crop.mjs` | Screenshots of the opened card for choosing the `crop` value in `assets/home.js`. |
 | `homecard-fps.mjs` | Frame rate on the deck and while scrolling, for before and after comparison. |
 | `homecard-static.py`, `art-static.py` | Byte checks after a picture change: CRLF, tag balance, the inline script hash is in the CSP. |
