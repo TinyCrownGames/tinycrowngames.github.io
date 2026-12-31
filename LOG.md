@@ -1,6 +1,6 @@
 # Site log
 
-## 2026-12-31 (16:00): join page, "If something does not work". DRAFT, NOT PUBLISHED
+## 2026-12-31 (15:17): join page, "If something does not work". DRAFT, NOT PUBLISHED
 
 - Branch `site/join-edge-cases` (`2863347`, one commit on top of `main` `3b5ee30`, pushed). `main` was not touched. Needs the owner's yes.
 - Why: the owner asked for a check of what else can trip up a new tester. Google's help says a test link "can take several hours", so the live note's "about 15 minutes" and "after an hour" are too tight.
