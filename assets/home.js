@@ -12,16 +12,16 @@ const GAME = {
   line: 'Pinball inside a drum. 75 levels, 3 worlds.', // on the opened card
   about: 'Pinball inside a drum, for Android phones and tablets. 75 short levels in 3 worlds, coming to Google Play.', // full game view
   shots: [ // real screenshots; first one = the picture on the card. To swap, overwrite the file or reorder
-    { src: 'games/ball-drop/img/shot-1.webp', world: 'The Keep, level 13', alt: 'Level 13 in play: an orange ball with its trail on a blue drum, round shield targets, a star, two flippers and the open exit at the top' },
+    { src: 'games/ball-drop/img/card.webp', world: 'The Keep', alt: 'A pinball drum in play: the orange ball with its trail bursting a target, one flipper raised, stars and heraldic targets, a bell above the open exit' },
     { src: 'games/ball-drop/img/shot-2.webp', world: 'The Dragon, level 25', alt: 'Boss fight on level 25: a crowned dragon in the middle of the drum, its health bar above, a locked exit, targets and the orange ball' },
     { src: 'games/ball-drop/img/shot-3.webp', world: 'The Crossing, level 33', alt: 'Level 33 in The Crossing: a turned cream drum on a green background with two spiral portals, stars, targets and the ball with a sparkle trail' },
     { src: 'games/ball-drop/img/shot-4.webp', world: 'Level won', alt: 'Level 13 won: three stars, the score, the coins earned, an optional button to watch an ad for more coins, and Next, Retry and Home buttons' },
     { src: 'games/ball-drop/img/shot-5.webp', world: 'The level map', alt: 'The level map of The Crossing, levels 26 to 50 with their stars, and the Dawnpeak banner below' },
     { src: 'games/ball-drop/img/shot-6.webp', world: 'The market', alt: 'The market on the Balls tab: ball looks with their coin prices' }
   ],
-  crop: .09, // how much of the picture's height is cut off above the card
+  crop: .125, // how much of the picture's height is cut off above the card
   jewels: [ // what shows inside a tapped jewel: a shot (0 is the first) and the spot in it, as a CSS background position
-    { shot: 0, at: '27.8% 35.1%' }, { shot: 1, at: '50% 37.3%' }, { shot: 3, at: '50% 23.4%' }
+    { shot: 0, at: '45.1% 71.6%' }, { shot: 1, at: '50% 37.3%' }, { shot: 3, at: '50% 23.4%' }
   ]
 };
 
