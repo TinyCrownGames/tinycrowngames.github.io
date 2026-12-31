@@ -11,12 +11,17 @@ const GAME = {
   test: 'games/ball-drop/join.html', // this game's own join page
   line: 'Pinball inside a drum. 75 levels, 3 worlds.', // on the opened card
   about: 'Pinball inside a drum, for Android phones and tablets. 75 short levels in 3 worlds, coming to Google Play.', // full game view
-  shots: [ // a drawing stands in until the store art is chosen: then list the real screenshots here, first one = the picture on the card
-    { src: 'games/ball-drop/img/art.webp', world: 'A drawing. Screenshots will follow.', alt: 'A drawing in orange and black: an orange pinball above two flippers in a round drum, with two crown bumpers, two stars and an exit at the top.' }
+  shots: [ // real screenshots; first one = the picture on the card. To swap, overwrite the file or reorder
+    { src: 'games/ball-drop/img/shot-1.webp', world: 'The Keep, level 13', alt: 'Level 13 in play: an orange ball with its trail on a blue drum, round shield targets, a star, two flippers and the open exit at the top' },
+    { src: 'games/ball-drop/img/shot-2.webp', world: 'The Dragon, level 25', alt: 'Boss fight on level 25: a crowned dragon in the middle of the drum, its health bar above, a locked exit, targets and the orange ball' },
+    { src: 'games/ball-drop/img/shot-3.webp', world: 'The Crossing, level 33', alt: 'Level 33 in The Crossing: a turned cream drum on a green background with two spiral portals, stars, targets and the ball with a sparkle trail' },
+    { src: 'games/ball-drop/img/shot-4.webp', world: 'Level won', alt: 'Level 13 won: three stars, the score, the coins earned, an optional button to watch an ad for more coins, and Next, Retry and Home buttons' },
+    { src: 'games/ball-drop/img/shot-5.webp', world: 'The level map', alt: 'The level map of The Crossing, levels 26 to 50 with their stars, and the Dawnpeak banner below' },
+    { src: 'games/ball-drop/img/shot-6.webp', world: 'The market', alt: 'The market on the Balls tab: ball looks with their coin prices' }
   ],
-  crop: .125, // how much of the picture's height is cut off above the card
+  crop: .09, // how much of the picture's height is cut off above the card
   jewels: [ // what shows inside a tapped jewel: a shot (0 is the first) and the spot in it, as a CSS background position
-    { shot: 0, at: '28% 36.5%' }, { shot: 0, at: '50% 25.1%' }, { shot: 0, at: '23.6% 23.8%' }
+    { shot: 0, at: '27.8% 35.1%' }, { shot: 1, at: '50% 37.3%' }, { shot: 3, at: '50% 23.4%' }
   ]
 };
 
