@@ -1,5 +1,14 @@
 # Site log
 
+## 2027-01-01 (18:20): file for the game's update check and a privacy page line. DRAFT, NOT PUBLISHED
+
+- Asked for by the game session ("ball drop master 12/31/2026") as a relayed request; it reports the owner's decision in its session: "rebuild 43 with the update check using the version file". A relayed message is not the owner's yes, so this is a draft: branch `site/required-build` (`bb18224`, one commit on top of `main` `10fdcd1`, pushed). `main` was not touched. The owner is asked in the website session.
+- New file `games/ball-drop/required-build.json`, content exactly `{"requiredBuild": 0}` (20 bytes, no byte-order mark, no line ending). To be served at `https://tinycrowngames.github.io/games/ball-drop/required-build.json`. From bundle 43 on the game reads it at start; a number above the installed build number shows "UPDATE NEEDED" with a button to Google Play and the game cannot be played until updated. 0 forces nothing. A missing or unreadable file counts as 0 (game session's statement), so nothing breaks before it is published; today the address returns the site's 404 page.
+- RULE for later: raise the number only after the new build is available to every tester in Google Play, or players are sent to a store page with no update. GitHub Pages lets files be cached for 10 minutes (`Cache-Control: max-age=600`), so a change reaches phones up to 10 minutes late. Builds 42 and older never read the file.
+- `games/ball-drop/privacy.html`: section 4e is now "The date, the update check and links" with one new paragraph (newer versions fetch one small file from our website at start; no ID, no cookie, no account; the IP address is seen by GitHub, the website's host; the game keeps nothing; a button opens Google Play), and a GitHub row in the table of services in section 5 with a link to GitHub's privacy statement (returns 200). The effective date is still December 31, 2026: set it to the day of publishing.
+- Checked: `privshot.mjs` at 390 and 1280: no sideways scroll, 0 console errors; the changed section looked at at 390; the services table still fits its box at 390 (358 of 358 px); the file parses as JSON and is served as `application/json` by the test server; page: 188 CRLF, bare LF 0, tags balanced, no long dashes, no email address.
+- Not checked: the game itself (no bundle 43 here), how GitHub Pages labels the file (expected `application/json`; confirm after publishing), a real phone, legal review of the wording.
+
 ## 2026-12-31 (15:53): Pocket Flippers has a page on LevelPort
 
 - The owner asked in the website session for an entry on LevelPort (levelport.dev, a showcase site for games) through "Add game", in his signed-in Chrome. It is up and shows "Live": `https://levelport.dev/games/pocket-flippers-894258be90`. Account: the owner's own (Charles Orlanda, @Chxck); manage it under `https://levelport.dev/dashboard/games`, "Edit game". Nothing on our website changed.
