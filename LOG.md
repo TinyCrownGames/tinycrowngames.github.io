@@ -1,5 +1,15 @@
 # Site log
 
+## 2027-01-02 (01:25): update check file, news file and the privacy page lines are LIVE
+
+- The owner's yes, typed in the website session after he asked "Wait so it will be live on our site?" and got the answer: "Yes and update main session so that we publish with your go ahead".
+- `main` went from `10fdcd1` to `c745f62` by a plain fast-forward (four commits: `bb18224`, `98491b6`, `426d231`, and `c745f62`, which sets the effective date of the game privacy page to "January 2, 2027").
+- Live check, about one minute after the push: `games/ball-drop/required-build.json` 200, `application/json; charset=utf-8`, 20 bytes, exactly `{"requiredBuild": 0}`; `games/ball-drop/news.json` 200, `application/json; charset=utf-8`, 15 bytes, exactly `{"messages":[]}`; `games/ball-drop/privacy.html` 200, the same bytes as the commit, with the new date and the two new paragraphs. Each answer carries `Cache-Control: max-age=600`. The home page, the game page, the join page and the site privacy page answer 200.
+- Checks before the push (focused, no full run): `privshot.mjs` at 390 and 1280 on the final commit: no sideways scroll, 0 console errors; both JSON files parse; 189 CRLF lines, bare LF 0. Not checked: the game reading the files (no build with the feature here), a real phone, legal review of the wording.
+- Trap met again: comparing a live file with the file in the working folder says "differ", because git keeps LF and the working folder has CRLF. Compare with `git show HEAD:<file>` (test map, "After every publish", step 2).
+- Told the game session that both addresses are live, with the owner's words.
+- Standing rules for later: `requiredBuild` is raised only after the new build is available to every tester, and only with the owner's yes; a news message goes out only with the owner's yes for the exact text and after `tools/news/news-check.py` shows 0 problems (`docs/news-file.md`).
+
 ## 2027-01-01 (21:22): file for in-game news added to the same draft. DRAFT, NOT PUBLISHED
 
 - Asked for by the game session ("ball drop master 12/31/2026") as a heads-up, again relayed and again not the owner's yes. It reports: the owner approved building in-game news in its session ("go with your recommendations"); the feature is for the next content update; bundle 43 is on hold and ships with that content update. So no build that is out today reads either file, and nothing here is urgent.
