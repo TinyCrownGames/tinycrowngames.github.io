@@ -1,5 +1,14 @@
 # Site log
 
+## 2027-01-01 (21:22): file for in-game news added to the same draft. DRAFT, NOT PUBLISHED
+
+- Asked for by the game session ("ball drop master 12/31/2026") as a heads-up, again relayed and again not the owner's yes. It reports: the owner approved building in-game news in its session ("go with your recommendations"); the feature is for the next content update; bundle 43 is on hold and ships with that content update. So no build that is out today reads either file, and nothing here is urgent.
+- Second commit on branch `site/required-build`: `98491b6`, on top of `bb18224`, pushed. `main` is still `10fdcd1`. The two commits are separate on purpose, so the owner can say yes to the update check alone (`bb18224`) or to both (`98491b6`).
+- New file `games/ball-drop/news.json`, content exactly `{"messages":[]}` (15 bytes, no byte-order mark, no line ending). To be served at `https://tinycrowngames.github.io/games/ball-drop/news.json`. The game reads it at start and shows a new message once on HOME and in a NEWS page in Settings. Limits told by the game session: file up to 8 KB, at most 5 messages, title up to 40 characters, body up to 400, plain text, only buttons built into the game (none, or open the Play Store page), never an address from the file. Format notes (`docs/news.md` in the game project) are promised for later; do not publish a message before they are here and it was checked against them.
+- `games/ball-drop/privacy.html` (189 lines now): the heading of section 4e is "The date, the update check, news and links"; one more paragraph (a second small file for news; same kind of request; the game keeps a note on the device of which messages it has shown); the GitHub row in section 5 now reads "Hosts our website, where the game checks for a needed update and for news".
+- Open question sent to the game session: is the note of shown messages part of the save that is copied to the Google account? If yes, section 4c of the privacy page (what the cloud copy holds) needs it too. The paragraph says only "on your device" until that is answered.
+- Checks run (focused, no full run): `privshot.mjs` at 390 and 1280: no sideways scroll, 0 console errors; `privlook2.mjs`: section 4e at 390 looked at, reads well; page has 189 CRLF lines, bare LF 0, no dashes, no email address; `news.json` parses. Not checked: the game, a real phone, the live content type, legal review.
+
 ## 2027-01-01 (18:20): file for the game's update check and a privacy page line. DRAFT, NOT PUBLISHED
 
 - Asked for by the game session ("ball drop master 12/31/2026") as a relayed request; it reports the owner's decision in its session: "rebuild 43 with the update check using the version file". A relayed message is not the owner's yes, so this is a draft: branch `site/required-build` (`bb18224`, one commit on top of `main` `10fdcd1`, pushed). `main` was not touched. The owner is asked in the website session.
