@@ -1,5 +1,18 @@
 # Site log
 
+## 2027-01-02 (14:26): daily leaderboard privacy wording, second draft after the game session's answers. NOT PUBLISHED
+
+- Draft: branch `site/leaderboard-privacy`, now `d9d55de` (after `f56a4e8`), pushed. `main` is still `c745f62`. The owner has been told and not yet asked for a yes: he has a decision to make first (below).
+- The game session's answers, read from the code of branch `feature/daily-board-refresh` (going into build 47; nothing has run against real Google leaderboards yet):
+  - The game draws the list itself. Per row it reads gamer name, player ID, rank and score from Google; no picture address, no date, no tag. Shown: rank, name, score; never the ID. Other players' rows are in memory only. Public collection only; friends are never asked for.
+  - A player who signed in earlier for cloud save gets scores posted after the update with no new question; the first post is the saved best of the last daily day played, at the first opening of the daily page or a daily win. There is no switch for the leaderboard alone. Turning cloud save off stops posting and loading; posted scores stay with Google.
+  - The posted number is (day number - 18262) x 100,000,000 + the score (capped at 99,999,999), with the player's local date; only the day's best; nothing sent with it; never from tester builds.
+  - Five leaderboards are used in turn by date. The player sees the top 10 of today and of the two days before, plus the own row. The game asks Google only for the all-time view.
+  - The game cannot delete a score. Whether deleting the game's Play Games data removes scores and the cloud copy in one step is NOT tested. Also not known: whether a player with a private Play Games profile is left out of others' lists. The first phone test of build 47 should answer both.
+- What changed on the page (203 lines in the draft): section 4c no longer says the game never reads gamer names (it says: not kept or sent, never the picture address, newer versions read gamer names only to show the leaderboard), and says turning cloud save off also stops the leaderboard. Section 4f now has: who takes part (signed in and cloud save on), a bold line that earlier sign-ins take part from the update on without a new question and how to stay out, what is sent, what others see, what the game reads, where it is kept, stopping, deleting ("This may remove your cloud copy too", not promised). The line about who appears is given as Google's statement ("Google says its public lists hold only players whose Play Games profile shares game activity with everyone").
+- Owner's decision before publishing or shipping: earlier sign-ins are entered with no question and no separate switch. My recommendation to him: a one-time question or a leaderboard switch in the game before build 47 goes out; if the game gets one, the bold paragraph of 4f must be rewritten.
+- Checks run (focused, no full run): `privshot.mjs` at 390 and 1280 on `d9d55de`: no sideways scroll, 0 console errors; section 4f at 390 looked at (`privlook3.mjs`, saved on the tools branch); 203 CRLF lines, bare LF 0, lists and bold tags balanced, no dashes, no email address. Not checked: the game, Google's side, legal review.
+
 ## 2027-01-02 (14:23): privacy wording for the daily leaderboard. DRAFT, NOT PUBLISHED, QUESTIONS OPEN
 
 - Asked for by the game session ("ball drop master 12/31/2026"), relayed, not the owner's yes. It reports: build 47 of Pocket Flippers (not uploaded) adds a daily leaderboard through Google Play Games, the same sign-in as cloud save; the owner created five leaderboards in Play Console as drafts; only signed-in players take part; no build above 42 has reached the closed testers; `requiredBuild` stays 0 and `news.json` stays empty.
