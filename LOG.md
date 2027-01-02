@@ -1,5 +1,24 @@
 # Site log
 
+## 2027-01-02 (14:30): daily leaderboard privacy wording, third draft after the game session's fact check. NOT PUBLISHED
+
+- Draft: branch `site/leaderboard-privacy`, now `94107f5` (after `f56a4e8`, `d9d55de`), pushed. `main` is still `c745f62`.
+- The game session had the agent that wrote the feature check draft `d9d55de` against the code. It confirmed the rest and corrected ten lines, all taken over:
+  1. Section 4c: the Play Games plugin inside the game does read the gamer name and picture address at sign-in and holds them in memory; the game's own code never uses, saves or sends the picture address and does not save or send the name. So the page says "does not use, save or send", not "never reads".
+  2. Section 4c: newer versions "use" gamer names for the leaderboard, not "read".
+  3. Only a cleared daily level has a score: the first score that can be sent is the best of the last day played, if it was cleared that day; earlier days are never sent.
+  4. The date joined to the score is the daily level's date (internet clock plus the phone's time zone), not the phone's date setting.
+  5. The score sits on Google's public leaderboard whatever the place; the game only shows a top 10. The page now says others can see it in the game when in a top 10 and possibly further down in Google's own screens (Google's side, not tested).
+  6. With usage data on, the analytics event `daily_level_end` sends the daily level's day and the best score of that day to Firebase: added to "Where it is kept".
+  7. Google keeps the best entry per period on each leaderboard, not every score.
+  8. The save holds the best of the last day played and the best ever on the daily level, no history.
+  9. The SIGN IN button on the leaderboard turns cloud save on again: added to "Stopping".
+  10. Deleting: with cloud save still on, the phone sends the saved best again after a restart when the daily page is opened. The page now says: first turn cloud save off, then delete the Play Games data.
+- Also confirmed: a score is sent only from the daily page, the short-screen scores page and the daily win card (and their SIGN IN and RETRY buttons); app start, sign-in from Settings and return from the background send nothing. So "turn cloud save off before you open or play the daily level" is right.
+- Still open: the owner's decision on a one-time question or a leaderboard switch for players who signed in earlier (put to him by both sessions, no answer yet); the first phone test of build 47 (private profile; whether deleting Play Games data removes scores and the cloud copy together).
+- Checks run (focused, no full run): `privshot.mjs` at 390 and 1280 on `94107f5`: no sideways scroll, 0 console errors; section 4f at 390 looked at; 203 CRLF lines, bare LF 0, lists and bold tags balanced, no dashes, no email address. Not checked: the game, Google's side, legal review.
+- Learned (in the test map): a privacy line written from a summary of the code was wrong in ten places; send the finished wording back to the game session for a check against the code before asking the owner.
+
 ## 2027-01-02 (14:26): daily leaderboard privacy wording, second draft after the game session's answers. NOT PUBLISHED
 
 - Draft: branch `site/leaderboard-privacy`, now `d9d55de` (after `f56a4e8`), pushed. `main` is still `c745f62`. The owner has been told and not yet asked for a yes: he has a decision to make first (below).
