@@ -1,5 +1,13 @@
 # Site log
 
+## 2027-01-02 (19:36): the leaderboard privacy draft is due; the owner is asked for his yes. NOT PUBLISHED
+
+- Report from the game session (not the owner's yes): on 2027-01-02 the owner published the Play Games Services project himself, so the five daily leaderboards and Play Games sign-in are live for every player, and he sent build 51 (0.2.0), the first build with the daily leaderboard, to Closed testing; Google's review is running. Not yet confirmed on a phone: that the top 10 loads against Google. As built: signed-in players only, top 10 per day plus the player's own place, Play Games display name shown (names the font cannot draw show as PLAYER), five boards in turn, no switch in the game to opt out of posting.
+- So the build went out without a one-time question or a leaderboard switch: the bold paragraph of section 4f ("If you signed in before the leaderboard existed, you take part from the update on. The game does not ask again.") stays as written. The owner did not answer that question in the website session.
+- Draft is now `1bbf436` on branch `site/leaderboard-privacy` (one small addition: the list also shows "your own place"), on top of `main` `c745f62`, pushed. Check rerun on it: `privshot.mjs` at 390 and 1280: no sideways scroll, 0 console errors; 203 CRLF lines, bare LF 0, no dashes, no email address.
+- Build 51 is also the first build sent to testers that reads `required-build.json` and `news.json`; both are live with `{"requiredBuild": 0}` and `{"messages":[]}`.
+- The owner is asked in the chat to publish `1bbf436`. On his yes: keep or set the effective date to the publish day, fast-forward `main`, check live, log it, tell the game session.
+
 ## 2027-01-02 (14:30): daily leaderboard privacy wording, third draft after the game session's fact check. NOT PUBLISHED
 
 - Draft: branch `site/leaderboard-privacy`, now `94107f5` (after `f56a4e8`, `d9d55de`), pushed. `main` is still `c745f62`.
